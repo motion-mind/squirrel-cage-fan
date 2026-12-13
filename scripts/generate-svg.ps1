@@ -4,9 +4,9 @@ $COS30 = [Math]::Cos([Math]::PI / 6.0)
 $SIN30 = 0.5
 
 # Tuned to center the 512x512 square canvas
-$OX = 262.0
-$OY = 253.0
-$SCALE = 0.94
+$OX = 252.0
+$OY = 247.0
+$SCALE = 0.90
 
 function Iso([double]$x, [double]$y, [double]$z) {
     $sx = $OX + ($x - $y) * $COS30 * $SCALE
@@ -61,8 +61,8 @@ function IsoBoxFaces([double]$x0, [double]$x1, [double]$y0, [double]$y1, [double
 # ==============================================================================
 $DUCT_X_REAR  = -186.0
 $CHAM_X0      = -124.0
-$CHAM_X1      =  134.0
-$DUCT_X_FRONT =  188.0
+$CHAM_X1      =  164.0
+$DUCT_X_FRONT =  218.0
 
 $DUCT_Y0 = -64.0
 $DUCT_Y1 =  64.0
@@ -71,7 +71,7 @@ $DUCT_Z1 =  64.0
 
 # Cutaway window bounds inside the central AHU fan chamber
 $CUT_X0     = -108.0
-$CUT_X1     =  118.0
+$CUT_X1     =  148.0
 $CUT_Y_BACK =  -44.0
 $CUT_Z_SILL =  -48.0
 $WALL_T     =    3.2
@@ -83,8 +83,8 @@ $ZC = 2.0
 $BULKHEAD_X = -88.0   # Steel inlet partition separating intake duct from AHU plenum
 $DRUM_X0    = -78.0   # Rear shroud rim of exposed squirrel cage wheel
 $DRUM_X1    = -16.0   # Front shroud rim of exposed squirrel cage wheel
-$MOTOR_X0   =   7.0   # Front bearing face of coaxial TEFC drive motor (compact shortened shaft)
-$MOTOR_X1   =  53.0   # Rear fan cowl of motor
+$MOTOR_X0   =  33.0   # Front bearing face of coaxial TEFC drive motor
+$MOTOR_X1   =  79.0   # Rear fan cowl of motor
 
 # Isometric affine matrix for the Y-Z plane (normal +X, facing front-right):
 # Local (p, q) -> y = YC - p, z = ZC - q
@@ -209,7 +209,7 @@ function ChamberInteriorSvg() {
     $lines.Add("    <polygon points=`"$(PolyPts $floor)`" fill=`"url(#chamberFloor)`" stroke=`"#0f172a`" stroke-width=`"1.3`"/>")
 
     # Subtle interior AHU panel seam lines
-    foreach ($rx in @(-25.0, 35.0, 92.0)) {
+    foreach ($rx in @(-25.0, 40.0, 105.0)) {
         $p1 = Iso $rx $y0 $z1; $p2 = Iso $rx $y0 $z0; $p3 = Iso $rx $y1 $z0
         $lines.Add("    <line x1=`"$(Fmt $p1[0])`" y1=`"$(Fmt $p1[1])`" x2=`"$(Fmt $p2[0])`" y2=`"$(Fmt $p2[1])`" stroke=`"#334155`" stroke-width=`"1.0`" opacity=`"0.6`"/>")
         $lines.Add("    <line x1=`"$(Fmt $p2[0])`" y1=`"$(Fmt $p2[1])`" x2=`"$(Fmt $p3[0])`" y2=`"$(Fmt $p3[1])`" stroke=`"#475569`" stroke-width=`"1.0`" opacity=`"0.5`"/>")
@@ -418,7 +418,7 @@ function DriveShaftAndMotorSvg() {
         $lines.Add("    <polygon points=`"$(PolyPts $leg[2])`" fill=`"#273549`" stroke=`"#0f172a`" stroke-width=`"1.2`" stroke-linejoin=`"round`"/>")
     }
 
-    # 2. Shortened exposed spinning steel drive shaft (x = -45 -> MOTOR_X0 = +7)
+    # 2. Exposed spinning steel drive shaft (x = -45 -> MOTOR_X0)
     $rShaft = 5.6
     $shBack = @(); $shFront = @()
     $steps = 16
@@ -432,8 +432,8 @@ function DriveShaftAndMotorSvg() {
     [array]::Reverse($shFront)
     $lines.Add("    <polygon points=`"$(PolyPts ($shBack + $shFront))`" fill=`"url(#shaftGrad)`" stroke=`"#0f172a`" stroke-width=`"1.2`" stroke-linejoin=`"round`"/>")
 
-    # Rotation indicator / shaft coupling collar positioned right against the motor body (x = -6.5)
-    $cCpl = Iso -6.5 $YC $ZC
+    # Rotation indicator / shaft coupling collar positioned right against the motor body
+    $cCpl = Iso ($MOTOR_X0 - 13.5) $YC $ZC
     $lines.Add("    <g transform=`"translate($(Fmt $cCpl[0]),$(Fmt $cCpl[1])) $matYZ`">")
     $lines.Add('      <circle cx="0" cy="0" r="8.2" fill="#64748b" stroke="#0f172a" stroke-width="1.1"/>')
     $lines.Add('      <g class="fan-spin">')
@@ -502,11 +502,11 @@ function PlenumAirflowSvg() {
     # and bending forward along +X through the pressurized AHU plenum toward the discharge duct!
     $plenumCurves = @(
         # Top radial throw -> sweeps forward over motor along +X
-        @(@(-46.0, -8.0,  46.0), @( -6.0, -14.0,  56.0), @( 62.0, -14.0,  42.0), "0s"),
+        @(@(-46.0, -8.0,  46.0), @(  7.0, -14.0,  56.0), @( 88.0, -14.0,  42.0), "0s"),
         # Upper front-left radial throw -> sweeps forward alongside motor
-        @(@(-38.0, 44.0,  22.0), @(  4.0,  52.0,  20.0), @( 68.0,  40.0,  14.0), "-0.35s"),
+        @(@(-38.0, 44.0,  22.0), @( 17.0,  52.0,  20.0), @( 94.0,  40.0,  14.0), "-0.35s"),
         # Lower front-left radial throw -> sweeps forward past pedestal
-        @(@(-36.0, 42.0, -24.0), @(  6.0,  50.0, -28.0), @( 64.0,  38.0, -26.0), "-0.7s")
+        @(@(-36.0, 42.0, -24.0), @( 19.0,  50.0, -28.0), @( 90.0,  38.0, -26.0), "-0.7s")
     )
     foreach ($pc in $plenumCurves) {
         $s0 = Iso $pc[0][0] $pc[0][1] $pc[0][2]
@@ -582,7 +582,7 @@ function ChamberCutawayShellSvg() {
     $lines.Add("    <path d=`"$(PathPts $cutEdgeTop $false)`" fill=`"none`" stroke=`"#f8fafc`" stroke-width=`"1.5`" opacity=`"0.9`"/>")
     $lines.Add("    <path d=`"$(PathPts $cutEdgeSide $false)`" fill=`"none`" stroke=`"#f8fafc`" stroke-width=`"1.3`" opacity=`"0.75`"/>")
 
-    foreach ($rx in @(-65.0, -22.0, 22.0, 65.0)) {
+    foreach ($rx in @(-64.0, -8.0, 48.0, 104.0)) {
         $sp = Iso $rx $y1 ($CUT_Z_SILL - 9.0)
         $lines.Add("    <circle cx=`"$(Fmt $sp[0])`" cy=`"$(Fmt $sp[1])`" r=`"1.5`" fill=`"#e2e8f0`" stroke=`"#1e293b`" stroke-width=`"0.7`"/>")
     }
@@ -591,7 +591,7 @@ function ChamberCutawayShellSvg() {
 }
 
 function DamperHandleSvg() {
-    $dx = 161.0; $dy = $DUCT_Y1 + 1.0; $dz = 0.0
+    $dx = ($CHAM_X1 + $DUCT_X_FRONT) / 2.0; $dy = $DUCT_Y1 + 1.0; $dz = 0.0
     $c = Iso $dx $dy $dz
     $qPts = @(@(($dx-9),$dy,($dz+11)), @(($dx+9),$dy,($dz+11)), @(($dx+9),$dy,($dz-9)), @(($dx-9),$dy,($dz-9)))
     $h1 = Iso $dx ($dy+3.0) $dz

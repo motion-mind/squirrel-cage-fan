@@ -1,0 +1,326 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Isometric AHU Cutaway with Animated 2x2 Fan Wall Array</title>
+  <desc id="desc">An isometric cutaway galvanized HVAC air handler chamber containing a modular 2x2 EC fan wall array with four synchronized spinning 3D backward-curved impellers and parallel discharge airflow.</desc>
+  <style>
+    .fan-spin {
+      transform-box: view-box;
+      transform-origin: 0px 0px;
+      animation: fanWallSpin var(--fan-dur, 1.3s) linear infinite;
+    }
+    .airflow-line {
+      stroke-dasharray: 16 26;
+      animation: airFlowMove var(--flow-dur, 1.1s) linear infinite;
+    }
+    @keyframes fanWallSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes airFlowMove {
+      from { stroke-dashoffset: 42; }
+      to   { stroke-dashoffset: 0; }
+    }
+  </style>
+  <defs>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+
+    <!-- Galvanized Duct Gradients -->
+    <linearGradient id="ductTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="50%" stop-color="#dce4ed"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="ductSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b8c5d4"/>
+      <stop offset="55%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#7c8ea3"/>
+    </linearGradient>
+    <linearGradient id="flangeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="flangeSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7c8ea3"/>
+      <stop offset="100%" stop-color="#586a80"/>
+    </linearGradient>
+    <linearGradient id="flangeFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="ductInterior" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+
+    <!-- AHU Chamber Interior Gradients -->
+    <linearGradient id="chamberBackWall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="60%" stop-color="#162032"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="chamberFloor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="55%" stop-color="#283548"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="rearPassageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090e1a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="bulkheadFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4a79a5"/>
+      <stop offset="55%" stop-color="#335d85"/>
+      <stop offset="100%" stop-color="#21405e"/>
+    </linearGradient>
+    <linearGradient id="copperPipe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f6b282"/>
+      <stop offset="45%" stop-color="#d97736"/>
+      <stop offset="100%" stop-color="#8a3d14"/>
+    </linearGradient>
+    <linearGradient id="copperHoriz" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f6b282"/>
+      <stop offset="45%" stop-color="#d97736"/>
+      <stop offset="100%" stop-color="#8a3d14"/>
+    </linearGradient>
+    <linearGradient id="steelRod" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="shaftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="motorBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6b9cc9"/>
+      <stop offset="35%" stop-color="#45739e"/>
+      <stop offset="75%" stop-color="#2c5175"/>
+      <stop offset="100%" stop-color="#1a344d"/>
+    </linearGradient>
+    <radialGradient id="hubPlateGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="65%" stop-color="#3b4d63"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </radialGradient>
+    <clipPath id="openDuctClip">
+      <polygon points="460.01,250.44 355.19,310.96 355.19,432.00 460.01,371.48"/>
+    </clipPath>
+    <path id="cellFanBlades" d="M 9.50,0.00 Q 17.26,-3.04 22.11,-9.84 L 23.43,-6.06 Q 17.52,-0.01 9.39,1.41 Z M 7.28,6.11 Q 15.18,8.76 23.26,6.67 L 21.84,10.42 Q 13.43,11.26 6.29,7.12 Z M 1.65,9.36 Q 5.99,16.47 13.53,20.06 L 10.04,22.02 Q 3.05,17.26 0.24,9.50 Z M -4.75,8.23 Q -5.99,16.47 -2.53,24.07 L -6.47,23.32 Q -8.76,15.18 -5.92,7.43 Z M -8.93,3.25 Q -15.18,8.76 -17.41,16.81 L -19.94,13.71 Q -16.46,6.00 -9.31,1.89 Z M -8.93,-3.25 Q -17.26,-3.04 -24.14,1.69 L -24.09,-2.32 Q -16.47,-5.99 -8.34,-4.54 Z M -4.75,-8.23 Q -11.26,-13.42 -19.58,-14.22 L -16.96,-17.26 Q -8.77,-15.17 -3.47,-8.84 Z M 1.65,-9.36 Q 0.00,-17.52 -5.85,-23.48 L -1.90,-24.13 Q 3.04,-17.26 3.02,-9.01 Z M 7.28,-6.11 Q 11.26,-13.42 10.61,-21.75 L 14.05,-19.70 Q 13.42,-11.27 8.10,-4.96 Z"/>
+  </defs>
+
+  <polygon points="175.22,210.61 480.44,386.83 349.41,462.48 44.19,286.26" fill="#0f172a" opacity="0.14" filter="url(#softShadow)"/>
+
+  <g id="rear-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">
+    <path d="M 91.97,121.61 L 128.97,142.97" stroke="#38bdf8" stroke-width="2.2" opacity="0.24"/>
+    <path d="M 91.97,121.61 L 128.97,142.97" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M 121.16,142.50 L 128.97,142.97 L 124.66,136.44" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 70.39,146.53 L 113.56,171.45" stroke="#38bdf8" stroke-width="2.2" opacity="0.24"/>
+    <path d="M 70.39,146.53 L 113.56,171.45" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M 105.74,170.98 L 113.56,171.45 L 109.24,164.92" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 64.23,180.35 L 98.14,199.93" stroke="#38bdf8" stroke-width="2.2" opacity="0.24"/>
+    <path d="M 64.23,180.35 L 98.14,199.93" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M 90.33,199.46 L 98.14,199.93 L 93.83,193.40" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>
+  </g>
+
+  <g id="rear-duct">
+    <polygon points="177.14,65.76 182.54,68.88 59.22,140.08 53.82,136.96" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="53.82,136.96 59.22,140.08 59.22,282.48 53.82,279.36" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="182.54,68.88 59.22,140.08 59.22,282.48 182.54,211.28" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="159.80" cy="78.89" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="118.18" cy="102.92" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="76.56" cy="126.95" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="56.52" cy="255.86" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="56.52" cy="209.72" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="56.52" cy="163.58" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <polygon points="176.37,79.56 218.76,104.03 107.77,168.11 65.38,143.64" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="65.38,143.64 107.77,168.11 107.77,296.27 65.38,271.80" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="176.37,81.34 215.68,104.03 142.07,123.84" fill="#ffffff" opacity="0.22"/>
+    <polygon points="68.47,143.64 107.77,166.33 142.07,123.84" fill="#475569" opacity="0.09"/>
+    <line x1="176.37" y1="81.34" x2="107.77" y2="166.33" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>
+    <line x1="215.68" y1="104.03" x2="68.47" y2="143.64" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>
+    <polygon points="66.92,146.31 106.23,169.00 86.58,219.96" fill="#ffffff" opacity="0.14"/>
+    <polygon points="66.92,270.91 106.23,293.60 86.58,219.96" fill="#0f172a" opacity="0.10"/>
+    <line x1="66.92" y1="146.31" x2="106.23" y2="293.60" stroke="#64748b" stroke-width="0.9" opacity="0.45"/>
+    <line x1="106.23" y1="169.00" x2="66.92" y2="270.91" stroke="#e2e8f0" stroke-width="0.9" opacity="0.45"/>
+    <polygon points="224.93,93.35 230.33,96.47 107.00,167.67 101.61,164.55" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="101.61,164.55 107.00,167.67 107.00,310.07 101.61,306.95" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="230.33,96.47 107.00,167.67 107.00,310.07 230.33,238.87" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="207.59" cy="106.48" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="165.97" cy="130.51" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="124.35" cy="154.54" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="104.31" cy="283.45" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="104.31" cy="237.31" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="104.31" cy="191.17" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+  </g>
+
+  <g id="chamber-interior">
+    <polygon points="221.69,111.42 415.15,223.11 415.15,345.58 221.69,233.88" fill="url(#chamberBackWall)" stroke="#0f172a" stroke-width="1.3"/>
+    <polygon points="221.69,111.42 115.64,172.65 115.64,295.12 221.69,233.88" fill="url(#rearPassageGrad)" stroke="#0f172a" stroke-width="1.3"/>
+    <polygon points="221.69,233.88 415.15,345.58 309.10,406.81 115.64,295.12" fill="url(#chamberFloor)" stroke="#0f172a" stroke-width="1.3"/>
+    <line x1="251.37" y1="128.55" x2="251.37" y2="251.02" stroke="#334155" stroke-width="1.0" opacity="0.6"/>
+    <line x1="251.37" y1="251.02" x2="145.31" y2="312.25" stroke="#475569" stroke-width="1.0" opacity="0.5"/>
+    <line x1="356.19" y1="189.07" x2="356.19" y2="311.54" stroke="#334155" stroke-width="1.0" opacity="0.6"/>
+    <line x1="356.19" y1="311.54" x2="250.13" y2="372.77" stroke="#475569" stroke-width="1.0" opacity="0.5"/>
+    <g class="airflow-group" fill="none" stroke-linecap="round">
+      <path d="M 194.87,170.34 L 230.71,191.03" stroke="#38bdf8" stroke-width="1.8" opacity="0.24"/>
+      <path d="M 194.87,170.34 L 230.71,191.03" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.2"/>
+      <path d="M 224.57,190.66 L 230.71,191.03 L 227.32,185.90" stroke="#38bdf8" stroke-width="1.7" stroke-linejoin="round" opacity="0.88"/>
+      <path d="M 151.71,239.76 L 187.55,260.45" stroke="#38bdf8" stroke-width="1.8" opacity="0.24"/>
+      <path d="M 151.71,239.76 L 187.55,260.45" class="airflow-line" style="animation-delay:-0.45s" stroke="#38bdf8" stroke-width="2.2"/>
+      <path d="M 181.41,260.08 L 187.55,260.45 L 184.16,255.32" stroke="#38bdf8" stroke-width="1.7" stroke-linejoin="round" opacity="0.88"/>
+    </g>
+    <polygon points="260.62,258.14 313.03,288.40 210.05,347.85 157.64,317.59" fill="#020617" opacity="0.40"/>
+  </g>
+
+  <g id="fan-wall-array">
+    <polygon points="265.24,140.12 300.70,160.59 197.72,220.04 162.27,199.57" fill="#527ca3" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+    <polygon points="162.27,199.57 197.72,220.04 197.72,338.95 162.27,318.48" fill="#2c4e6e" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+    <polygon points="300.70,160.59 197.72,220.04 197.72,338.95 300.70,279.50" fill="url(#bulkheadFace)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+    <line x1="249.21" y1="190.32" x2="249.21" y2="309.22" stroke="#0f172a" stroke-width="3.2"/>
+    <line x1="249.21" y1="190.32" x2="249.21" y2="309.22" stroke="#6b9cc9" stroke-width="1.2"/>
+    <line x1="300.70" y1="220.04" x2="197.72" y2="279.50" stroke="#0f172a" stroke-width="3.2"/>
+    <line x1="300.70" y1="220.04" x2="197.72" y2="279.50" stroke="#6b9cc9" stroke-width="1.2"/>
+    <g id="fan-cell-1">
+      <polygon points="296.84,226.54 252.91,251.91 252.91,302.64 296.84,277.27" fill="#1e293b" stroke="#0f172a" stroke-width="1.1"/>
+      <g transform="translate(275.42,264.90) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><circle cx="0" cy="0" r="26.5" fill="#090e1a" stroke="#475569" stroke-width="2.0"/></g>
+      <g transform="translate(276.96,265.79) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:0s" fill="#475569" stroke="#1e293b" stroke-width="0.7"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(279.65,267.35) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:0s" fill="#7b93b1" stroke="#1e293b" stroke-width="0.7"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(282.35,268.91) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:0s" fill="#b9c9dd" stroke="#1e293b" stroke-width="0.8"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(285.05,270.46) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:0s" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(286.21,271.13) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><circle cx="0" cy="0" r="24.8" fill="none" stroke="#cbd5e1" stroke-width="2.4" opacity="0.9"/><circle cx="0" cy="0" r="26.0" fill="none" stroke="#1e293b" stroke-width="1.0"/></g>
+      <circle cx="293.99" cy="232.01" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="256.22" cy="253.82" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="256.22" cy="297.43" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="293.99" cy="275.62" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+    </g>
+    <g id="fan-cell-2">
+      <polygon points="296.84,167.80 252.91,193.17 252.91,243.90 296.84,218.53" fill="#1e293b" stroke="#0f172a" stroke-width="1.1"/>
+      <g transform="translate(275.42,206.16) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><circle cx="0" cy="0" r="26.5" fill="#090e1a" stroke="#475569" stroke-width="2.0"/></g>
+      <g transform="translate(276.96,207.05) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.3s" fill="#475569" stroke="#1e293b" stroke-width="0.7"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(279.65,208.61) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.3s" fill="#7b93b1" stroke="#1e293b" stroke-width="0.7"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(282.35,210.17) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.3s" fill="#b9c9dd" stroke="#1e293b" stroke-width="0.8"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(285.05,211.72) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.3s" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(286.21,212.39) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><circle cx="0" cy="0" r="24.8" fill="none" stroke="#cbd5e1" stroke-width="2.4" opacity="0.9"/><circle cx="0" cy="0" r="26.0" fill="none" stroke="#1e293b" stroke-width="1.0"/></g>
+      <circle cx="293.99" cy="173.27" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="256.22" cy="195.08" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="256.22" cy="238.69" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="293.99" cy="216.88" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+    </g>
+    <g id="fan-cell-3">
+      <polygon points="245.97,255.91 202.04,281.28 202.04,332.01 245.97,306.64" fill="#1e293b" stroke="#0f172a" stroke-width="1.1"/>
+      <g transform="translate(224.54,294.27) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><circle cx="0" cy="0" r="26.5" fill="#090e1a" stroke="#475569" stroke-width="2.0"/></g>
+      <g transform="translate(226.09,295.16) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.6s" fill="#475569" stroke="#1e293b" stroke-width="0.7"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(228.78,296.72) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.6s" fill="#7b93b1" stroke="#1e293b" stroke-width="0.7"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(231.48,298.28) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.6s" fill="#b9c9dd" stroke="#1e293b" stroke-width="0.8"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(234.18,299.83) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.6s" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(235.34,300.50) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><circle cx="0" cy="0" r="24.8" fill="none" stroke="#cbd5e1" stroke-width="2.4" opacity="0.9"/><circle cx="0" cy="0" r="26.0" fill="none" stroke="#1e293b" stroke-width="1.0"/></g>
+      <circle cx="243.12" cy="261.38" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="205.35" cy="283.19" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="205.35" cy="326.80" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="243.12" cy="304.99" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+    </g>
+    <g id="fan-cell-4">
+      <polygon points="245.97,197.17 202.04,222.54 202.04,273.27 245.97,247.90" fill="#1e293b" stroke="#0f172a" stroke-width="1.1"/>
+      <g transform="translate(224.54,235.53) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><circle cx="0" cy="0" r="26.5" fill="#090e1a" stroke="#475569" stroke-width="2.0"/></g>
+      <g transform="translate(226.09,236.42) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.9s" fill="#475569" stroke="#1e293b" stroke-width="0.7"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(228.78,237.98) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.9s" fill="#7b93b1" stroke="#1e293b" stroke-width="0.7"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(231.48,239.54) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.9s" fill="#b9c9dd" stroke="#1e293b" stroke-width="0.8"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(234.18,241.09) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><g class="fan-spin" style="animation-delay:-0.9s" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"><use href="#cellFanBlades"/><circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/><circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/></g></g>
+      <g transform="translate(235.34,241.76) matrix(0.77076 -0.44500 0.00000 0.89000 0 0)"><circle cx="0" cy="0" r="24.8" fill="none" stroke="#cbd5e1" stroke-width="2.4" opacity="0.9"/><circle cx="0" cy="0" r="26.0" fill="none" stroke="#1e293b" stroke-width="1.0"/></g>
+      <circle cx="243.12" cy="202.64" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="205.35" cy="224.45" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="205.35" cy="268.06" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+      <circle cx="243.12" cy="246.25" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>
+    </g>
+  </g>
+
+  <g id="plenum-airflow" class="airflow-group" fill="none" stroke-linecap="round">
+    <path d="M 293.14,275.14 L 336.31,300.06" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
+    <path d="M 293.14,275.14 L 336.31,300.06" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.4"/>
+    <path d="M 329.39,299.64 L 336.31,300.06 L 332.49,294.27" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 293.14,216.40 L 336.31,241.32" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
+    <path d="M 293.14,216.40 L 336.31,241.32" class="airflow-line" style="animation-delay:-0.3s" stroke="#38bdf8" stroke-width="2.4"/>
+    <path d="M 329.39,240.90 L 336.31,241.32 L 332.49,235.53" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 242.27,304.51 L 294.68,334.77" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
+    <path d="M 242.27,304.51 L 294.68,334.77" class="airflow-line" style="animation-delay:-0.6s" stroke="#38bdf8" stroke-width="2.4"/>
+    <path d="M 287.76,334.35 L 294.68,334.77 L 290.86,328.98" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 242.27,245.77 L 294.68,276.03" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
+    <path d="M 242.27,245.77 L 294.68,276.03" class="airflow-line" style="animation-delay:-0.9s" stroke="#38bdf8" stroke-width="2.4"/>
+    <path d="M 287.76,275.61 L 294.68,276.03 L 290.86,270.24" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
+  </g>
+
+  <g id="duct-cutaway-shell">
+    <polygon points="218.38,121.61 392.57,222.18 392.57,225.03 218.38,124.46" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="218.38,121.61 122.80,176.79 122.80,179.64 218.38,124.46" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="125.27,175.37 122.80,176.79 122.80,290.71 125.27,289.29" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="125.27,289.29 299.46,389.86 297.00,391.28 122.80,290.71" fill="#f8fafc" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="224.16,107.15 417.62,218.84 306.63,282.92 297.00,277.36 392.57,222.18 218.38,121.61 122.80,176.79 113.17,171.23" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="113.17,171.23 122.80,176.79 122.80,290.71 297.00,391.28 297.00,277.36 306.63,282.92 306.63,411.08 113.17,299.39" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M 122.80,176.79 L 218.38,121.61 L 392.57,222.18 L 297.00,277.36" fill="none" stroke="#f8fafc" stroke-width="1.5" opacity="0.9"/>
+    <path d="M 122.80,176.79 L 122.80,290.71 L 297.00,391.28 L 297.00,277.36" fill="none" stroke="#f8fafc" stroke-width="1.3" opacity="0.75"/>
+    <circle cx="153.63" cy="316.52" r="1.5" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.7"/>
+    <circle cx="187.55" cy="336.10" r="1.5" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.7"/>
+    <circle cx="221.46" cy="355.68" r="1.5" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.7"/>
+    <circle cx="255.38" cy="375.26" r="1.5" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.7"/>
+  </g>
+
+  <g id="fan-wall-vfd">
+    <polygon points="270.79,118.05 301.62,135.85 289.29,142.97 258.46,125.17" fill="#64748b" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="258.46,125.17 289.29,142.97 289.29,160.77 258.46,142.97" fill="#475569" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="301.62,135.85 289.29,142.97 289.29,160.77 301.62,153.65" fill="#334155" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="272.79" cy="140.92" r="2.2" fill="#22c55e" stroke="#0f172a" stroke-width="0.7"/>
+  </g>
+
+  <g id="front-duct">
+    <polygon points="423.79,208.16 429.18,211.28 305.86,282.48 300.47,279.36" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="300.47,279.36 305.86,282.48 305.86,424.88 300.47,421.76" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="429.18,211.28 305.86,282.48 305.86,424.88 429.18,353.68" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="406.44" cy="221.29" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="364.82" cy="245.32" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="323.20" cy="269.35" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="303.16" cy="398.26" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="303.16" cy="352.12" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="303.16" cy="305.98" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <polygon points="423.02,221.96 457.70,241.98 346.71,306.06 312.03,286.04" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="312.03,286.04 346.71,306.06 346.71,434.22 312.03,414.20" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="423.02,223.74 454.62,241.98 384.86,264.01" fill="#ffffff" opacity="0.22"/>
+    <polygon points="315.11,286.04 346.71,304.28 384.86,264.01" fill="#475569" opacity="0.09"/>
+    <line x1="423.02" y1="223.74" x2="346.71" y2="304.28" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>
+    <line x1="454.62" y1="241.98" x2="315.11" y2="286.04" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>
+    <polygon points="313.57,288.71 345.17,306.95 329.37,360.13" fill="#ffffff" opacity="0.14"/>
+    <polygon points="313.57,413.31 345.17,431.55 329.37,360.13" fill="#0f172a" opacity="0.10"/>
+    <line x1="313.57" y1="288.71" x2="345.17" y2="431.55" stroke="#64748b" stroke-width="0.9" opacity="0.45"/>
+    <line x1="345.17" y1="306.95" x2="313.57" y2="413.31" stroke="#e2e8f0" stroke-width="0.9" opacity="0.45"/>
+    <polygon points="463.87,231.30 469.26,234.42 345.94,305.62 340.54,302.50" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="340.54,302.50 345.94,305.62 345.94,448.02 340.54,444.90" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="469.26,234.42 345.94,305.62 345.94,448.02 469.26,376.82" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="460.01,250.44 355.19,310.96 355.19,432.00 460.01,371.48" fill="url(#ductInterior)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+    <g clip-path="url(#openDuctClip)">
+      <polygon points="460.01,371.48 355.19,432.00 302.78,401.74 407.60,341.22" fill="#334155" opacity="0.85"/>
+      <polygon points="460.01,250.44 460.01,371.48 407.60,341.22 407.60,220.18" fill="#1e293b" opacity="0.92"/>
+      <line x1="460.01" y1="371.48" x2="407.60" y2="341.22" stroke="#475569" stroke-width="1.2"/>
+    </g>
+    <circle cx="465.41" cy="241.09" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="407.60" cy="274.47" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="349.79" cy="307.84" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="349.79" cy="374.59" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="349.79" cy="441.34" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="407.60" cy="407.97" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="465.41" cy="374.59" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="465.41" cy="307.84" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+  </g>
+
+  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">
+    <path d="M 420.32,307.62 L 466.56,334.32" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 420.32,307.62 L 466.56,334.32" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.8"/>
+    <path d="M 458.19,333.82 L 466.56,334.32 L 461.94,327.32" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 401.82,337.88 L 457.32,369.92" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 401.82,337.88 L 457.32,369.92" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.8"/>
+    <path d="M 448.95,369.42 L 457.32,369.92 L 452.70,362.92" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 383.32,368.14 L 426.48,393.06" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 383.32,368.14 L 426.48,393.06" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.8"/>
+    <path d="M 418.11,392.56 L 426.48,393.06 L 421.86,386.06" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+  </g>
+</svg>

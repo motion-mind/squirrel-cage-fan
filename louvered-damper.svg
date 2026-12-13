@@ -1,0 +1,508 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Isometric AHU Cutaway with Animated Louvered Damper</title>
+  <desc id="desc">An isometric cutaway galvanized HVAC duct with a 5-blade solid 3D opposed-blade airfoil louvered damper smoothly modulating open and closed via a top-mounted rotary actuator and synchronized airflow.</desc>
+  <style>
+    .airflow-line {
+      stroke-dasharray: 16 26;
+      animation: airFlowMove var(--flow-dur, 1.1s) linear infinite;
+    }
+    .airflow-modulated {
+      animation: flowPulse var(--fan-dur, 3.6s) ease-in-out infinite;
+    }
+    .louver-a {
+      transform-box: view-box;
+      transform-origin: 0px 0px;
+      animation: louverSwingA var(--fan-dur, 3.6s) ease-in-out infinite;
+    }
+    .louver-b {
+      transform-box: view-box;
+      transform-origin: 0px 0px;
+      animation: louverSwingB var(--fan-dur, 3.6s) ease-in-out infinite;
+    }
+    .actuator-arm {
+      transform-box: view-box;
+      transform-origin: 0px 0px;
+      animation: actuatorSwing var(--fan-dur, 3.6s) ease-in-out infinite;
+    }
+    @keyframes airFlowMove {
+      from { stroke-dashoffset: 42; }
+      to   { stroke-dashoffset: 0; }
+    }
+    @keyframes flowPulse {
+      0%, 100% { opacity: 0.96; }
+      45%, 55% { opacity: 0.24; }
+    }
+    @keyframes louverSwingA {
+      0%, 100% { transform: rotate(12deg); }
+      45%, 55% { transform: rotate(74deg); }
+    }
+    @keyframes louverSwingB {
+      0%, 100% { transform: rotate(-12deg); }
+      45%, 55% { transform: rotate(-74deg); }
+    }
+    @keyframes actuatorSwing {
+      0%, 100% { transform: rotate(-28deg); }
+      45%, 55% { transform: rotate(46deg); }
+    }
+  </style>
+  <defs>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+
+    <!-- Galvanized Duct Gradients -->
+    <linearGradient id="ductTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="50%" stop-color="#dce4ed"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="ductSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b8c5d4"/>
+      <stop offset="55%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#7c8ea3"/>
+    </linearGradient>
+    <linearGradient id="flangeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="flangeSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7c8ea3"/>
+      <stop offset="100%" stop-color="#586a80"/>
+    </linearGradient>
+    <linearGradient id="flangeFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="ductInterior" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+
+    <!-- AHU Chamber Interior Gradients -->
+    <linearGradient id="chamberBackWall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="60%" stop-color="#162032"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="chamberFloor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="55%" stop-color="#283548"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="rearPassageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090e1a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="bulkheadFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4a79a5"/>
+      <stop offset="55%" stop-color="#335d85"/>
+      <stop offset="100%" stop-color="#21405e"/>
+    </linearGradient>
+    <linearGradient id="copperPipe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f6b282"/>
+      <stop offset="45%" stop-color="#d97736"/>
+      <stop offset="100%" stop-color="#8a3d14"/>
+    </linearGradient>
+    <linearGradient id="copperHoriz" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f6b282"/>
+      <stop offset="45%" stop-color="#d97736"/>
+      <stop offset="100%" stop-color="#8a3d14"/>
+    </linearGradient>
+    <linearGradient id="steelRod" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="shaftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="motorBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6b9cc9"/>
+      <stop offset="35%" stop-color="#45739e"/>
+      <stop offset="75%" stop-color="#2c5175"/>
+      <stop offset="100%" stop-color="#1a344d"/>
+    </linearGradient>
+    <radialGradient id="hubPlateGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="65%" stop-color="#3b4d63"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </radialGradient>
+    <clipPath id="openDuctClip">
+      <polygon points="462.95,260.42 366.30,316.22 366.30,427.82 462.95,372.02"/>
+    </clipPath>
+    <path id="louverProfile" d="M -13.8,0 Q -6,-3.8 0,-3.4 Q 6,-3.8 13.8,0 Q 6,3.8 0,3.4 Q -6,3.8 -13.8,0 Z"/>
+    <linearGradient id="actuatorOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="55%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+  </defs>
+
+  <polygon points="168.57,205.78 484.29,388.06 360.26,459.67 44.54,277.39" fill="#0f172a" opacity="0.14" filter="url(#softShadow)"/>
+
+  <g id="rear-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">
+    <path d="M 88.03,116.50 L 126.69,138.82" stroke="#38bdf8" stroke-width="2.2" opacity="0.24"/>
+    <path d="M 88.03,116.50 L 126.69,138.82" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M 118.88,138.35 L 126.69,138.82 L 122.38,132.29" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 65.48,142.54 L 110.58,168.58" stroke="#38bdf8" stroke-width="2.2" opacity="0.24"/>
+    <path d="M 65.48,142.54 L 110.58,168.58" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M 102.77,168.11 L 110.58,168.58 L 106.27,162.05" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 59.04,177.88 L 94.48,198.34" stroke="#38bdf8" stroke-width="2.2" opacity="0.24"/>
+    <path d="M 59.04,177.88 L 94.48,198.34" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M 86.66,197.87 L 94.48,198.34 L 90.16,191.81" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>
+  </g>
+
+  <g id="rear-duct">
+    <polygon points="170.59,69.30 176.22,72.56 60.25,139.52 54.61,136.26" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="54.61,136.26 60.25,139.52 60.25,273.44 54.61,270.18" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="176.22,72.56 60.25,139.52 60.25,273.44 176.22,206.48" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="154.08" cy="82.09" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="115.42" cy="104.41" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="76.76" cy="126.73" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="57.43" cy="247.70" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="57.43" cy="204.85" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="57.43" cy="162.00" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <polygon points="169.78,83.72 214.08,109.29 110.99,168.81 66.69,143.24" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="66.69,143.24 110.99,168.81 110.99,287.85 66.69,262.28" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="169.78,85.58 210.86,109.29 140.38,126.27" fill="#ffffff" opacity="0.22"/>
+    <polygon points="69.91,143.24 110.99,166.95 140.38,126.27" fill="#475569" opacity="0.09"/>
+    <line x1="169.78" y1="85.58" x2="110.99" y2="166.95" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>
+    <line x1="210.86" y1="109.29" x2="69.91" y2="143.24" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>
+    <polygon points="68.30,146.03 109.38,169.74 88.84,215.55" fill="#ffffff" opacity="0.14"/>
+    <polygon points="68.30,261.35 109.38,285.06 88.84,215.55" fill="#0f172a" opacity="0.10"/>
+    <line x1="68.30" y1="146.03" x2="109.38" y2="285.06" stroke="#64748b" stroke-width="0.9" opacity="0.45"/>
+    <line x1="109.38" y1="169.74" x2="68.30" y2="261.35" stroke="#e2e8f0" stroke-width="0.9" opacity="0.45"/>
+    <polygon points="220.52,98.13 226.16,101.39 110.18,168.35 104.54,165.09" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="104.54,165.09 110.18,168.35 110.18,302.27 104.54,299.01" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="226.16,101.39 110.18,168.35 110.18,302.27 226.16,235.31" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="204.01" cy="110.92" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="165.35" cy="133.24" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="126.69" cy="155.56" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="107.36" cy="276.53" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="107.36" cy="233.68" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="107.36" cy="190.83" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+  </g>
+
+  <g id="chamber-interior">
+    <polygon points="217.14,117.01 414.46,230.94 414.46,344.02 217.14,230.10" fill="url(#chamberBackWall)" stroke="#0f172a" stroke-width="1.3"/>
+    <polygon points="217.14,117.01 119.20,173.56 119.20,286.64 217.14,230.10" fill="url(#rearPassageGrad)" stroke="#0f172a" stroke-width="1.3"/>
+    <polygon points="217.14,230.10 414.46,344.02 316.53,400.57 119.20,286.64" fill="url(#chamberFloor)" stroke="#0f172a" stroke-width="1.3"/>
+    <line x1="257.81" y1="140.49" x2="257.81" y2="253.58" stroke="#334155" stroke-width="1.0" opacity="0.6"/>
+    <line x1="257.81" y1="253.58" x2="159.87" y2="310.13" stroke="#475569" stroke-width="1.0" opacity="0.5"/>
+    <line x1="356.07" y1="197.22" x2="356.07" y2="310.31" stroke="#334155" stroke-width="1.0" opacity="0.6"/>
+    <line x1="356.07" y1="310.31" x2="258.13" y2="366.86" stroke="#475569" stroke-width="1.0" opacity="0.5"/>
+    <g class="airflow-group" fill="none" stroke-linecap="round">
+      <path d="M 187.50,175.79 L 249.11,211.36" stroke="#38bdf8" stroke-width="1.9" opacity="0.24"/>
+      <path d="M 187.50,175.79 L 249.11,211.36" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.3"/>
+      <path d="M 242.86,210.98 L 249.11,211.36 L 245.66,206.14" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" opacity="0.88"/>
+      <path d="M 173.00,204.62 L 234.62,240.19" stroke="#38bdf8" stroke-width="1.9" opacity="0.24"/>
+      <path d="M 173.00,204.62 L 234.62,240.19" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.3"/>
+      <path d="M 228.37,239.81 L 234.62,240.19 L 231.17,234.97" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" opacity="0.88"/>
+      <path d="M 158.51,233.45 L 220.12,269.02" stroke="#38bdf8" stroke-width="1.9" opacity="0.24"/>
+      <path d="M 158.51,233.45 L 220.12,269.02" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.3"/>
+      <path d="M 213.87,268.64 L 220.12,269.02 L 216.67,263.80" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" opacity="0.88"/>
+    </g>
+    <polygon points="283.58,270.32 319.02,290.78 224.31,345.47 188.87,325.01" fill="#020617" opacity="0.38"/>
+  </g>
+
+  <g id="louvered-damper">
+    <polygon points="287.21,160.26 312.98,175.14 307.75,178.16 281.97,163.28" fill="#64748b" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="281.97,163.28 307.75,178.16 307.75,288.46 281.97,273.58" fill="#475569" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="312.98,175.14 307.75,178.16 307.75,288.46 312.98,285.43" fill="#334155" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="287.21,264.51 312.98,279.39 217.46,334.54 191.69,319.66" fill="#64748b" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="191.69,319.66 217.46,334.54 217.46,340.58 191.69,325.70" fill="#475569" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="312.98,279.39 217.46,334.54 217.46,340.58 312.98,285.43" fill="#334155" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <g id="damper-blade-1">
+      <g transform="translate(294.62,261.35) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#475569" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <g transform="translate(292.06,262.83) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#4c596d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(289.49,264.31) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#505e71" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(286.93,265.79) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#556275" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(284.37,267.27) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#5a6779" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(281.81,268.75) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#5e6b7d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(279.24,270.22) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#637082" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(276.68,271.70) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#687486" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(274.12,273.18) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#6d798a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(271.56,274.66) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#717d8e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(268.99,276.14) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#768292" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(266.43,277.62) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#7b8696" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(263.87,279.10) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#7f8a9a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(261.30,280.58) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#848f9e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(258.74,282.06) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#8993a2" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(256.18,283.54) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#8d98a6" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(253.62,285.02) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#929caa" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(251.05,286.50) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#97a1af" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(248.49,287.98) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#9ca5b3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(245.93,289.46) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#a0aab7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(243.37,290.94) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#a5aebb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(240.80,292.42) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#aab3bf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(238.24,293.90) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#aeb7c3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(235.68,295.38) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#b3bbc7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(233.12,296.86) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#b8c0cb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(230.55,298.34) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#bcc4cf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(227.99,299.82) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#c1c9d3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(225.43,301.30) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#c6cdd7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(222.86,302.77) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#cbd2dc" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(220.30,304.25) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#cfd6e0" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(217.74,305.73) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#d4dbe4" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(215.18,307.21) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#d9dfe8" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(212.61,308.69) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#dde4ec" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(210.05,310.17) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <circle cx="210.05" cy="310.17" r="2.2" fill="#334155" stroke="#0f172a" stroke-width="0.9"/>
+    </g>
+    <g id="damper-blade-2">
+      <g transform="translate(294.62,243.68) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#475569" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <g transform="translate(292.06,245.16) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#4c596d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(289.49,246.64) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#505e71" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(286.93,248.12) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#556275" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(284.37,249.60) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#5a6779" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(281.81,251.08) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#5e6b7d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(279.24,252.55) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#637082" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(276.68,254.03) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#687486" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(274.12,255.51) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#6d798a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(271.56,256.99) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#717d8e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(268.99,258.47) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#768292" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(266.43,259.95) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#7b8696" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(263.87,261.43) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#7f8a9a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(261.30,262.91) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#848f9e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(258.74,264.39) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#8993a2" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(256.18,265.87) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#8d98a6" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(253.62,267.35) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#929caa" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(251.05,268.83) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#97a1af" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(248.49,270.31) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#9ca5b3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(245.93,271.79) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#a0aab7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(243.37,273.27) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#a5aebb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(240.80,274.75) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#aab3bf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(238.24,276.23) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#aeb7c3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(235.68,277.71) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#b3bbc7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(233.12,279.19) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#b8c0cb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(230.55,280.67) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#bcc4cf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(227.99,282.15) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#c1c9d3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(225.43,283.63) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#c6cdd7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(222.86,285.10) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#cbd2dc" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(220.30,286.58) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#cfd6e0" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(217.74,288.06) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#d4dbe4" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(215.18,289.54) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#d9dfe8" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(212.61,291.02) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#dde4ec" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(210.05,292.50) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <circle cx="210.05" cy="292.50" r="2.2" fill="#334155" stroke="#0f172a" stroke-width="0.9"/>
+    </g>
+    <g id="damper-blade-3">
+      <g transform="translate(294.62,226.01) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#475569" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <g transform="translate(292.06,227.49) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#4c596d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(289.49,228.97) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#505e71" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(286.93,230.45) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#556275" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(284.37,231.93) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#5a6779" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(281.81,233.41) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#5e6b7d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(279.24,234.88) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#637082" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(276.68,236.36) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#687486" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(274.12,237.84) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#6d798a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(271.56,239.32) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#717d8e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(268.99,240.80) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#768292" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(266.43,242.28) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#7b8696" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(263.87,243.76) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#7f8a9a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(261.30,245.24) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#848f9e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(258.74,246.72) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#8993a2" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(256.18,248.20) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#8d98a6" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(253.62,249.68) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#929caa" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(251.05,251.16) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#97a1af" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(248.49,252.64) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#9ca5b3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(245.93,254.12) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#a0aab7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(243.37,255.60) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#a5aebb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(240.80,257.08) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#aab3bf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(238.24,258.56) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#aeb7c3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(235.68,260.04) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#b3bbc7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(233.12,261.52) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#b8c0cb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(230.55,263.00) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#bcc4cf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(227.99,264.48) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#c1c9d3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(225.43,265.96) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#c6cdd7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(222.86,267.43) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#cbd2dc" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(220.30,268.91) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#cfd6e0" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(217.74,270.39) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#d4dbe4" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(215.18,271.87) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#d9dfe8" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(212.61,273.35) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#dde4ec" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(210.05,274.83) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <circle cx="210.05" cy="274.83" r="2.2" fill="#334155" stroke="#0f172a" stroke-width="0.9"/>
+    </g>
+    <g id="damper-blade-4">
+      <g transform="translate(294.62,208.34) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#475569" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <g transform="translate(292.06,209.82) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#4c596d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(289.49,211.30) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#505e71" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(286.93,212.78) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#556275" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(284.37,214.26) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#5a6779" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(281.81,215.74) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#5e6b7d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(279.24,217.21) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#637082" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(276.68,218.69) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#687486" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(274.12,220.17) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#6d798a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(271.56,221.65) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#717d8e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(268.99,223.13) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#768292" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(266.43,224.61) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#7b8696" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(263.87,226.09) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#7f8a9a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(261.30,227.57) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#848f9e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(258.74,229.05) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#8993a2" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(256.18,230.53) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#8d98a6" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(253.62,232.01) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#929caa" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(251.05,233.49) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#97a1af" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(248.49,234.97) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#9ca5b3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(245.93,236.45) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#a0aab7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(243.37,237.93) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#a5aebb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(240.80,239.41) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#aab3bf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(238.24,240.89) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#aeb7c3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(235.68,242.37) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#b3bbc7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(233.12,243.85) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#b8c0cb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(230.55,245.33) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#bcc4cf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(227.99,246.81) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#c1c9d3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(225.43,248.29) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#c6cdd7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(222.86,249.76) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#cbd2dc" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(220.30,251.24) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#cfd6e0" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(217.74,252.72) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#d4dbe4" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(215.18,254.20) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#d9dfe8" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(212.61,255.68) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#dde4ec" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(210.05,257.16) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-b" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <circle cx="210.05" cy="257.16" r="2.2" fill="#334155" stroke="#0f172a" stroke-width="0.9"/>
+    </g>
+    <g id="damper-blade-5">
+      <g transform="translate(294.62,190.67) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#475569" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <g transform="translate(292.06,192.15) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#4c596d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(289.49,193.63) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#505e71" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(286.93,195.11) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#556275" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(284.37,196.59) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#5a6779" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(281.81,198.07) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#5e6b7d" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(279.24,199.54) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#637082" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(276.68,201.02) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#687486" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(274.12,202.50) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#6d798a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(271.56,203.98) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#717d8e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(268.99,205.46) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#768292" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(266.43,206.94) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#7b8696" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(263.87,208.42) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#7f8a9a" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(261.30,209.90) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#848f9e" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(258.74,211.38) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#8993a2" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(256.18,212.86) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#8d98a6" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(253.62,214.34) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#929caa" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(251.05,215.82) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#97a1af" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(248.49,217.30) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#9ca5b3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(245.93,218.78) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#a0aab7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(243.37,220.26) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#a5aebb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(240.80,221.74) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#aab3bf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(238.24,223.22) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#aeb7c3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(235.68,224.70) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#b3bbc7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(233.12,226.18) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#b8c0cb" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(230.55,227.66) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#bcc4cf" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(227.99,229.14) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#c1c9d3" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(225.43,230.62) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#c6cdd7" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(222.86,232.09) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#cbd2dc" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(220.30,233.57) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#cfd6e0" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(217.74,235.05) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#d4dbe4" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(215.18,236.53) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#d9dfe8" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(212.61,238.01) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#dde4ec" stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"><use href="#louverProfile"/></g></g>
+      <g transform="translate(210.05,239.49) matrix(0.80540 0.46500 0.00000 0.93000 0 0)"><g class="louver-a" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"><use href="#louverProfile"/></g></g>
+      <circle cx="210.05" cy="239.49" r="2.2" fill="#334155" stroke="#0f172a" stroke-width="0.9"/>
+    </g>
+    <polygon points="196.92,212.38 222.70,227.26 217.46,230.29 191.69,215.41" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="191.69,215.41 217.46,230.29 217.46,340.58 191.69,325.70" fill="#64748b" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="222.70,227.26 217.46,230.29 217.46,340.58 222.70,337.56" fill="#475569" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="287.21,160.26 312.98,175.14 217.46,230.29 191.69,215.41" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="191.69,215.41 217.46,230.29 217.46,236.33 191.69,221.45" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="312.98,175.14 217.46,230.29 217.46,236.33 312.98,181.18" fill="#64748b" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="204.25" cy="313.52" r="2.0" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.8"/>
+    <circle cx="204.25" cy="295.85" r="2.0" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.8"/>
+    <circle cx="204.25" cy="278.18" r="2.0" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.8"/>
+    <circle cx="204.25" cy="260.51" r="2.0" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.8"/>
+    <circle cx="204.25" cy="242.84" r="2.0" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.8"/>
+  </g>
+
+  <g id="plenum-airflow" class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">
+    <path d="M 287.77,233.68 L 337.71,262.51" stroke="#38bdf8" stroke-width="2.2" opacity="0.24"/>
+    <path d="M 287.77,233.68 L 337.71,262.51" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M 330.45,262.07 L 337.71,262.51 L 333.70,256.45" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 271.66,261.58 L 324.82,292.27" stroke="#38bdf8" stroke-width="2.2" opacity="0.24"/>
+    <path d="M 271.66,261.58 L 324.82,292.27" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M 317.57,291.83 L 324.82,292.27 L 320.82,286.21" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 255.56,289.48 L 311.94,322.03" stroke="#38bdf8" stroke-width="2.2" opacity="0.24"/>
+    <path d="M 255.56,289.48 L 311.94,322.03" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.6"/>
+    <path d="M 304.68,321.59 L 311.94,322.03 L 307.93,315.97" stroke="#38bdf8" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>
+  </g>
+
+  <g id="duct-cutaway-shell">
+    <polygon points="213.68,127.66 390.86,229.96 390.86,232.94 213.68,130.64" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="213.68,127.66 126.69,177.88 126.69,180.86 213.68,130.64" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="129.27,176.39 126.69,177.88 126.69,282.04 129.27,280.55" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="129.27,280.55 306.46,382.85 303.88,384.34 126.69,282.04" fill="#f8fafc" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="219.72,112.55 417.04,226.47 313.95,285.99 303.88,280.18 390.86,229.96 213.68,127.66 126.69,177.88 116.62,172.07" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="116.62,172.07 126.69,177.88 126.69,282.04 303.88,384.34 303.88,280.18 313.95,285.99 313.95,405.03 116.62,291.11" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M 126.69,177.88 L 213.68,127.66 L 390.86,229.96 L 303.88,280.18" fill="none" stroke="#f8fafc" stroke-width="1.5" opacity="0.9"/>
+    <path d="M 126.69,177.88 L 126.69,282.04 L 303.88,384.34 L 303.88,280.18" fill="none" stroke="#f8fafc" stroke-width="1.3" opacity="0.75"/>
+    <circle cx="158.91" cy="309.01" r="1.5" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.7"/>
+    <circle cx="194.35" cy="329.47" r="1.5" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.7"/>
+    <circle cx="229.78" cy="349.93" r="1.5" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.7"/>
+    <circle cx="265.22" cy="370.39" r="1.5" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.7"/>
+  </g>
+
+  <g id="damper-actuator">
+    <polygon points="288.58,130.92 314.35,145.80 301.46,153.24 275.69,138.36" fill="url(#actuatorOrange)" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round"/>
+    <polygon points="275.69,138.36 301.46,153.24 301.46,177.42 275.69,162.54" fill="#c2410c" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round"/>
+    <polygon points="314.35,145.80 301.46,153.24 301.46,177.42 314.35,169.98" fill="#9a3412" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round"/>
+    <polygon points="279.56,144.49 297.28,154.72 297.28,171.46 279.56,161.23" fill="#1e293b" stroke="#0f172a" stroke-width="1.0"/>
+    <g transform="translate(288.18,158.12) matrix(0.80540 0.46500 0.00000 0.93000 0 0)">
+      <circle cx="0" cy="0" r="6.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.0"/>
+      <g class="actuator-arm">
+        <line x1="0" y1="0" x2="9.5" y2="0" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="2.6" fill="#0f172a"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="front-duct">
+    <polygon points="423.48,215.31 429.12,218.57 313.14,285.53 307.51,282.27" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="307.51,282.27 313.14,285.53 313.14,419.45 307.51,416.19" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="429.12,218.57 313.14,285.53 313.14,419.45 429.12,352.49" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="406.97" cy="228.10" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="368.31" cy="250.42" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="329.65" cy="272.74" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="310.32" cy="393.71" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="310.32" cy="350.86" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="310.32" cy="308.01" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <polygon points="422.68,229.73 460.53,251.58 357.44,311.10 319.59,289.25" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="319.59,289.25 357.44,311.10 357.44,430.14 319.59,408.29" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="422.68,231.59 457.31,251.58 390.06,270.42" fill="#ffffff" opacity="0.22"/>
+    <polygon points="322.81,289.25 357.44,309.24 390.06,270.42" fill="#475569" opacity="0.09"/>
+    <line x1="422.68" y1="231.59" x2="357.44" y2="309.24" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>
+    <line x1="457.31" y1="251.58" x2="322.81" y2="289.25" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>
+    <polygon points="321.20,292.04 355.83,312.03 338.51,359.70" fill="#ffffff" opacity="0.14"/>
+    <polygon points="321.20,407.36 355.83,427.35 338.51,359.70" fill="#0f172a" opacity="0.10"/>
+    <line x1="321.20" y1="292.04" x2="355.83" y2="427.35" stroke="#64748b" stroke-width="0.9" opacity="0.45"/>
+    <line x1="355.83" y1="312.03" x2="321.20" y2="407.36" stroke="#e2e8f0" stroke-width="0.9" opacity="0.45"/>
+    <polygon points="466.98,240.42 472.61,243.68 356.63,310.64 351.00,307.38" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="351.00,307.38 356.63,310.64 356.63,444.56 351.00,441.30" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="472.61,243.68 356.63,310.64 356.63,444.56 472.61,377.60" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="462.95,260.42 366.30,316.22 366.30,427.82 462.95,372.02" fill="url(#ductInterior)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+    <g clip-path="url(#openDuctClip)">
+      <polygon points="462.95,372.02 366.30,427.82 311.53,396.20 408.18,340.40" fill="#334155" opacity="0.85"/>
+      <polygon points="462.95,260.42 462.95,372.02 408.18,340.40 408.18,228.80" fill="#1e293b" opacity="0.92"/>
+      <line x1="462.95" y1="372.02" x2="408.18" y2="340.40" stroke="#475569" stroke-width="1.2"/>
+    </g>
+    <circle cx="468.59" cy="250.65" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="414.62" cy="281.81" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="360.66" cy="312.96" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="360.66" cy="375.27" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="360.66" cy="437.58" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="414.62" cy="406.43" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="468.59" cy="375.27" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="468.59" cy="312.96" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+  </g>
+
+  <g class="airflow-modulated">
+  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">
+    <path d="M 427.91,309.01 L 476.24,336.91" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 427.91,309.01 L 476.24,336.91" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.8"/>
+    <path d="M 467.87,336.41 L 476.24,336.91 L 471.62,329.91" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 408.58,340.63 L 466.57,374.11" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 408.58,340.63 L 466.57,374.11" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.8"/>
+    <path d="M 458.20,373.61 L 466.57,374.11 L 461.95,367.11" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 389.25,372.25 L 434.36,398.29" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 389.25,372.25 L 434.36,398.29" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.8"/>
+    <path d="M 425.99,397.79 L 434.36,398.29 L 429.74,391.29" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+  </g>
+  </g>
+</svg>

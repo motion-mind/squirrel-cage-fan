@@ -1,25 +1,41 @@
-# Isometric Squirrel Cage Fan in Cutaway Ductwork (Animated SVG)
+# Isometric HVAC AHU Cutaway Elements (Animated SVG)
 
-A standalone, square (`512×512`) isometric vector illustration of an unhoused, exposed inline centrifugal squirrel cage plenum fan inside an Air Handler Unit (AHU) cutaway duct section, showing the full spinning 3D blower wheel, inlet bulkhead cone, coaxial TEFC drive motor, and animated airflow.
+A collection of standalone, square (`512×512`) isometric vector illustrations of Air Handler Unit (AHU) cutaway ductwork components in a consistent 30° isometric galvanized sheet-metal style, with pure CSS animations and transparent backgrounds.
 
 <p align="center">
-  <img src="./squirrel-cage-fan.svg" alt="Isometric Air Handler Unit Cutaway with Exposed Inline Squirrel Cage Plenum Fan" width="384" height="384" />
+  <img src="./squirrel-cage-fan.svg" alt="Isometric Squirrel Cage Fan" width="220" height="220" />
+  <img src="./cold-coil.svg" alt="Isometric Cold Coil" width="220" height="220" />
+  <img src="./reheat-coil.svg" alt="Isometric Reheat/Preheat Coil" width="220" height="220" />
 </p>
+
+## Elements Catalog
+
+| Element | File | Animation | Description |
+| :--- | :--- | :---: | :--- |
+| **Squirrel Cage Fan** | [`squirrel-cage-fan.svg`](squirrel-cage-fan.svg) | Animated | Exposed inline centrifugal squirrel cage plenum wheel, inlet bulkhead cone, coaxial TEFC drive motor, and airflow |
+| **Cold Coil** | [`cold-coil.svg`](cold-coil.svg) | Animated | Multi-row chilled-water finned cooling coil, copper U-bends, top headers, condensate drain pan with falling drips, and warm→cool airflow |
+| **Reheat / Preheat Coil** | [`reheat-coil.svg`](reheat-coil.svg) | Animated | Multi-row hot-water/steam finned heating coil, copper U-bends, top headers with red valve, rising heat shimmer, and cool→warm airflow |
+| **Louvered Damper** | [`louvered-damper.svg`](louvered-damper.svg) | Animated | 5-blade 3D opposed-blade airfoil louver damper modulating open/closed with top rotary actuator and synchronized airflow |
+| **Y Duct Splitter** | [`y-duct-splitter.svg`](y-duct-splitter.svg) | Static | Galvanized rectangular wye branch splitter with flanged open discharge ends and top balancing splitter-damper quadrant |
+| **Fan Wall** | [`fan-wall.svg`](fan-wall.svg) | Animated | Modular 2×2 direct-drive EC plenum fan array with four synchronized 3D spinning impellers, top VFD box, and parallel airflow |
+| **High Static Pressure Probe** | [`high-static-pressure-probe.svg`](high-static-pressure-probe.svg) | Static | Red-coded stainless static pressure pickup probe connected via red pneumatic tubing to a high-limit static pressure gauge (`HI`) |
+| **Low Static Pressure Probe** | [`low-static-pressure-probe.svg`](low-static-pressure-probe.svg) | Static | Blue-coded stainless static pressure pickup probe connected via blue pneumatic tubing to a low-limit static pressure gauge (`LO`) |
+| **Freezestat Probe** | [`freezestat-probe.svg`](freezestat-probe.svg) | Static | Serpentine copper capillary low-limit grid across a braced duct frame wired to a manual-reset freezestat control box |
+| **Temp / Humidity Probe** | [`temp-humidity-probe.svg`](temp-humidity-probe.svg) | Static | Stainless-steel duct probe with slotted sintered tip descending directly from a NEMA 4X digital T/RH transmitter |
+| **Return Fan** | [`return-fan.svg`](return-fan.svg) | Animated | Reverse-flow backward-inclined centrifugal return plenum fan with open inlet venturi ring, pedestal motor, and warm-amber return airflow |
 
 ## Highlights
 
-- **Pure CSS-animated SVG** — zero JavaScript required; works in browsers, `<img>` tags, Markdown/READMEs, and web apps.
-- **True 30° isometric projection** — mathematically projected `512×512` square canvas with transparent background.
-- **L-shaped AHU duct cutaway** — exposed sheet-metal thickness bevels, interior plenum walls, inlet partition bulkhead with venturi cone, and floor-mounted motor pedestal.
-- **Exposed 3D squirrel cage plenum wheel** — aligned inline along the duct axis with 18 forward-curved blades layered across 22 depth slices spinning clockwise, center spider hub, and spinning shaft coupling.
-- **Interactive demo** — open `index.html` locally (or enable GitHub Pages) to pause/resume, adjust speed, toggle airflow indicators, or copy the SVG markup.
+- **Pure CSS-animated SVGs** — zero JavaScript required; works in browsers, `<img>` tags, Markdown/READMEs, and web apps.
+- **Consistent 30° isometric projection** — mathematically projected `512×512` square canvases with transparent backgrounds, matching galvanized sheet-metal gradients, flanges, bolts, cross-break creases, and cutaway bevels.
+- **Interactive gallery** — open [`index.html`](index.html) locally (or via GitHub Pages) to preview all 11 elements side-by-side, pause/resume animations, adjust playback speed, toggle airflow indicators, copy SVG markup, or download individual files.
 
 ## Usage
 
 ### Embed directly in HTML
 
 ```html
-<img src="squirrel-cage-fan.svg" alt="Isometric squirrel cage fan in cutaway ductwork" width="256" height="256" />
+<img src="cold-coil.svg" alt="Isometric cold coil in cutaway ductwork" width="256" height="256" />
 ```
 
 ### Customize animation speed (inline SVG)
@@ -28,21 +44,21 @@ When inlined in HTML, override the CSS custom properties on the `<svg>` element:
 
 ```css
 svg {
-  --fan-dur: 1.2s;   /* impeller rotation period (default: 1.6s) */
+  --fan-dur: 1.2s;   /* primary mechanical/thermal cycle period */
   --flow-dur: 0.9s;  /* airflow streamline speed (default: 1.1s) */
 }
 ```
 
-## Regenerating the SVG
+## Regenerating the SVGs
 
-The geometry is generated procedurally by [`scripts/generate-svg.ps1`](scripts/generate-svg.ps1) (Windows PowerShell / .NET):
+- [`squirrel-cage-fan.svg`](squirrel-cage-fan.svg) is generated by [`scripts/generate-svg.ps1`](scripts/generate-svg.ps1):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/generate-svg.ps1
 ```
 
-## Files
+- All 10 additional AHU elements are generated by [`scripts/generate-elements.py`](scripts/generate-elements.py) (standard Python 3, no external dependencies):
 
-- [`squirrel-cage-fan.svg`](squirrel-cage-fan.svg) — Standalone animated square SVG (`512×512`).
-- [`index.html`](index.html) — Self-contained interactive demo page (GitHub Pages ready).
-- [`scripts/generate-svg.ps1`](scripts/generate-svg.ps1) — Procedural isometric geometry generator.
+```bash
+python3 scripts/generate-elements.py
+```
