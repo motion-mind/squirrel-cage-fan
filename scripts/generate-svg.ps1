@@ -659,21 +659,21 @@ $shPoly = @(@(($DUCT_X_REAR-10),($DUCT_Y0-12),$zG), @(($DUCT_X_FRONT+14),($DUCT_
 
 $svg = @"
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
-  <title id="title">Isometric Air Handler Unit Cutaway with Exposed Inline Squirrel Cage Plenum Fan</title>
-  <desc id="desc">An isometric vector illustration of galvanized rectangular HVAC air handler ductwork with an L-shaped cutaway exposing an unhoused inline centrifugal squirrel cage plenum fan rotated 90 degrees along the duct axis, spinning clockwise with radial-to-axial airflow and a coaxial TEFC drive motor.</desc>
+  <title id="title">Isometric Air Handler Unit Cutaway with Exposed Inline Supply Fan</title>
+  <desc id="desc">An isometric vector illustration of galvanized rectangular HVAC air handler ductwork with an L-shaped cutaway exposing an unhoused inline centrifugal supply fan rotated 90 degrees along the duct axis, spinning clockwise with radial-to-axial airflow and a coaxial TEFC drive motor.</desc>
   <style>
     .fan-spin {
       transform-box: view-box;
       transform-origin: 0px 0px;
-      animation: squirrelCageSpin var(--fan-dur, 1.6s) linear infinite;
+      animation: supplyFanSpin var(--fan-dur, 1.6s) linear infinite;
     }
     .airflow-line {
       stroke-dasharray: 16 26;
       animation: airFlowMove var(--flow-dur, 1.1s) linear infinite;
     }
-    @keyframes squirrelCageSpin {
+    @keyframes supplyFanSpin {
       from { transform: rotate(0deg); }
-      to   { transform: rotate(-360deg); }
+      to   { transform: rotate(360deg); }
     }
     @keyframes airFlowMove {
       from { stroke-dashoffset: 42; }
@@ -806,6 +806,6 @@ $(FrontAirflowSvg)
 "@
 
 $outDir = Split-Path -Parent $PSScriptRoot
-$outPath = Join-Path $outDir "squirrel-cage-fan.svg"
+$outPath = Join-Path $outDir "supply-fan.svg"
 [System.IO.File]::WriteAllText($outPath, $svg, [System.Text.UTF8Encoding]::new($false))
 Write-Host "Wrote $($svg.Length) chars to $outPath"

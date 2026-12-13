@@ -2,7 +2,7 @@
 """Procedural isometric SVG generator for HVAC AHU cutaway elements.
 
 Generates 10 standalone 512x512 square SVGs in the same isometric galvanized
-cutaway ductwork style as squirrel-cage-fan.svg:
+cutaway ductwork style as supply-fan.svg:
   1.  cold-coil.svg                  (animated)
   2.  reheat-coil.svg                (animated)
   3.  louvered-damper.svg            (animated)
@@ -43,7 +43,7 @@ def fmt_pt(p: tuple[float, float]) -> str:
 
 
 class IsoCanvas:
-    """True 30-degree isometric projection helpers matching squirrel-cage-fan.svg."""
+    """True 30-degree isometric projection helpers matching supply-fan.svg."""
 
     def __init__(self, ox: float = 262.0, oy: float = 253.0, scale: float = 0.94):
         self.ox = ox
