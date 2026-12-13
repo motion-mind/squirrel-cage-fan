@@ -286,11 +286,35 @@ $iz0 = $DUCT_Z0 + 4.0; $iz1 = $DUCT_Z1 - 4.0
 $openX = $DUCT_X_FRONT + 3.5
 $openRect = @(@($openX,$iy0,$iz1), @($openX,$iy1,$iz1), @($openX,$iy1,$iz0), @($openX,$iy0,$iz0))
 
+# Reusable steel drive shaft polygon (x = -45 -> MOTOR_X0) split at x = -29.5 inside the
+# open eye of the wheel so upper-left front scroll blades pass IN FRONT of the inner shaft
+# while the outer shaft passes IN FRONT of lower-right front scroll blades!
+$rShaft = 5.6
+$shBack = @(); $shFront = @()
+$shSteps = 16
+for ($i = 0; $i -le $shSteps; $i++) {
+    $ang = (-45.0 + 180.0 * $i / $shSteps) * [Math]::PI / 180.0
+    $sy = $YC + $rShaft * [Math]::Cos($ang)
+    $sz = $ZC + $rShaft * [Math]::Sin($ang)
+    $shBack  += ,@(-45.0, $sy, $sz)
+    $shFront += ,@($MOTOR_X0, $sy, $sz)
+}
+[array]::Reverse($shFront)
+$shaftPts = PolyPts ($shBack + $shFront)
+$shaftSplitX = (Iso -29.5 $YC $ZC)[0]
+
 $defsExtra = @"
     <clipPath id="openDuctClip">
       <polygon points="$(PolyPts $openRect)"/>
     </clipPath>
+    <clipPath id="shaftInnerClip">
+      <rect x="0" y="0" width="$(Fmt ($shaftSplitX + 0.4))" height="512"/>
+    </clipPath>
+    <clipPath id="shaftOuterClip">
+      <rect x="$(Fmt ($shaftSplitX - 0.4))" y="0" width="512" height="512"/>
+    </clipPath>
     <path id="bladeRingGeom" d="$bladesD"/>
+    <polygon id="driveShaftGeom" points="$shaftPts" fill="url(#shaftGrad)" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
 "@
 
 function ExposedSquirrelCageSvg() {
@@ -349,6 +373,9 @@ function ExposedSquirrelCageSvg() {
     # Center mid-drum stiffener ring band (authentic wide squirrel cage retaining band at x = -46)
     $cBand = Iso -46.0 $YC $ZC
     $lines.Add("    <g transform=`"translate($(Fmt $cBand[0]),$(Fmt $cBand[1])) $matYZ`"><circle cx=`"0`" cy=`"0`" r=`"$(Fmt ($R_bladeOut + 0.8))`" fill=`"none`" stroke=`"#cbd5e1`" stroke-width=`"2.6`" opacity=`"0.85`"/></g>")
+
+    # 3b. Inner segment of drive shaft emerging from center hub (occluded by upper-left front scroll blades!)
+    $lines.Add('    <g clip-path="url(#shaftInnerClip)"><use href="#driveShaftGeom"/></g>')
 
     # 4. Front half of 3D extruded spinning squirrel cage barrel (x = -44 -> -16, 11 slices)
     $frontSlices = @(
@@ -418,19 +445,8 @@ function DriveShaftAndMotorSvg() {
         $lines.Add("    <polygon points=`"$(PolyPts $leg[2])`" fill=`"#273549`" stroke=`"#0f172a`" stroke-width=`"1.2`" stroke-linejoin=`"round`"/>")
     }
 
-    # 2. Exposed spinning steel drive shaft (x = -45 -> MOTOR_X0)
-    $rShaft = 5.6
-    $shBack = @(); $shFront = @()
-    $steps = 16
-    for ($i = 0; $i -le $steps; $i++) {
-        $ang = (-45.0 + 180.0 * $i / $steps) * [Math]::PI / 180.0
-        $sy = $YC + $rShaft * [Math]::Cos($ang)
-        $sz = $ZC + $rShaft * [Math]::Sin($ang)
-        $shBack  += ,@(-45.0, $sy, $sz)
-        $shFront += ,@($MOTOR_X0, $sy, $sz)
-    }
-    [array]::Reverse($shFront)
-    $lines.Add("    <polygon points=`"$(PolyPts ($shBack + $shFront))`" fill=`"url(#shaftGrad)`" stroke=`"#0f172a`" stroke-width=`"1.2`" stroke-linejoin=`"round`"/>")
+    # 2. Outer segment of exposed spinning steel drive shaft (passes in front of lower-right scroll blades -> MOTOR_X0)
+    $lines.Add('    <g clip-path="url(#shaftOuterClip)"><use href="#driveShaftGeom"/></g>')
 
     # Rotation indicator / shaft coupling collar positioned right against the motor body
     $cCpl = Iso ($MOTOR_X0 - 13.5) $YC $ZC
