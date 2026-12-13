@@ -262,9 +262,9 @@ $N_blades   = 18
 $bladeParts = New-Object System.Collections.Generic.List[string]
 for ($i = 0; $i -lt $N_blades; $i++) {
     $a0   = ($i * 360.0 / $N_blades) * [Math]::PI / 180.0
-    # Forward-curved for CLOCKWISE rotation (+a direction in SVG local coords!)
-    $aMid = $a0 + 2.5 * [Math]::PI / 180.0
-    $aOut = $a0 + 11.5 * [Math]::PI / 180.0
+    # Backward-curved (throwing) for CLOCKWISE rotation (+a direction in SVG local coords!)
+    $aMid = $a0 - 4.0 * [Math]::PI / 180.0
+    $aOut = $a0 - 14.0 * [Math]::PI / 180.0
     $th   = 4.8 * [Math]::PI / 180.0
 
     $rMid = ($R_bladeIn + $R_bladeOut) * 0.5
@@ -272,10 +272,10 @@ for ($i = 0; $i -lt $N_blades; $i++) {
     $pm1  = $rMid       * [Math]::Cos($aMid);  $qm1 = $rMid       * [Math]::Sin($aMid)
     $p1   = $R_bladeOut * [Math]::Cos($aOut);  $q1  = $R_bladeOut * [Math]::Sin($aOut)
 
-    # Trailing (convex) edge trails in -a direction
-    $p1b  = $R_bladeOut * [Math]::Cos($aOut - $th);         $q1b = $R_bladeOut * [Math]::Sin($aOut - $th)
-    $pm2  = $rMid       * [Math]::Cos($aMid - $th * 1.15);  $qm2 = $rMid       * [Math]::Sin($aMid - $th * 1.15)
-    $p0b  = $R_bladeIn  * [Math]::Cos($a0   - $th * 0.95);  $q0b = $R_bladeIn  * [Math]::Sin($a0   - $th * 0.95)
+    # Leading edge offset in +a direction
+    $p1b  = $R_bladeOut * [Math]::Cos($aOut + $th);         $q1b = $R_bladeOut * [Math]::Sin($aOut + $th)
+    $pm2  = $rMid       * [Math]::Cos($aMid + $th * 1.15);  $qm2 = $rMid       * [Math]::Sin($aMid + $th * 1.15)
+    $p0b  = $R_bladeIn  * [Math]::Cos($a0   + $th * 0.95);  $q0b = $R_bladeIn  * [Math]::Sin($a0   + $th * 0.95)
 
     $bladeParts.Add("M $(Fmt $p0),$(Fmt $q0) Q $(Fmt $pm1),$(Fmt $qm1) $(Fmt $p1),$(Fmt $q1) L $(Fmt $p1b),$(Fmt $q1b) Q $(Fmt $pm2),$(Fmt $qm2) $(Fmt $p0b),$(Fmt $q0b) Z")
 }
