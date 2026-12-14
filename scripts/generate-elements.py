@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Procedural isometric SVG generator for HVAC AHU cutaway elements.
 
-Generates 17 standalone 512x512 square SVGs in the same isometric galvanized
+Generates 18 standalone 512x512 square SVGs in the same isometric galvanized
 cutaway ductwork style as supply-fan.svg:
   1.  cold-coil.svg                    (animated)
   2.  reheat-coil.svg                  (animated)
@@ -11,15 +11,16 @@ cutaway ductwork style as supply-fan.svg:
   6.  return-duct-splitter.svg
   7.  dual-duct-splitter.svg
   8.  duct-section.svg
-  9.  vertical-duct-section.svg
-  10. fan-wall.svg                     (animated)
-  11. filter-bank.svg
-  12. air-velocity-sensor.svg
-  13. high-static-pressure-probe.svg
-  14. low-static-pressure-probe.svg
-  15. freezestat-probe.svg
-  16. temp-humidity-probe.svg
-  17. return-fan.svg                   (animated)
+  9.  y-duct-section.svg
+  10. vertical-duct-section.svg
+  11. fan-wall.svg                     (animated)
+  12. filter-bank.svg
+  13. air-velocity-sensor.svg
+  14. high-static-pressure-probe.svg
+  15. low-static-pressure-probe.svg
+  16. freezestat-probe.svg
+  17. temp-humidity-probe.svg
+  18. return-fan.svg                   (animated)
 """
 
 from __future__ import annotations
@@ -1411,6 +1412,31 @@ def _draw_flange_z_open(
     return "\n".join(lines)
 
 
+def _draw_flange_y(
+    c: IsoCanvas, x0: float, x1: float, y_pos: float, z0: float, z1: float, thick: float = 7.0, pad: float = 8.0
+) -> str:
+    fx0, fx1 = x0 - pad, x1 + pad
+    fy0, fy1 = y_pos - thick / 2.0, y_pos + thick / 2.0
+    fz0, fz1 = z0 - pad, z1 + pad
+    top, fl, fr = c.box_faces(fx0, fx1, fy0, fy1, fz0, fz1)
+    lines = [
+        f'    <polygon points="{c.poly_pts(top)}" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        f'    <polygon points="{c.poly_pts(fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        f'    <polygon points="{c.poly_pts(fl)}" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>',
+    ]
+    for bx in (x0 * 0.75, 0.0, x1 * 0.75):
+        sp = c.iso(bx, y_pos, fz1)
+        lines.append(
+            f'    <ellipse cx="{fmt(sp[0])}" cy="{fmt(sp[1])}" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>'
+        )
+    for bz in (z0 * 0.72, 0.0, z1 * 0.72):
+        sp = c.iso(fx1, y_pos, bz)
+        lines.append(
+            f'    <circle cx="{fmt(sp[0])}" cy="{fmt(sp[1])}" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>'
+        )
+    return "\n".join(lines)
+
+
 def _draw_flange_y_open(
     c: IsoCanvas, x0: float, x1: float, y_pos: float, z0: float, z1: float, clip_id: str, thick: float = 7.0, pad: float = 8.0
 ) -> str:
@@ -2405,6 +2431,106 @@ def build_blank_duct_svg() -> str:
 
 
 # ==============================================================================
+# 10b. Blank Straight Ductwork Section (+/-Y Axis)
+# ==============================================================================
+def build_y_blank_duct_svg() -> str:
+    """Clean, solid straight galvanized rectangular HVAC duct section running along the +/-Y isometric axis."""
+    c = IsoCanvas()
+    w = STD_DUCT_HALF
+    x0, x1 = -w, w
+    z0, z1 = -w, w
+    y_rear, y_front = STD_DUCT_X_REAR, STD_DUCT_X_FRONT
+    y_fl_rear, y_fl_front = -126.0, 126.0
+
+    iy_end = y_front + 3.5
+    clip_y = [(x0 + 4.0, iy_end, z1 - 4.0), (x1 - 4.0, iy_end, z1 - 4.0), (x1 - 4.0, iy_end, z0 + 4.0), (x0 + 4.0, iy_end, z0 + 4.0)]
+    extra_defs = (
+        '    <clipPath id="openDuctYClip">\n'
+        f'      <polygon points="{c.poly_pts(clip_y)}"/>\n'
+        "    </clipPath>"
+    )
+
+    zg = z0 - 16.0
+    sh = [
+        (x0 - 12.0, y_rear - 10.0, zg),
+        (x1 + 14.0, y_rear - 10.0, zg),
+        (x1 + 14.0, y_front + 14.0, zg),
+        (x0 - 12.0, y_front + 14.0, zg),
+    ]
+    shadow = f'  <polygon points="{c.poly_pts(sh)}" fill="#0f172a" opacity="0.14" filter="url(#softShadow)"/>'
+
+    def y_span_svg(ya: float, yb: float) -> str:
+        top, _, fr = c.box_faces(x0, x1, ya, yb, z0, z1)
+        ym = (ya + yb) * 0.5
+        lines = [
+            f'    <polygon points="{c.poly_pts(top)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+            f'    <polygon points="{c.poly_pts(fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        ]
+        # Top cross-break highlights & creases (z = z1)
+        tc = c.iso(0.0, ym, z1)
+        t00, t10 = c.iso(x0 + 2.0, ya + 2.0, z1), c.iso(x1 - 2.0, ya + 2.0, z1)
+        t11, t01 = c.iso(x1 - 2.0, yb - 2.0, z1), c.iso(x0 + 2.0, yb - 2.0, z1)
+        lines.extend(
+            [
+                f'    <polygon points="{fmt_pt(t00)} {fmt_pt(t10)} {fmt_pt(tc)}" fill="#ffffff" opacity="0.22"/>',
+                f'    <polygon points="{fmt_pt(t01)} {fmt_pt(t11)} {fmt_pt(tc)}" fill="#475569" opacity="0.09"/>',
+                f'    <line x1="{fmt(t00[0])}" y1="{fmt(t00[1])}" x2="{fmt(t11[0])}" y2="{fmt(t11[1])}" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>',
+                f'    <line x1="{fmt(t10[0])}" y1="{fmt(t10[1])}" x2="{fmt(t01[0])}" y2="{fmt(t01[1])}" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>',
+            ]
+        )
+        # Shaded right-side cross-break highlights & creases (x = x1)
+        rc = c.iso(x1, ym, 0.0)
+        r00, r10 = c.iso(x1, ya + 2.0, z1 - 2.0), c.iso(x1, yb - 2.0, z1 - 2.0)
+        r11, r01 = c.iso(x1, yb - 2.0, z0 + 2.0), c.iso(x1, ya + 2.0, z0 + 2.0)
+        lines.extend(
+            [
+                f'    <polygon points="{fmt_pt(r00)} {fmt_pt(r10)} {fmt_pt(rc)}" fill="#ffffff" opacity="0.07"/>',
+                f'    <polygon points="{fmt_pt(r01)} {fmt_pt(r11)} {fmt_pt(rc)}" fill="#0f172a" opacity="0.10"/>',
+                f'    <line x1="{fmt(r00[0])}" y1="{fmt(r00[1])}" x2="{fmt(r11[0])}" y2="{fmt(r11[1])}" stroke="#334155" stroke-width="0.9" opacity="0.45"/>',
+                f'    <line x1="{fmt(r10[0])}" y1="{fmt(r10[1])}" x2="{fmt(r01[0])}" y2="{fmt(r01[1])}" stroke="#94a3b8" stroke-width="0.9" opacity="0.4"/>',
+            ]
+        )
+        return "\n".join(lines)
+
+    # Painter's order from back-right (-Y) to front-left (+Y)
+    rear_duct = "\n".join(
+        [
+            '  <g id="rear-duct">',
+            _draw_flange_y(c, x0, x1, y_rear, z0, z1),
+            y_span_svg(y_rear + 3.5, y_fl_rear - 3.5),
+            _draw_flange_y(c, x0, x1, y_fl_rear, z0, z1),
+            "  </g>",
+        ]
+    )
+    center_duct = "\n".join(
+        [
+            '  <g id="center-duct">',
+            y_span_svg(y_fl_rear + 3.5, 0.0),
+            y_span_svg(0.0, y_fl_front - 3.5),
+            "  </g>",
+        ]
+    )
+    front_duct = "\n".join(
+        [
+            '  <g id="front-duct">',
+            _draw_flange_y(c, x0, x1, y_fl_front, z0, z1),
+            y_span_svg(y_fl_front + 3.5, y_front - 3.5),
+            _draw_flange_y_open(c, x0, x1, y_front, z0, z1, "openDuctYClip"),
+            "  </g>",
+        ]
+    )
+
+    body = "\n\n".join([shadow, rear_duct, center_duct, front_duct])
+    return wrap_svg(
+        "Isometric Galvanized HVAC Blank Ductwork Section (+/-Y)",
+        "An isometric vector illustration of a straight, enclosed galvanized rectangular HVAC duct section running along the +/-Y axis with bolted flanges, cross-break sheet-metal creases, and an open flanged front-left end.",
+        "",
+        extra_defs,
+        body,
+    )
+
+
+# ==============================================================================
 # 11. Vertical Blank Ductwork Section
 # ==============================================================================
 def build_vertical_blank_duct_svg() -> str:
@@ -3170,6 +3296,7 @@ def main() -> None:
         "return-duct-splitter.svg": build_y_splitter_up_svg,
         "dual-duct-splitter.svg": build_y_splitter_horizontal_svg,
         "duct-section.svg": build_blank_duct_svg,
+        "y-duct-section.svg": build_y_blank_duct_svg,
         "vertical-duct-section.svg": build_vertical_blank_duct_svg,
         "fan-wall.svg": build_fan_wall_svg,
         "filter-bank.svg": build_filter_bank_svg,
