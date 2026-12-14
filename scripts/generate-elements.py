@@ -2377,21 +2377,21 @@ def build_vertical_blank_duct_svg() -> str:
 
 
 # ==============================================================================
-# 12. Y Duct Splitter (Right + UP: Straight +X with 45-deg Wye Vertical Rise +Z)
+# 12. Y Duct Splitter (Right + UP: Straight -X with 45-deg Wye Vertical Rise +Z)
 # ==============================================================================
 def build_y_splitter_up_svg() -> str:
-    """Straight-through (+X, down-right) + 45-degree wye vertical rise (+Z, straight up) with open top flange."""
+    """Straight-through (-X, up-left) + 45-degree wye vertical rise (+Z, straight up) with open top flange."""
     c = IsoCanvas()
     w = STD_DUCT_HALF
     y0, y1 = -w, w
     z0, z1 = -w, w
     x_rear, x_front = STD_DUCT_X_REAR, STD_DUCT_X_FRONT
-    x_wye0 = -114.0
     dx0, dx1 = -w, w
+    x_wye1 = 114.0
     z_top = 162.0
     z_knee = z1 + 54.0
 
-    d = StandardDuctLayout(c, duct_x_rear=x_rear, cham_x0=x_wye0, cham_x1=dx1, duct_x_front=x_front, duct_y0=y0, duct_y1=y1, duct_z0=z0, duct_z1=z1)
+    d = StandardDuctLayout(c, duct_x_rear=x_rear, cham_x0=dx0, cham_x1=x_wye1, duct_x_front=x_front, duct_y0=y0, duct_y1=y1, duct_z0=z0, duct_z1=z1)
     fz1_top = z_top + 3.5
     clip_top = [(dx0 + 4.0, y0 + 4.0, fz1_top), (dx1 - 4.0, y0 + 4.0, fz1_top), (dx1 - 4.0, y1 - 4.0, fz1_top), (dx0 + 4.0, y1 - 4.0, fz1_top)]
     extra_defs = (
@@ -2405,70 +2405,72 @@ def build_y_splitter_up_svg() -> str:
     sh = [(x_rear - 10, y0 - 12, zg), (x_front + 14, y0 - 12, zg), (x_front + 14, y1 + 14, zg), (x_rear - 10, y1 + 14, zg)]
     shadow = f'  <polygon points="{c.poly_pts(sh)}" fill="#0f172a" opacity="0.14" filter="url(#softShadow)"/>'
 
+    # Rear straight-through outlet arrow exiting back-left along -X
     rear_arrow = (
         '  <g id="rear-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
-        + "\n".join(d.stream_arrow_svg((x_rear - 54, 0, 0), (x_rear - 8, 0, 0), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
+        + "\n".join(d.stream_arrow_svg((x_rear - 8, 0, 0), (x_rear - 54, 0, 0), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
         + "\n  </g>"
     )
 
+    # Rear straight duct (-X outlet) + main junction horizontal trunk (dx0 .. x_wye1 - 3)
     trunk_back = [
         '  <g id="main-trunk-rear">',
         d.flange_svg(x_rear, 7.0, 8.0, False),
-        d.duct_section_svg(x_rear + 3.5, x_wye0),
-        d.flange_svg(x_wye0, 6.0, 6.0, False),
+        d.duct_section_svg(x_rear + 3.5, dx0 - 6.0),
+        d.flange_svg(dx0 - 3.0, 6.0, 6.0, False),
     ]
-    # Junction body of horizontal trunk (x_wye0 + 3 .. dx1)
-    top_j, fl_j, _ = c.box_faces(x_wye0 + 3.0, dx1, y0, y1, z0, z1)
+    top_j, fl_j, _ = c.box_faces(dx0, x_wye1 - 3.0, y0, y1, z0, z1)
     trunk_back.append(f'    <polygon points="{c.poly_pts(top_j)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
     trunk_back.append(f'    <polygon points="{c.poly_pts(fl_j)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
-    # Internal splitter vane indicator (dashed) & manual balancing damper quadrant on front-left junction wall
-    pv1, pv2 = c.iso(x_wye0 + 20, y1, z1 - 20), c.iso(dx1 - 14, y1, z1 - 62)
+    # Internal splitter vane indicator (dashed, scooping -X airflow upward into +Z) & manual balancing damper quadrant
+    pv1, pv2 = c.iso(x_wye1 - 20, y1, z1 - 20), c.iso(dx0 + 14, y1, z1 - 62)
     trunk_back.append(f'    <line x1="{fmt(pv1[0])}" y1="{fmt(pv1[1])}" x2="{fmt(pv2[0])}" y2="{fmt(pv2[1])}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7"/>')
-    q_x, q_z = (x_wye0 + dx1) * 0.5 + 10.0, 6.0
+    q_x, q_z = (dx0 + x_wye1) * 0.5 - 10.0, 6.0
     qc = c.iso(q_x, y1 + 1.0, q_z)
     trunk_back.append(f'    <g transform="translate({fmt(qc[0])},{fmt(qc[1])}) {c.mat_xz()}">')
     trunk_back.append('      <circle cx="0" cy="0" r="13.5" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>')
     trunk_back.append('      <path d="M -8,0 A 8,8 0 0 1 8,0" fill="none" stroke="#e2e8f0" stroke-width="1.3" stroke-dasharray="2 2"/>')
     trunk_back.append('      <circle cx="0" cy="0" r="3.8" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>')
     trunk_back.append("    </g>")
-    h1, h2 = c.iso(q_x, y1 + 3.5, q_z), c.iso(q_x + 18.0, y1 + 5.0, q_z + 10.0)
+    h1, h2 = c.iso(q_x, y1 + 3.5, q_z), c.iso(q_x - 18.0, y1 + 5.0, q_z + 10.0)
     trunk_back.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#1e293b" stroke-width="4.4" stroke-linecap="round"/>')
     trunk_back.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>')
     trunk_back.append("  </g>")
 
-    # Rising +Z 45-degree wye vertical branch sitting seamlessly on top of the main trunk!
+    # Rising +Z 45-degree wye vertical branch beveled on the +X incoming side!
     rise = ['  <g id="vertical-rise-branch">']
-    wye_ramp = [(x_wye0 + 3.0, y0, z1), (dx0, y0, z_knee), (dx0, y1, z_knee), (x_wye0 + 3.0, y1, z1)]
-    v_fr = [(dx1, y0, z_top - 3.5), (dx1, y1, z_top - 3.5), (dx1, y1, z1), (dx1, y0, z1)]
-    v_fl = [(x_wye0 + 3.0, y1, z1), (dx0, y1, z_knee), (dx0, y1, z_top - 3.5), (dx1, y1, z_top - 3.5), (dx1, y1, z1)]
-    rise.append(f'    <polygon points="{c.poly_pts(wye_ramp)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
-    rise.append(f'    <polygon points="{c.poly_pts(v_fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    v_fl = [(dx0, y1, z1), (dx0, y1, z_top - 3.5), (dx1, y1, z_top - 3.5), (dx1, y1, z_knee), (x_wye1 - 3.0, y1, z1)]
+    v_fr_upper = [(dx1, y0, z_top - 3.5), (dx1, y1, z_top - 3.5), (dx1, y1, z_knee), (dx1, y0, z_knee)]
+    wye_ramp = [(dx1, y0, z_knee), (dx1, y1, z_knee), (x_wye1 - 3.0, y1, z1), (x_wye1 - 3.0, y0, z1)]
     rise.append(f'    <polygon points="{c.poly_pts(v_fl)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    rise.append(f'    <polygon points="{c.poly_pts(v_fr_upper)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    rise.append(f'    <polygon points="{c.poly_pts(wye_ramp)}" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
     pk1, pk2 = c.iso(dx0, y1, z_knee), c.iso(dx1, y1, z_knee)
     rise.append(f'    <line x1="{fmt(pk1[0])}" y1="{fmt(pk1[1])}" x2="{fmt(pk2[0])}" y2="{fmt(pk2[1])}" stroke="#64748b" stroke-width="1.1" opacity="0.75"/>')
     rise.extend(_splitter_cross_break(c, (dx0 + 2, y1, z_knee - 2), (dx1 - 2, y1, z_knee - 2), (dx1 - 2, y1, z1 + 3), (dx0 + 2, y1, z1 + 3), "#e2e8f0", "#64748b"))
-    rise.extend(_splitter_cross_break(c, (dx1, y0 + 2, z_top - 6), (dx1, y1 - 2, z_top - 6), (dx1, y1 - 2, z1 + 2), (dx1, y0 + 2, z1 + 2), "#94a3b8", "#334155", 0.35, 0.35))
+    rise.extend(_splitter_cross_break(c, (dx1 + 3, y0 + 3, z_knee - 3), (dx1 + 3, y1 - 3, z_knee - 3), (x_wye1 - 6, y1 - 3, z1 + 3), (x_wye1 - 6, y0 + 3, z1 + 3), "#f8fafc", "#64748b", 0.45, 0.55))
     rise.append(_draw_flange_z_open(c, dx0, dx1, y0, y1, z_top, "openTopZClip"))
     rise.append("  </g>")
 
-    # Front +X continuation drawn AFTER rising branch for exact 3D painter's order
+    # Front +X inlet duct drawn AFTER rising branch for exact 3D painter's order
     trunk_front = [
         '  <g id="main-trunk-front">',
-        d.flange_svg(dx1 + 3.0, 6.0, 6.0, False),
-        d.duct_section_svg(dx1 + 6.0, x_front - 3.5),
+        d.flange_svg(x_wye1, 6.0, 6.0, False),
+        d.duct_section_svg(x_wye1 + 3.0, x_front - 3.5),
         d.flange_svg(x_front, 7.0, 8.0, True),
         "  </g>",
     ]
 
+    # Front inlet arrow entering along -X + top outlet arrow exiting upward along +Z
     arrows = ['  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">']
-    arrows.extend(d.stream_arrow_svg((x_front - 4, 0, 0), (x_front + 54, 0, 0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+    arrows.extend(d.stream_arrow_svg((x_front + 54, 0, 0), (x_front - 4, 0, 0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
     arrows.extend(d.stream_arrow_svg((0, 0, z_top - 6.0), (0, 0, 250.0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
     arrows.append("  </g>")
 
     body = "\n\n".join([shadow, rear_arrow, "\n".join(trunk_back), "\n".join(rise), "\n".join(trunk_front), "\n".join(arrows)])
     return wrap_svg(
         "Isometric Galvanized HVAC Y Duct Splitter (Right + UP)",
-        "An isometric galvanized rectangular HVAC Y duct splitter continuing straight along the +X duct axis with a 45-degree wye vertical rise branch (+Z) terminating in an open bolted top flange.",
+        "An isometric galvanized rectangular HVAC Y duct splitter flowing straight along the -X duct axis with a 45-degree wye vertical rise branch (+Z) terminating in an open bolted top flange.",
         "",
         extra_defs,
         body,
