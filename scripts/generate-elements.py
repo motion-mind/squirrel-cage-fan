@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Procedural isometric SVG generator for HVAC AHU cutaway elements.
 
-Generates 12 standalone 512x512 square SVGs in the same isometric galvanized
+Generates 13 standalone 512x512 square SVGs in the same isometric galvanized
 cutaway ductwork style as supply-fan.svg:
   1.  cold-coil.svg                    (animated)
   2.  reheat-coil.svg                  (animated)
@@ -9,12 +9,13 @@ cutaway ductwork style as supply-fan.svg:
   4.  y-duct-splitter-vertical.svg
   5.  y-duct-splitter-horizontal.svg
   6.  y-duct-splitter-right-down.svg
-  7.  fan-wall.svg                     (animated)
-  8.  high-static-pressure-probe.svg
-  9.  low-static-pressure-probe.svg
-  10. freezestat-probe.svg
-  11. temp-humidity-probe.svg
-  12. return-fan.svg                   (animated)
+  7.  duct-section.svg
+  8.  fan-wall.svg                     (animated)
+  9.  high-static-pressure-probe.svg
+  10. low-static-pressure-probe.svg
+  11. freezestat-probe.svg
+  12. temp-humidity-probe.svg
+  13. return-fan.svg                   (animated)
 """
 
 from __future__ import annotations
@@ -2211,6 +2212,42 @@ def build_return_fan_svg() -> str:
     )
 
 
+# ==============================================================================
+# 10. Blank Straight Ductwork Section
+# ==============================================================================
+def build_blank_duct_svg() -> str:
+    """Clean, solid straight galvanized rectangular HVAC duct section with no cutaway or internals."""
+    c = IsoCanvas(ox=262.0, oy=256.0, scale=0.92)
+    d = StandardDuctLayout(c)
+    extra_defs = d.open_duct_clip_def()
+
+    # Solid center straight galvanized duct span divided into two balanced cross-broken sheet-metal panels
+    x_mid = (d.cham_x0 + d.cham_x1) * 0.5
+    center = [
+        '  <g id="center-duct">',
+        d.duct_section_svg(d.cham_x0 + 3.5, x_mid),
+        d.duct_section_svg(x_mid, d.cham_x1 - 3.5),
+        "  </g>",
+    ]
+
+    body = "\n\n".join(
+        [
+            d.ground_shadow(),
+            d.rear_duct_svg(),
+            "\n".join(center),
+            d.front_duct_svg(),
+        ]
+    )
+
+    return wrap_svg(
+        "Isometric Galvanized HVAC Blank Ductwork Section",
+        "An isometric vector illustration of a straight, enclosed galvanized rectangular HVAC duct section with bolted flanges, cross-break sheet-metal creases, and an open flanged front end.",
+        "",
+        extra_defs,
+        body,
+    )
+
+
 def main() -> None:
     generators = {
         "cold-coil.svg": lambda: build_coil_svg("cold"),
@@ -2219,6 +2256,7 @@ def main() -> None:
         "y-duct-splitter-vertical.svg": build_y_splitter_vertical_svg,
         "y-duct-splitter-horizontal.svg": build_y_splitter_horizontal_svg,
         "y-duct-splitter-right-down.svg": build_y_splitter_right_down_svg,
+        "duct-section.svg": build_blank_duct_svg,
         "fan-wall.svg": build_fan_wall_svg,
         "high-static-pressure-probe.svg": lambda: build_static_pressure_probe_svg("high"),
         "low-static-pressure-probe.svg": lambda: build_static_pressure_probe_svg("low"),

@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Isometric Galvanized HVAC Blank Ductwork Section</title>
+  <desc id="desc">An isometric vector illustration of a straight, enclosed galvanized rectangular HVAC duct section with bolted flanges, cross-break sheet-metal creases, and an open flanged front end.</desc>
+  <defs>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+
+    <!-- Galvanized Duct Gradients -->
+    <linearGradient id="ductTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="50%" stop-color="#dce4ed"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="ductSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b8c5d4"/>
+      <stop offset="55%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#7c8ea3"/>
+    </linearGradient>
+    <linearGradient id="flangeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="flangeSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7c8ea3"/>
+      <stop offset="100%" stop-color="#586a80"/>
+    </linearGradient>
+    <linearGradient id="flangeFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="ductInterior" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+
+    <!-- AHU Chamber Interior Gradients -->
+    <linearGradient id="chamberBackWall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="60%" stop-color="#162032"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="chamberFloor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="55%" stop-color="#283548"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="rearPassageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090e1a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="bulkheadFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4a79a5"/>
+      <stop offset="55%" stop-color="#335d85"/>
+      <stop offset="100%" stop-color="#21405e"/>
+    </linearGradient>
+    <linearGradient id="copperPipe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f6b282"/>
+      <stop offset="45%" stop-color="#d97736"/>
+      <stop offset="100%" stop-color="#8a3d14"/>
+    </linearGradient>
+    <linearGradient id="copperHoriz" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f6b282"/>
+      <stop offset="45%" stop-color="#d97736"/>
+      <stop offset="100%" stop-color="#8a3d14"/>
+    </linearGradient>
+    <linearGradient id="steelRod" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="shaftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="motorBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6b9cc9"/>
+      <stop offset="35%" stop-color="#45739e"/>
+      <stop offset="75%" stop-color="#2c5175"/>
+      <stop offset="100%" stop-color="#1a344d"/>
+    </linearGradient>
+    <radialGradient id="hubPlateGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="65%" stop-color="#3b4d63"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </radialGradient>
+    <clipPath id="openDuctClip">
+      <polygon points="460.79,260.37 365.18,315.57 365.18,425.97 460.79,370.77"/>
+    </clipPath>
+  </defs>
+
+  <polygon points="169.58,206.32 481.90,386.64 359.20,457.48 46.88,277.16" fill="#0f172a" opacity="0.14" filter="url(#softShadow)"/>
+
+  <g id="rear-duct">
+    <polygon points="171.57,71.31 177.15,74.53 62.42,140.77 56.84,137.55" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="56.84,137.55 62.42,140.77 62.42,273.25 56.84,270.03" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="177.15,74.53 62.42,140.77 62.42,273.25 177.15,207.01" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="155.24" cy="83.96" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="116.99" cy="106.04" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="78.75" cy="128.12" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="59.63" cy="247.79" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="59.63" cy="205.40" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="59.63" cy="163.01" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <polygon points="170.77,85.57 214.59,110.87 112.61,169.75 68.79,144.45" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="68.79,144.45 112.61,169.75 112.61,287.51 68.79,262.21" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="170.77,87.41 211.41,110.87 141.69,127.66" fill="#ffffff" opacity="0.22"/>
+    <polygon points="71.98,144.45 112.61,167.91 141.69,127.66" fill="#475569" opacity="0.09"/>
+    <line x1="170.77" y1="87.41" x2="112.61" y2="167.91" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>
+    <line x1="211.41" y1="110.87" x2="71.98" y2="144.45" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>
+    <polygon points="70.38,147.21 111.02,170.67 90.70,215.98" fill="#ffffff" opacity="0.14"/>
+    <polygon points="70.38,261.29 111.02,284.75 90.70,215.98" fill="#0f172a" opacity="0.10"/>
+    <line x1="70.38" y1="147.21" x2="111.02" y2="284.75" stroke="#64748b" stroke-width="0.9" opacity="0.45"/>
+    <line x1="111.02" y1="170.67" x2="70.38" y2="261.29" stroke="#e2e8f0" stroke-width="0.9" opacity="0.45"/>
+    <polygon points="220.97,99.83 226.54,103.05 111.81,169.29 106.24,166.07" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="106.24,166.07 111.81,169.29 111.81,301.77 106.24,298.55" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="226.54,103.05 111.81,169.29 111.81,301.77 226.54,235.53" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="204.63" cy="112.48" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="166.39" cy="134.56" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="128.15" cy="156.64" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="109.03" cy="276.31" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="109.03" cy="233.92" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="109.03" cy="191.53" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+  </g>
+
+  <g id="center-duct">
+    <polygon points="220.17,114.09 317.77,170.44 215.79,229.32 118.19,172.97" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="118.19,172.97 215.79,229.32 215.79,347.08 118.19,290.73" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="220.17,115.93 314.59,170.44 217.98,171.71" fill="#ffffff" opacity="0.22"/>
+    <polygon points="121.37,172.97 215.79,227.48 217.98,171.71" fill="#475569" opacity="0.09"/>
+    <line x1="220.17" y1="115.93" x2="215.79" y2="227.48" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>
+    <line x1="314.59" y1="170.44" x2="121.37" y2="172.97" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>
+    <polygon points="119.78,175.73 214.20,230.24 166.99,260.03" fill="#ffffff" opacity="0.14"/>
+    <polygon points="119.78,289.81 214.20,344.32 166.99,260.03" fill="#0f172a" opacity="0.10"/>
+    <line x1="119.78" y1="175.73" x2="214.20" y2="344.32" stroke="#64748b" stroke-width="0.9" opacity="0.45"/>
+    <line x1="214.20" y1="230.24" x2="119.78" y2="289.81" stroke="#e2e8f0" stroke-width="0.9" opacity="0.45"/>
+    <polygon points="317.77,170.44 415.37,226.79 313.39,285.67 215.79,229.32" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="215.79,229.32 313.39,285.67 313.39,403.43 215.79,347.08" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="317.77,172.28 412.19,226.79 315.58,228.06" fill="#ffffff" opacity="0.22"/>
+    <polygon points="218.98,229.32 313.39,283.83 315.58,228.06" fill="#475569" opacity="0.09"/>
+    <line x1="317.77" y1="172.28" x2="313.39" y2="283.83" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>
+    <line x1="412.19" y1="226.79" x2="218.98" y2="229.32" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>
+    <polygon points="217.38,232.08 311.80,286.59 264.59,316.38" fill="#ffffff" opacity="0.14"/>
+    <polygon points="217.38,346.16 311.80,400.67 264.59,316.38" fill="#0f172a" opacity="0.10"/>
+    <line x1="217.38" y1="232.08" x2="311.80" y2="400.67" stroke="#64748b" stroke-width="0.9" opacity="0.45"/>
+    <line x1="311.80" y1="286.59" x2="217.38" y2="346.16" stroke="#e2e8f0" stroke-width="0.9" opacity="0.45"/>
+  </g>
+
+  <g id="front-duct">
+    <polygon points="421.75,215.75 427.32,218.97 312.59,285.21 307.02,281.99" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="307.02,281.99 312.59,285.21 312.59,417.69 307.02,414.47" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="427.32,218.97 312.59,285.21 312.59,417.69 427.32,351.45" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+    <ellipse cx="405.41" cy="228.40" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="367.17" cy="250.48" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <ellipse cx="328.93" cy="272.56" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="309.80" cy="392.23" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="309.80" cy="349.84" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="309.80" cy="307.45" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>
+    <polygon points="420.95,230.01 458.40,251.63 356.41,310.51 318.97,288.89" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="318.97,288.89 356.41,310.51 356.41,428.27 318.97,406.65" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="420.95,231.85 455.21,251.63 388.68,270.26" fill="#ffffff" opacity="0.22"/>
+    <polygon points="322.15,288.89 356.41,308.67 388.68,270.26" fill="#475569" opacity="0.09"/>
+    <line x1="420.95" y1="231.85" x2="356.41" y2="308.67" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>
+    <line x1="455.21" y1="251.63" x2="322.15" y2="288.89" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>
+    <polygon points="320.56,291.65 354.82,311.43 337.69,358.58" fill="#ffffff" opacity="0.14"/>
+    <polygon points="320.56,405.73 354.82,425.51 337.69,358.58" fill="#0f172a" opacity="0.10"/>
+    <line x1="320.56" y1="291.65" x2="354.82" y2="425.51" stroke="#64748b" stroke-width="0.9" opacity="0.45"/>
+    <line x1="354.82" y1="311.43" x2="320.56" y2="405.73" stroke="#e2e8f0" stroke-width="0.9" opacity="0.45"/>
+    <polygon points="464.77,240.59 470.35,243.81 355.62,310.05 350.04,306.83" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="350.04,306.83 355.62,310.05 355.62,442.53 350.04,439.31" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="470.35,243.81 355.62,310.05 355.62,442.53 470.35,376.29" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="460.79,260.37 365.18,315.57 365.18,425.97 460.79,370.77" fill="url(#ductInterior)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+    <g clip-path="url(#openDuctClip)">
+      <polygon points="460.79,370.77 365.18,425.97 311.00,394.69 406.61,339.49" fill="#334155" opacity="0.85"/>
+      <polygon points="460.79,260.37 460.79,370.77 406.61,339.49 406.61,229.09" fill="#1e293b" opacity="0.92"/>
+      <line x1="460.79" y1="370.77" x2="406.61" y2="339.49" stroke="#475569" stroke-width="1.2"/>
+    </g>
+    <circle cx="466.36" cy="250.71" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="412.98" cy="281.53" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="359.60" cy="312.35" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="359.60" cy="373.99" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="359.60" cy="435.63" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="412.98" cy="404.81" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="466.36" cy="373.99" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+    <circle cx="466.36" cy="312.35" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>
+  </g>
+</svg>
