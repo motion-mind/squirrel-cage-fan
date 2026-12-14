@@ -7,8 +7,8 @@ cutaway ductwork style as supply-fan.svg:
   2.  reheat-coil.svg                  (animated)
   3.  louvered-damper.svg              (animated)
   4.  y-duct-splitter-vertical.svg
-  5.  y-duct-splitter-up.svg
-  6.  y-duct-splitter-horizontal.svg
+  5.  return-duct-splitter.svg
+  6.  dual-duct-splitter.svg
   7.  duct-section.svg
   8.  vertical-duct-section.svg
   9.  fan-wall.svg                     (animated)
@@ -1500,8 +1500,8 @@ def build_y_splitter_horizontal_svg() -> str:
 
     body = "\n\n".join([shadow, rear_arrow, "\n".join(body_g), "\n".join(arrows)])
     return wrap_svg(
-        "Isometric Galvanized HVAC Y Duct Splitter (Right + Front-Left)",
-        "An isometric galvanized rectangular HVAC Y duct splitter continuing straight along +X with a 90-degree horizontal wye branch along +Y on the same isometric plane.",
+        "Isometric Galvanized HVAC Dual Duct Splitter",
+        "An isometric galvanized rectangular HVAC dual duct splitter continuing straight along +X with a 90-degree horizontal wye branch along +Y on the same isometric plane.",
         "",
         extra_defs,
         body,
@@ -2468,8 +2468,8 @@ def build_y_splitter_up_svg() -> str:
 
     body = "\n\n".join([shadow, rear_arrow, "\n".join(trunk_back), "\n".join(rise), "\n".join(trunk_front), "\n".join(arrows)])
     return wrap_svg(
-        "Isometric Galvanized HVAC Y Duct Splitter (Right + UP)",
-        "An isometric galvanized rectangular HVAC Y duct splitter flowing straight along the -X duct axis with a 45-degree wye vertical rise branch (-Z flow) and an open bolted top flange.",
+        "Isometric Galvanized HVAC Return Duct Splitter",
+        "An isometric galvanized rectangular HVAC return duct splitter flowing straight along the -X duct axis with a 45-degree wye vertical rise branch (-Z flow) and an open bolted top flange.",
         "",
         extra_defs,
         body,
@@ -2761,8 +2761,8 @@ def main() -> None:
         "reheat-coil.svg": lambda: build_coil_svg("reheat"),
         "louvered-damper.svg": build_louvered_damper_svg,
         "y-duct-splitter-vertical.svg": build_y_splitter_vertical_svg,
-        "y-duct-splitter-up.svg": build_y_splitter_up_svg,
-        "y-duct-splitter-horizontal.svg": build_y_splitter_horizontal_svg,
+        "return-duct-splitter.svg": build_y_splitter_up_svg,
+        "dual-duct-splitter.svg": build_y_splitter_horizontal_svg,
         "duct-section.svg": build_blank_duct_svg,
         "vertical-duct-section.svg": build_vertical_blank_duct_svg,
         "fan-wall.svg": build_fan_wall_svg,

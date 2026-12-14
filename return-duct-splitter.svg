@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
-  <title id="title">Isometric Galvanized HVAC Y Duct Splitter (Right + UP)</title>
-  <desc id="desc">An isometric galvanized rectangular HVAC Y duct splitter flowing straight along the -X duct axis with a 45-degree wye vertical rise branch (-Z flow) and an open bolted top flange.</desc>
+  <title id="title">Isometric Galvanized HVAC Return Duct Splitter</title>
+  <desc id="desc">An isometric galvanized rectangular HVAC return duct splitter flowing straight along the -X duct axis with a 45-degree wye vertical rise branch (-Z flow) and an open bolted top flange.</desc>
   <defs>
     <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
       <feGaussianBlur stdDeviation="8"/>
