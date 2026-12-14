@@ -2969,11 +2969,11 @@ def build_vertical_louvered_damper_svg() -> str:
         interior.append(f'    <line x1="{fmt(p1[0])}" y1="{fmt(p1[1])}" x2="{fmt(p2[0])}" y2="{fmt(p2[1])}" stroke="#334155" stroke-width="1.0" opacity="0.6"/>')
         interior.append(f'    <line x1="{fmt(p2[0])}" y1="{fmt(p2[1])}" x2="{fmt(p3[0])}" y2="{fmt(p3[1])}" stroke="#475569" stroke-width="1.0" opacity="0.55"/>')
 
-    # Continuous upstream airflow rising from bottom chamber into underside of damper
-    interior.append('    <g class="airflow-group" fill="none" stroke-linecap="round">')
+    # Modulated downstream airflow exiting underside of damper downward into lower chamber
+    interior.append('    <g class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">')
     for sx_a, sy_a, delay in [(-24.0, 18.0, "0s"), (0.0, 0.0, "-0.35s"), (24.0, -18.0, "-0.7s")]:
         interior.extend(
-            d.stream_arrow_svg((sx_a, sy_a, -82.0), (sx_a, sy_a, dz0 - 6.0), "#38bdf8", delay, sw=2.4, head_size=5.8, indent="      ")
+            d.stream_arrow_svg((sx_a, sy_a, dz0 - 6.0), (sx_a, sy_a, -82.0), "#38bdf8", delay, sw=2.4, head_size=5.8, indent="      ")
         )
     interior.append("    </g>")
     interior.append("  </g>")
@@ -3024,10 +3024,10 @@ def build_vertical_louvered_damper_svg() -> str:
         )
         damper.append("    </g>")
 
-    # Pass-through cyan airflow streaks rising between vertical blades when OPEN (fade out when CLOSED)
+    # Pass-through cyan airflow streaks descending between vertical blades when OPEN (fade out when CLOSED)
     damper.append('    <g class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">')
     for sx_a, sy_a, delay in [(-26.9, 18.0, "-0.1s"), (0.0, 0.0, "-0.45s"), (26.9, -18.0, "-0.8s")]:
-        p_in, p_out = c.iso(sx_a, sy_a, dz0 + 2.0), c.iso(sx_a, sy_a, dz1 + 5.0)
+        p_in, p_out = c.iso(sx_a, sy_a, dz1 + 5.0), c.iso(sx_a, sy_a, dz0 + 2.0)
         dd = f"M {fmt_pt(p_in)} L {fmt_pt(p_out)}"
         damper.append(f'      <path d="{dd}" class="airflow-line" style="animation-delay:{delay}" stroke="#38bdf8" stroke-width="2.4" opacity="0.82"/>')
     damper.append("    </g>")
@@ -3063,11 +3063,11 @@ def build_vertical_louvered_damper_svg() -> str:
     damper.append("    </g>")
     damper.append("  </g>")
 
-    # Modulated downstream airflow rising above damper inside upper cutaway chamber
-    plenum_flow = ['  <g id="plenum-airflow" class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">']
+    # Continuous upstream airflow descending from upper cutaway chamber onto damper
+    plenum_flow = ['  <g id="plenum-airflow" class="airflow-group" fill="none" stroke-linecap="round">']
     for sx_a, sy_a, delay in [(-24.0, 18.0, "0s"), (0.0, 0.0, "-0.35s"), (24.0, -18.0, "-0.7s")]:
         plenum_flow.extend(
-            d.stream_arrow_svg((sx_a, sy_a, dz1 + 6.0), (sx_a, sy_a, 80.0), "#38bdf8", delay, sw=2.7, head_size=6.6)
+            d.stream_arrow_svg((sx_a, sy_a, 80.0), (sx_a, sy_a, dz1 + 6.0), "#38bdf8", delay, sw=2.7, head_size=6.6)
         )
     plenum_flow.append("  </g>")
 
@@ -3125,11 +3125,11 @@ def build_vertical_louvered_damper_svg() -> str:
         ]
     )
 
-    # Modulated discharge airflow exiting open top flange (+Z)
-    top_flow = ['  <g id="airflow-indicators" class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">']
-    for sx_a, sy_a, z_end, delay in [(-22.0, 18.0, 238.0, "0s"), (0.0, 0.0, 250.0, "-0.35s"), (22.0, -18.0, 238.0, "-0.7s")]:
+    # Continuous intake airflow entering open top flange downward (-Z)
+    top_flow = ['  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">']
+    for sx_a, sy_a, z_start, delay in [(-22.0, 18.0, 238.0, "0s"), (0.0, 0.0, 250.0, "-0.35s"), (22.0, -18.0, 238.0, "-0.7s")]:
         top_flow.extend(
-            d.stream_arrow_svg((sx_a, sy_a, z_top - 4.0), (sx_a, sy_a, z_end), "#38bdf8", delay, sw=2.8, head_size=7.4)
+            d.stream_arrow_svg((sx_a, sy_a, z_start), (sx_a, sy_a, z_top - 10.0), "#38bdf8", delay, sw=2.8, head_size=7.4)
         )
     top_flow.append("  </g>")
 

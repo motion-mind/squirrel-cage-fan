@@ -322,16 +322,16 @@
     <line x1="256.00" y1="232.82" x2="345.51" y2="284.50" stroke="#475569" stroke-width="1.0" opacity="0.55"/>
     <line x1="166.49" y1="199.50" x2="256.00" y2="147.82" stroke="#334155" stroke-width="1.0" opacity="0.6"/>
     <line x1="256.00" y1="147.82" x2="345.51" y2="199.50" stroke="#475569" stroke-width="1.0" opacity="0.55"/>
-    <g class="airflow-group" fill="none" stroke-linecap="round">
-      <path d="M 225.08,309.15 L 225.08,257.30" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
-      <path d="M 225.08,309.15 L 225.08,257.30" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.4"/>
-      <path d="M 227.98,263.10 L 225.08,257.30 L 222.18,263.10" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
-      <path d="M 256.00,311.70 L 256.00,259.85" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
-      <path d="M 256.00,311.70 L 256.00,259.85" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.4"/>
-      <path d="M 258.90,265.65 L 256.00,259.85 L 253.10,265.65" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
-      <path d="M 286.92,314.25 L 286.92,262.40" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
-      <path d="M 286.92,314.25 L 286.92,262.40" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.4"/>
-      <path d="M 289.82,268.20 L 286.92,262.40 L 284.02,268.20" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
+    <g class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">
+      <path d="M 225.08,257.30 L 225.08,309.15" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
+      <path d="M 225.08,257.30 L 225.08,309.15" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.4"/>
+      <path d="M 222.18,303.35 L 225.08,309.15 L 227.98,303.35" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
+      <path d="M 256.00,259.85 L 256.00,311.70" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
+      <path d="M 256.00,259.85 L 256.00,311.70" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.4"/>
+      <path d="M 253.10,305.90 L 256.00,311.70 L 258.90,305.90" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
+      <path d="M 286.92,262.40 L 286.92,314.25" stroke="#38bdf8" stroke-width="2.0" opacity="0.24"/>
+      <path d="M 286.92,262.40 L 286.92,314.25" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.4"/>
+      <path d="M 284.02,308.45 L 286.92,314.25 L 289.82,308.45" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round" opacity="0.88"/>
     </g>
   </g>
 
@@ -376,9 +376,9 @@
       <g transform="translate(324.94,236.50) matrix(0.73612 0.42500 0.00000 0.85000 0 0)"><g class="vcrank-arm"><use href="#bladeCapGeom"/></g></g>
     </g>
     <g class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">
-      <path d="M 222.95,249.27 L 222.95,221.22" class="airflow-line" style="animation-delay:-0.1s" stroke="#38bdf8" stroke-width="2.4" opacity="0.82"/>
-      <path d="M 256.00,253.05 L 256.00,225.00" class="airflow-line" style="animation-delay:-0.45s" stroke="#38bdf8" stroke-width="2.4" opacity="0.82"/>
-      <path d="M 289.05,256.83 L 289.05,228.78" class="airflow-line" style="animation-delay:-0.8s" stroke="#38bdf8" stroke-width="2.4" opacity="0.82"/>
+      <path d="M 222.95,221.22 L 222.95,249.27" class="airflow-line" style="animation-delay:-0.1s" stroke="#38bdf8" stroke-width="2.4" opacity="0.82"/>
+      <path d="M 256.00,225.00 L 256.00,253.05" class="airflow-line" style="animation-delay:-0.45s" stroke="#38bdf8" stroke-width="2.4" opacity="0.82"/>
+      <path d="M 289.05,228.78 L 289.05,256.83" class="airflow-line" style="animation-delay:-0.8s" stroke="#38bdf8" stroke-width="2.4" opacity="0.82"/>
     </g>
     <polygon points="172.74,226.91 260.05,277.32 256.00,279.66 168.70,229.25" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
     <polygon points="168.70,229.25 256.00,279.66 256.00,305.16 168.70,254.75" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
@@ -434,16 +434,16 @@
     </g>
   </g>
 
-  <g id="plenum-airflow" class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">
-    <path d="M 225.08,221.60 L 225.08,171.45" stroke="#38bdf8" stroke-width="2.3" opacity="0.24"/>
-    <path d="M 225.08,221.60 L 225.08,171.45" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.7"/>
-    <path d="M 228.38,178.05 L 225.08,171.45 L 221.78,178.05" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" opacity="0.88"/>
-    <path d="M 256.00,224.15 L 256.00,174.00" stroke="#38bdf8" stroke-width="2.3" opacity="0.24"/>
-    <path d="M 256.00,224.15 L 256.00,174.00" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.7"/>
-    <path d="M 259.30,180.60 L 256.00,174.00 L 252.70,180.60" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" opacity="0.88"/>
-    <path d="M 286.92,226.70 L 286.92,176.55" stroke="#38bdf8" stroke-width="2.3" opacity="0.24"/>
-    <path d="M 286.92,226.70 L 286.92,176.55" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.7"/>
-    <path d="M 290.22,183.15 L 286.92,176.55 L 283.62,183.15" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" opacity="0.88"/>
+  <g id="plenum-airflow" class="airflow-group" fill="none" stroke-linecap="round">
+    <path d="M 225.08,171.45 L 225.08,221.60" stroke="#38bdf8" stroke-width="2.3" opacity="0.24"/>
+    <path d="M 225.08,171.45 L 225.08,221.60" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.7"/>
+    <path d="M 221.78,215.00 L 225.08,221.60 L 228.38,215.00" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 256.00,174.00 L 256.00,224.15" stroke="#38bdf8" stroke-width="2.3" opacity="0.24"/>
+    <path d="M 256.00,174.00 L 256.00,224.15" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.7"/>
+    <path d="M 252.70,217.55 L 256.00,224.15 L 259.30,217.55" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 286.92,176.55 L 286.92,226.70" stroke="#38bdf8" stroke-width="2.3" opacity="0.24"/>
+    <path d="M 286.92,176.55 L 286.92,226.70" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.7"/>
+    <path d="M 283.62,220.10 L 286.92,226.70 L 290.22,220.10" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" opacity="0.88"/>
   </g>
 
   <g id="duct-cutaway-shell">
@@ -519,15 +519,15 @@
     <ellipse cx="206.68" cy="72.85" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.9"/>
   </g>
 
-  <g id="airflow-indicators" class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">
-    <path d="M 226.56,106.00 L 226.56,38.00" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
-    <path d="M 226.56,106.00 L 226.56,38.00" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.8"/>
-    <path d="M 230.26,45.40 L 226.56,38.00 L 222.86,45.40" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
-    <path d="M 256.00,107.70 L 256.00,29.50" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
-    <path d="M 256.00,107.70 L 256.00,29.50" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.8"/>
-    <path d="M 259.70,36.90 L 256.00,29.50 L 252.30,36.90" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
-    <path d="M 285.44,109.40 L 285.44,41.40" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
-    <path d="M 285.44,109.40 L 285.44,41.40" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.8"/>
-    <path d="M 289.14,48.80 L 285.44,41.40 L 281.74,48.80" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">
+    <path d="M 226.56,38.00 L 226.56,111.10" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 226.56,38.00 L 226.56,111.10" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="2.8"/>
+    <path d="M 222.86,103.70 L 226.56,111.10 L 230.26,103.70" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 256.00,29.50 L 256.00,112.80" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 256.00,29.50 L 256.00,112.80" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="2.8"/>
+    <path d="M 252.30,105.40 L 256.00,112.80 L 259.70,105.40" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 285.44,41.40 L 285.44,114.50" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 285.44,41.40 L 285.44,114.50" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="2.8"/>
+    <path d="M 281.74,107.10 L 285.44,114.50 L 289.14,107.10" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
   </g>
 </svg>
