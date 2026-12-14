@@ -1683,6 +1683,11 @@ def build_static_pressure_probe_svg(mode: str) -> str:
     extra_defs = (
         d.open_duct_clip_def()
         + """
+    <linearGradient id="staticTip" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
     <linearGradient id="gaugeBezel" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#64748b"/>
       <stop offset="50%" stop-color="#334155"/>
@@ -1699,40 +1704,34 @@ def build_static_pressure_probe_svg(mode: str) -> str:
     px = -14.0        # Centered probe penetration so probe + gauge sit harmoniously across the duct
 
     interior = d.chamber_interior_base(seams=(-58.0, 12.0, 74.0))
-    sh_p = c.iso(px - 10.0, -10.0, z0)
+    sh_p = c.iso(px, py_mount + 16.0, z0)
     interior.append(
         f'    <g transform="translate({fmt(sh_p[0])},{fmt(sh_p[1])}) {c.mat_xy()}">'
-        f'<ellipse cx="0" cy="0" rx="22" ry="12" fill="#020617" opacity="0.34"/></g>'
+        f'<ellipse cx="0" cy="0" rx="13" ry="8" fill="#020617" opacity="0.35"/></g>'
     )
     interior.append("  </g>")
 
-    # Single stainless static pressure sensing probe descending straight through the intact top duct roof
-    # and reaching out into the center of the airstream with color-coded HI/LO band & perforated Pitot/static nose!
+    # Straight, unjointed vertical stainless static pressure sensor descending directly from intact duct ceiling
+    # beneath the exterior brass bulkhead fitting (matching the clean vertical silhouette of temp-humidity-probe.svg)
     probe = [f'  <g id="{mode}-static-pressure-probe">']
-    # Vertical stainless riser stem from intact ceiling down to duct centerline
-    probe.extend(c.draw_cylinder_z(px, py_mount, 2.0, z1 + 1.0, 4.4, "url(#steelRod)", None, "#0f172a", 1.15))
-    # Prominent color-coded HI/LO collar band on upper stem
-    probe.extend(c.draw_cylinder_z(px, py_mount, 28.0, 39.0, 5.1, accent, None, "#0f172a", 0.95))
-    # Horizontal support arm reaching out into center of airstream (y = py_mount -> y = -2)
-    probe.append(c.draw_cylinder_y(px, py_mount, -2.0, 2.0, 4.4, "url(#shaftGrad)", "#0f172a", 1.15))
-    # Elbow cap at vertical-to-horizontal bend
-    p_elb = c.iso(px, py_mount, 2.0)
-    probe.append(f'    <circle cx="{fmt(p_elb[0])}" cy="{fmt(p_elb[1])}" r="4.6" fill="#94a3b8" stroke="#0f172a" stroke-width="1.05"/>')
-    # Aerodynamic static sensing pickup barrel pointing upstream (-X) at center of airstream
-    nose_x0, nose_x1 = px - 38.0, px + 5.0
-    probe.append(c.draw_cylinder_x(nose_x0, nose_x1, -2.0, 2.0, 4.8, "url(#shaftGrad)", "#0f172a", 1.15))
-    # Color-coded HI/LO band near pickup junction
-    probe.append(c.draw_cylinder_x(px - 8.0, px + 1.0, -2.0, 2.0, 5.3, accent, "#0f172a", 0.95))
-    # Rounded aerodynamic nose tip at nose_x0
-    pn = c.iso(nose_x0, -2.0, 2.0)
-    probe.append(f'    <circle cx="{fmt(pn[0])}" cy="{fmt(pn[1])}" r="4.7" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.1"/>')
-    # Precision static pressure sensing ports along the pickup barrel
-    for hx in (px - 29.0, px - 22.0, px - 15.0):
-        ph = c.iso(hx, 1.0, 4.4)
-        probe.append(f'    <circle cx="{fmt(ph[0])}" cy="{fmt(ph[1])}" r="1.4" fill="#0f172a"/>')
-    # End cap at rear of pickup barrel
-    pj = c.iso(px + 3.0, -2.0, 2.0)
-    probe.append(f'    <circle cx="{fmt(pj[0])}" cy="{fmt(pj[1])}" r="4.9" fill="#94a3b8" stroke="#0f172a" stroke-width="1.05"/>')
+    # Ceiling bulkhead mounting boss
+    probe.extend(c.draw_cylinder_z(px, py_mount, z1 - 7.0, z1 + 1.0, 8.6, "#64748b", None, "#0f172a", 1.1))
+    # Straight vertical stainless probe shaft
+    probe.extend(c.draw_cylinder_z(px, py_mount, -8.0, z1 - 6.0, 5.2, "url(#steelRod)", None, "#0f172a", 1.2))
+    # Prominent color-coded HI (red) / LO (blue) collar band
+    probe.extend(c.draw_cylinder_z(px, py_mount, -8.5, 2.5, 5.8, accent, None, "#0f172a", 0.95))
+    # Straight machined radial static pressure sensing tip
+    probe.extend(c.draw_cylinder_z(px, py_mount, -32.0, -8.5, 6.2, "url(#staticTip)", None, "#0f172a", 1.2))
+    pb = c.iso(px, py_mount, -32.0)
+    probe.append(
+        f'    <g transform="translate({fmt(pb[0])},{fmt(pb[1])}) {c.mat_xy()}">'
+        f'<circle cx="0" cy="0" r="6.2" fill="#475569" stroke="#0f172a" stroke-width="1.1"/></g>'
+    )
+    # Precision radial static pressure sensing ports around the lower sensing tip
+    for pz in (-14.0, -20.5, -27.0):
+        for dx_h, dy_h in [(-3.0, 5.4), (3.0, 5.4), (5.4, -0.8)]:
+            ph = c.iso(px + dx_h, py_mount + dy_h, pz)
+            probe.append(f'    <circle cx="{fmt(ph[0])}" cy="{fmt(ph[1])}" r="1.35" fill="#0f172a"/>')
     probe.append("  </g>")
 
     # Exterior High/Low Static Pressure Gauge & Limit Switch mounted on top of the duct casing
