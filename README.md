@@ -21,7 +21,7 @@ A collection of standalone, square (`512×512`) isometric vector illustrations o
 | **Y Duct Splitter (Right + Down)** | [`y-duct-splitter-vertical.svg`](y-duct-splitter-vertical.svg) | Static | Straight-through `+X` galvanized duct with 45° wye vertical drop (`Z`) terminating in a bolted bottom flange |
 | **Return Duct Splitter** | [`return-duct-splitter.svg`](return-duct-splitter.svg) | Static | Straight `-X` duct with 45° wye vertical rise (`Z`) & open bolted top flange |
 | **Dual Duct Splitter** | [`dual-duct-splitter.svg`](dual-duct-splitter.svg) | Static | Straight-through `+X` duct with a 90° horizontal wye branch along `+Y` on the same isometric plane |
-| **90° Duct Bend (+X to +Y)** | [`duct-bend-xy.svg`](duct-bend-xy.svg) | Static | 90° horizontal radiused galvanized duct elbow turning from `+X` to `+Y` with bolted flanges and gore seams |
+| **90° Duct Bend (+Y to +X)** | [`duct-bend-yx.svg`](duct-bend-yx.svg) | Static | 90° horizontal radiused galvanized duct elbow turning from `+Y` to `+X` with bolted flanges and gore seams |
 | **Blank Ductwork Section** | [`duct-section.svg`](duct-section.svg) | Static | Straight enclosed galvanized rectangular duct run with bolted flanges, cross-break sheet-metal creases, and open front end |
 | **Blank Duct (±Y)** | [`y-duct-section.svg`](y-duct-section.svg) | Static | Straight enclosed galvanized rectangular duct run along the `±Y` axis with bolted flanges, cross-break creases, and open front-left end |
 | **Vertical Blank Duct** | [`vertical-duct-section.svg`](vertical-duct-section.svg) | Static | Vertical enclosed galvanized rectangular duct riser with bolted horizontal flanges and open top end |
