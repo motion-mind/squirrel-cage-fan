@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Procedural isometric SVG generator for HVAC AHU cutaway elements.
 
-Generates 18 standalone 512x512 square SVGs in the same isometric galvanized
+Generates 19 standalone 512x512 square SVGs in the same isometric galvanized
 cutaway ductwork style as supply-fan.svg:
   1.  cold-coil.svg                    (animated)
   2.  reheat-coil.svg                  (animated)
@@ -10,17 +10,18 @@ cutaway ductwork style as supply-fan.svg:
   5.  y-duct-splitter-vertical.svg
   6.  return-duct-splitter.svg
   7.  dual-duct-splitter.svg
-  8.  duct-section.svg
-  9.  y-duct-section.svg
-  10. vertical-duct-section.svg
-  11. fan-wall.svg                     (animated)
-  12. filter-bank.svg
-  13. air-velocity-sensor.svg
-  14. high-static-pressure-probe.svg
-  15. low-static-pressure-probe.svg
-  16. freezestat-probe.svg
-  17. temp-humidity-probe.svg
-  18. return-fan.svg                   (animated)
+  8.  duct-bend-xy.svg
+  9.  duct-section.svg
+  10. y-duct-section.svg
+  11. vertical-duct-section.svg
+  12. fan-wall.svg                     (animated)
+  13. filter-bank.svg
+  14. air-velocity-sensor.svg
+  15. high-static-pressure-probe.svg
+  16. low-static-pressure-probe.svg
+  17. freezestat-probe.svg
+  18. temp-humidity-probe.svg
+  19. return-fan.svg                   (animated)
 """
 
 from __future__ import annotations
@@ -2531,6 +2532,202 @@ def build_y_blank_duct_svg() -> str:
 
 
 # ==============================================================================
+# 10c. 90-Degree Horizontal Duct Bend (+X to +Y)
+# ==============================================================================
+def build_duct_bend_xy_svg() -> str:
+    """Smooth 90-degree horizontal galvanized HVAC duct elbow turning from +X (rear -X inlet) to +Y (open +Y outlet)."""
+    c = IsoCanvas()
+    w = STD_DUCT_HALF
+    x0, x1 = -w, w
+    y0, y1 = -w, w
+    z0, z1 = -w, w
+    x_rear = STD_DUCT_X_REAR
+    y_front = STD_DUCT_X_FRONT
+    x_junc = -126.0
+    y_junc = 126.0
+
+    # Inner junction flanges have thickness 6.0 (+/-3.0), so the 90-deg radiused elbow
+    # connects tangentially from x = -123.0 to y = +123.0 with exact constant 128u duct width.
+    cx, cy = -123.0, 123.0
+    r_in = 123.0 - w    # 59.0
+    r_out = 123.0 + w   # 187.0
+
+    d = StandardDuctLayout(
+        c,
+        duct_x_rear=x_rear,
+        cham_x0=x_junc,
+        cham_x1=x1,
+        duct_x_front=STD_DUCT_X_FRONT,
+        duct_y0=y0,
+        duct_y1=y1,
+        duct_z0=z0,
+        duct_z1=z1,
+    )
+
+    iy_end = y_front + 3.5
+    clip_y = [(x0 + 4.0, iy_end, z1 - 4.0), (x1 - 4.0, iy_end, z1 - 4.0), (x1 - 4.0, iy_end, z0 + 4.0), (x0 + 4.0, iy_end, z0 + 4.0)]
+    extra_defs = (
+        '    <clipPath id="openBendYClip">\n'
+        f'      <polygon points="{c.poly_pts(clip_y)}"/>\n'
+        "    </clipPath>\n"
+        """    <linearGradient id="bendOuterWall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="45%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="bendInnerWall" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b8c5d4"/>
+      <stop offset="55%" stop-color="#8da0b5"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>"""
+    )
+
+    def arc_pt(radius: float, deg: float, z: float) -> tuple[float, float, float]:
+        rad = math.radians(deg)
+        return (cx + radius * math.sin(rad), cy - radius * math.cos(rad), z)
+
+    # Soft isometric ground shadow tracing rear stub + curved 90-deg sweep + front +Y stub
+    zg = z0 - 16.0
+    sh_pts: list[tuple[float, float, float]] = [
+        (x_rear - 10.0, y0 - 12.0, zg),
+        (cx, y0 - 12.0, zg),
+    ]
+    for i in range(1, 13):
+        sh_pts.append(arc_pt(r_out + 12.0, i * 90.0 / 12.0, zg))
+    sh_pts.extend(
+        [
+            (x1 + 12.0, y_front + 14.0, zg),
+            (x0 - 12.0, y_front + 14.0, zg),
+            (x0 - 12.0, cy, zg),
+        ]
+    )
+    for i in range(1, 9):
+        sh_pts.append(arc_pt(max(12.0, r_in - 12.0), 90.0 - i * 90.0 / 8.0, zg))
+    sh_pts.append((x_rear - 10.0, y1 + 12.0, zg))
+    shadow = f'  <polygon points="{c.poly_pts(sh_pts)}" fill="#0f172a" opacity="0.14" filter="url(#softShadow)"/>'
+
+    # Rear +X intake arrow entering back-left flange
+    rear_arrow = (
+        '  <g id="rear-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
+        + "\n".join(d.stream_arrow_svg((x_rear - 54.0, 0.0, 0.0), (x_rear - 8.0, 0.0, 0.0), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
+        + "\n  </g>"
+    )
+
+    # 1. Rear straight +X stub (x in [-190, -126])
+    rear_duct = "\n".join(
+        [
+            '  <g id="rear-duct">',
+            d.flange_svg(x_rear, 7.0, 8.0, False),
+            d.duct_section_svg(x_rear + 3.5, x_junc - 3.0),
+            d.flange_svg(x_junc, 6.0, 6.0, False),
+            "  </g>",
+        ]
+    )
+
+    # 2. Curved 90-degree galvanized elbow body (3-gore smooth radiused sweep)
+    elbow = ['  <g id="elbow-body">']
+
+    # Visible concave inner throat wall (phi in [0deg, 45deg])
+    n_in = 12
+    in_top = [arc_pt(r_in, i * 45.0 / n_in, z1) for i in range(n_in + 1)]
+    in_bot = [arc_pt(r_in, i * 45.0 / n_in, z0) for i in range(n_in, -1, -1)]
+    elbow.append(
+        f'    <polygon points="{c.poly_pts(in_top + in_bot)}" fill="url(#bendInnerWall)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>'
+    )
+    # Gore seam on inner throat at 30 deg
+    pi1, pi2 = c.iso(*arc_pt(r_in, 30.0, z1)), c.iso(*arc_pt(r_in, 30.0, z0))
+    elbow.append(f'    <line x1="{fmt(pi1[0])}" y1="{fmt(pi1[1])}" x2="{fmt(pi2[0])}" y2="{fmt(pi2[1])}" stroke="#475569" stroke-width="1.1" opacity="0.72"/>')
+
+    # Visible convex outer heel wall (phi in [45deg, 90deg])
+    n_out = 16
+    out_top = [arc_pt(r_out, 45.0 + i * 45.0 / n_out, z1) for i in range(n_out + 1)]
+    out_bot = [arc_pt(r_out, 45.0 + i * 45.0 / n_out, z0) for i in range(n_out, -1, -1)]
+    elbow.append(
+        f'    <polygon points="{c.poly_pts(out_top + out_bot)}" fill="url(#bendOuterWall)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>'
+    )
+    # Subtle highlight rib near the 45deg tangent shoulder + gore seam at 60 deg
+    po_sh1, po_sh2 = c.iso(*arc_pt(r_out, 50.0, z1 - 2.0)), c.iso(*arc_pt(r_out, 50.0, z0 + 2.0))
+    elbow.append(f'    <line x1="{fmt(po_sh1[0])}" y1="{fmt(po_sh1[1])}" x2="{fmt(po_sh2[0])}" y2="{fmt(po_sh2[1])}" stroke="#e2e8f0" stroke-width="1.2" opacity="0.32"/>')
+    po1, po2 = c.iso(*arc_pt(r_out, 60.0, z1)), c.iso(*arc_pt(r_out, 60.0, z0))
+    elbow.append(f'    <line x1="{fmt(po1[0])}" y1="{fmt(po1[1])}" x2="{fmt(po2[0])}" y2="{fmt(po2[1])}" stroke="#1e293b" stroke-width="1.1" opacity="0.65"/>')
+    po1h, po2h = c.iso(*arc_pt(r_out, 61.2, z1 - 1.0)), c.iso(*arc_pt(r_out, 61.2, z0 + 1.0))
+    elbow.append(f'    <line x1="{fmt(po1h[0])}" y1="{fmt(po1h[1])}" x2="{fmt(po2h[0])}" y2="{fmt(po2h[1])}" stroke="#cbd5e1" stroke-width="0.9" opacity="0.40"/>')
+
+    # Curved top galvanized deck (phi in [0deg, 90deg])
+    n_top = 24
+    top_outer = [arc_pt(r_out, i * 90.0 / n_top, z1) for i in range(n_top + 1)]
+    top_inner = [arc_pt(r_in, i * 90.0 / n_top, z1) for i in range(n_top, -1, -1)]
+    elbow.append(
+        f'    <polygon points="{c.poly_pts(top_outer + top_inner)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>'
+    )
+    # Subtle facet shading & 3-gore radial sheet-metal seams at 30 deg and 60 deg
+    for a0, a1 in [(0.0, 30.0), (30.0, 60.0), (60.0, 90.0)]:
+        am = (a0 + a1) * 0.5
+        rm = (r_in + r_out) * 0.5
+        p_c = c.iso(*arc_pt(rm, am, z1))
+        p_a = c.iso(*arc_pt(r_out - 3.0, a0 + 2.0, z1))
+        p_b = c.iso(*arc_pt(r_out - 3.0, a1 - 2.0, z1))
+        p_d = c.iso(*arc_pt(r_in + 3.0, a0 + 2.0, z1))
+        p_e = c.iso(*arc_pt(r_in + 3.0, a1 - 2.0, z1))
+        elbow.append(f'    <polygon points="{fmt_pt(p_a)} {fmt_pt(p_b)} {fmt_pt(p_c)}" fill="#ffffff" opacity="0.18"/>')
+        elbow.append(f'    <polygon points="{fmt_pt(p_d)} {fmt_pt(p_e)} {fmt_pt(p_c)}" fill="#475569" opacity="0.07"/>')
+    for seam_deg in (30.0, 60.0):
+        s_in, s_out = c.iso(*arc_pt(r_in + 1.0, seam_deg, z1)), c.iso(*arc_pt(r_out - 1.0, seam_deg, z1))
+        s_inh, s_outh = c.iso(*arc_pt(r_in + 1.0, seam_deg + 1.0, z1)), c.iso(*arc_pt(r_out - 1.0, seam_deg + 1.0, z1))
+        elbow.append(f'    <line x1="{fmt(s_in[0])}" y1="{fmt(s_in[1])}" x2="{fmt(s_out[0])}" y2="{fmt(s_out[1])}" stroke="#64748b" stroke-width="1.15" opacity="0.72"/>')
+        elbow.append(f'    <line x1="{fmt(s_inh[0])}" y1="{fmt(s_inh[1])}" x2="{fmt(s_outh[0])}" y2="{fmt(s_outh[1])}" stroke="#f8fafc" stroke-width="1.0" opacity="0.72"/>')
+    # Crisp outer rim specular highlight along top arc
+    spec_arc = [arc_pt(r_out - 1.5, i * 90.0 / 18.0, z1) for i in range(19)]
+    elbow.append(f'    <path d="{c.path_pts(spec_arc, False)}" fill="none" stroke="#f8fafc" stroke-width="1.2" opacity="0.65"/>')
+    elbow.append("  </g>")
+
+    # 3. Front straight +Y stub (y in [+126, +190]) + open +Y flanged outlet
+    ya, yb = y_junc + 3.0, y_front - 3.5
+    top_y, _, fr_y = c.box_faces(x0, x1, ya, yb, z0, z1)
+    ym = (ya + yb) * 0.5
+    tc = c.iso(0.0, ym, z1)
+    t00, t10 = c.iso(x0 + 2.0, ya + 2.0, z1), c.iso(x1 - 2.0, ya + 2.0, z1)
+    t11, t01 = c.iso(x1 - 2.0, yb - 2.0, z1), c.iso(x0 + 2.0, yb - 2.0, z1)
+    rc = c.iso(x1, ym, 0.0)
+    r00, r10 = c.iso(x1, ya + 2.0, z1 - 2.0), c.iso(x1, yb - 2.0, z1 - 2.0)
+    r11, r01 = c.iso(x1, yb - 2.0, z0 + 2.0), c.iso(x1, ya + 2.0, z0 + 2.0)
+    front_duct = "\n".join(
+        [
+            '  <g id="front-duct">',
+            _draw_flange_y(c, x0, x1, y_junc, z0, z1, 6.0, 6.0),
+            f'    <polygon points="{c.poly_pts(top_y)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+            f'    <polygon points="{c.poly_pts(fr_y)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+            f'    <polygon points="{fmt_pt(t00)} {fmt_pt(t10)} {fmt_pt(tc)}" fill="#ffffff" opacity="0.22"/>',
+            f'    <polygon points="{fmt_pt(t01)} {fmt_pt(t11)} {fmt_pt(tc)}" fill="#475569" opacity="0.09"/>',
+            f'    <line x1="{fmt(t00[0])}" y1="{fmt(t00[1])}" x2="{fmt(t11[0])}" y2="{fmt(t11[1])}" stroke="#94a3b8" stroke-width="0.9" opacity="0.55"/>',
+            f'    <line x1="{fmt(t10[0])}" y1="{fmt(t10[1])}" x2="{fmt(t01[0])}" y2="{fmt(t01[1])}" stroke="#f8fafc" stroke-width="0.9" opacity="0.65"/>',
+            f'    <polygon points="{fmt_pt(r00)} {fmt_pt(r10)} {fmt_pt(rc)}" fill="#ffffff" opacity="0.07"/>',
+            f'    <polygon points="{fmt_pt(r01)} {fmt_pt(r11)} {fmt_pt(rc)}" fill="#0f172a" opacity="0.10"/>',
+            f'    <line x1="{fmt(r00[0])}" y1="{fmt(r00[1])}" x2="{fmt(r11[0])}" y2="{fmt(r11[1])}" stroke="#334155" stroke-width="0.9" opacity="0.45"/>',
+            f'    <line x1="{fmt(r10[0])}" y1="{fmt(r10[1])}" x2="{fmt(r01[0])}" y2="{fmt(r01[1])}" stroke="#94a3b8" stroke-width="0.9" opacity="0.4"/>',
+            _draw_flange_y_open(c, x0, x1, y_front, z0, z1, "openBendYClip"),
+            "  </g>",
+        ]
+    )
+
+    # Front +Y outlet arrow exiting open front-left flange
+    front_arrow = (
+        '  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
+        + "\n".join(d.stream_arrow_svg((0.0, y_front - 4.0, 0.0), (0.0, y_front + 54.0, 0.0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+        + "\n  </g>"
+    )
+
+    body = "\n\n".join([shadow, rear_arrow, rear_duct, "\n".join(elbow), front_duct, front_arrow])
+    return wrap_svg(
+        "Isometric Galvanized HVAC 90-Degree Duct Bend (+X to +Y)",
+        "An isometric galvanized rectangular HVAC 90-degree radiused duct elbow turning horizontally from the +X axis to the +Y axis with bolted flanges, sheet-metal gore seams, and an open front-left flanged end.",
+        "",
+        extra_defs,
+        body,
+    )
+
+
+# ==============================================================================
 # 11. Vertical Blank Ductwork Section
 # ==============================================================================
 def build_vertical_blank_duct_svg() -> str:
@@ -3295,6 +3492,7 @@ def main() -> None:
         "y-duct-splitter-vertical.svg": build_y_splitter_vertical_svg,
         "return-duct-splitter.svg": build_y_splitter_up_svg,
         "dual-duct-splitter.svg": build_y_splitter_horizontal_svg,
+        "duct-bend-xy.svg": build_duct_bend_xy_svg,
         "duct-section.svg": build_blank_duct_svg,
         "y-duct-section.svg": build_y_blank_duct_svg,
         "vertical-duct-section.svg": build_vertical_blank_duct_svg,
