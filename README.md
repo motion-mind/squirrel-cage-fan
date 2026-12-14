@@ -18,7 +18,7 @@ A collection of standalone, square (`512×512`) isometric vector illustrations o
 | **Louvered Damper** | [`louvered-damper.svg`](louvered-damper.svg) | Animated | Parallel-blade modulating airfoil louver damper with external crank linkage, top rotary actuator, and synchronized airflow |
 | **Vertical Louvered Damper** | [`vertical-louvered-damper.svg`](vertical-louvered-damper.svg) | Animated | Vertical-duct modulating parallel-blade louver damper with external crank linkage, side rotary actuator, and vertical airflow |
 | **Filters** | [`filter-bank.svg`](filter-bank.svg) | Static | Modular deep-pleated MERV air filter rack with side-access pull handles and top differential pressure gauge |
-| **Y Duct Splitter (Right + Down)** | [`y-duct-splitter-vertical.svg`](y-duct-splitter-vertical.svg) | Static | Straight-through `+X` galvanized duct with 45° wye vertical drop (`-Z`) terminating in a bolted bottom flange |
+| **Y Duct Splitter (Right + Down)** | [`y-duct-splitter-vertical.svg`](y-duct-splitter-vertical.svg) | Static | Straight-through `+X` galvanized duct with 45° wye vertical drop (`Z`) terminating in a bolted bottom flange |
 | **Return Duct Splitter** | [`return-duct-splitter.svg`](return-duct-splitter.svg) | Static | Straight `-X` duct with 45° wye vertical rise (`Z`) & open bolted top flange |
 | **Dual Duct Splitter** | [`dual-duct-splitter.svg`](dual-duct-splitter.svg) | Static | Straight-through `+X` duct with a 90° horizontal wye branch along `+Y` on the same isometric plane |
 | **Blank Ductwork Section** | [`duct-section.svg`](duct-section.svg) | Static | Straight enclosed galvanized rectangular duct run with bolted flanges, cross-break sheet-metal creases, and open front end |

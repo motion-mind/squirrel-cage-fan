@@ -1498,10 +1498,10 @@ def build_y_splitter_vertical_svg() -> str:
         + "\n".join(d.stream_arrow_svg((x_rear - 54, 0, (z0 + z1) * 0.5), (x_rear - 8, 0, (z0 + z1) * 0.5), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
         + "\n  </g>"
     )
-    # Downward drop arrow drawn BEFORE bottom flange so it emerges seamlessly from underneath the flange!
+    # Upward (+Z) intake arrow entering underneath the bottom flange (arrowhead clears lowest flange corner)
     down_arrow = (
         '  <g id="down-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
-        + "\n".join(d.stream_arrow_svg(((dx0 + dx1) * 0.5, 0, z_bot - 18), ((dx0 + dx1) * 0.5, 0, -280.0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+        + "\n".join(d.stream_arrow_svg(((dx0 + dx1) * 0.5, 0, -298.0), ((dx0 + dx1) * 0.5, 0, -246.0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
         + "\n  </g>"
     )
 
@@ -1550,7 +1550,7 @@ def build_y_splitter_vertical_svg() -> str:
     body = "\n\n".join([shadow, rear_arrow, down_arrow, "\n".join(drop), "\n".join(trunk), front_arrow])
     return wrap_svg(
         "Isometric Galvanized HVAC Y Duct Splitter (Right + Down)",
-        "An isometric galvanized rectangular HVAC Y duct splitter continuing straight along the +X duct axis with a 45-degree wye vertical drop branch (-Z) terminating in a bolted bottom flange.",
+        "An isometric galvanized rectangular HVAC Y duct splitter continuing straight along the +X duct axis with a 45-degree wye vertical drop branch (+Z flow) terminating in a bolted bottom flange.",
         "",
         extra_defs,
         body,

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
   <title id="title">Isometric Galvanized HVAC Y Duct Splitter (Right + Down)</title>
-  <desc id="desc">An isometric galvanized rectangular HVAC Y duct splitter continuing straight along the +X duct axis with a 45-degree wye vertical drop branch (-Z) terminating in a bolted bottom flange.</desc>
+  <desc id="desc">An isometric galvanized rectangular HVAC Y duct splitter continuing straight along the +X duct axis with a 45-degree wye vertical drop branch (+Z flow) terminating in a bolted bottom flange.</desc>
   <defs>
     <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
       <feGaussianBlur stdDeviation="8"/>
@@ -99,9 +99,9 @@
   </g>
 
   <g id="down-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">
-    <path d="M 256.00,395.00 L 256.00,480.00" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
-    <path d="M 256.00,395.00 L 256.00,480.00" stroke="#38bdf8" stroke-width="2.8" opacity="0.78"/>
-    <path d="M 252.25,472.50 L 256.00,480.00 L 259.75,472.50" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 256.00,495.30 L 256.00,451.10" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 256.00,495.30 L 256.00,451.10" stroke="#38bdf8" stroke-width="2.8" opacity="0.78"/>
+    <path d="M 259.75,458.60 L 256.00,451.10 L 252.25,458.60" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
   </g>
 
   <g id="vertical-drop-branch">
