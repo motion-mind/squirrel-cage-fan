@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Procedural isometric SVG generator for HVAC AHU cutaway elements.
 
-Generates 10 standalone 512x512 square SVGs in the same isometric galvanized
+Generates 12 standalone 512x512 square SVGs in the same isometric galvanized
 cutaway ductwork style as supply-fan.svg:
-  1.  cold-coil.svg                  (animated)
-  2.  reheat-coil.svg                (animated)
-  3.  louvered-damper.svg            (animated)
-  4.  y-duct-splitter.svg
-  5.  fan-wall.svg                   (animated)
-  6.  high-static-pressure-probe.svg
-  7.  low-static-pressure-probe.svg
-  8.  freezestat-probe.svg
-  9.  temp-humidity-probe.svg
-  10. return-fan.svg                 (animated)
+  1.  cold-coil.svg                    (animated)
+  2.  reheat-coil.svg                  (animated)
+  3.  louvered-damper.svg              (animated)
+  4.  y-duct-splitter-vertical.svg
+  5.  y-duct-splitter-horizontal.svg
+  6.  y-duct-splitter-right-down.svg
+  7.  fan-wall.svg                     (animated)
+  8.  high-static-pressure-probe.svg
+  9.  low-static-pressure-probe.svg
+  10. freezestat-probe.svg
+  11. temp-humidity-probe.svg
+  12. return-fan.svg                   (animated)
 """
 
 from __future__ import annotations
@@ -1066,221 +1068,376 @@ def build_louvered_damper_svg() -> str:
 
 
 # ==============================================================================
-# 4. Y Duct Splitter (Galvanized Rectangular Wye Fitting)
+# 4a, 4b, 4c. Y Duct Splitters (3 Grid-Connectable Isometric Layouts)
 # ==============================================================================
-def build_y_duct_splitter_svg() -> str:
-    c = IsoCanvas(ox=246.0, oy=242.0, scale=0.87)
-
-    z0, z1 = -52.0, 52.0
-    w_trunk = 58.0
-    w_br = 34.0
-    ang = 28.0 * math.pi / 180.0
-    ca, sa = math.cos(ang), math.sin(ang)
-
-    x_rear = -180.0
-    x_split0 = -48.0
-    x_crotch = 24.0
-    L_br = 136.0
-
-    def make_branch(sign: float):
-        dx, dy = ca, sign * sa
-        nx, ny = -sign * sa, sign * ca
-        # Both branches meet cleanly at (x_crotch, 0.0) with ZERO notch!
-        ix0, iy0 = x_crotch, 0.0
-        ox0, oy0 = ix0 + nx * (2.0 * w_br), iy0 + ny * (2.0 * w_br)
-        ix1, iy1 = ix0 + dx * L_br, iy0 + dy * L_br
-        ox1, oy1 = ox0 + dx * L_br, oy0 + dy * L_br
-        return {
-            "sign": sign, "dx": dx, "dy": dy, "nx": nx, "ny": ny,
-            "in0": (ix0, iy0), "in1": (ix1, iy1),
-            "out0": (ox0, oy0), "out1": (ox1, oy1),
-        }
-
-    brA = make_branch(-1.0)  # Upper-right branch (-Y)
-    brB = make_branch(+1.0)  # Lower-front branch (+Y)
-
-    def branch_end_clip(br, clip_id: str) -> str:
-        dx, dy, nx, ny = br["dx"], br["dy"], br["nx"], br["ny"]
-        ix, iy = br["in1"]
-        u1 = 3.5
-
-        def pt(dv, z):
-            return (ix + dx * u1 + nx * dv, iy + dy * u1 + ny * dv, z)
-
-        rect = [pt(4.0, z1 - 4.0), pt(2 * w_br - 4.0, z1 - 4.0), pt(2 * w_br - 4.0, z0 + 4.0), pt(4.0, z0 + 4.0)]
-        return f'    <clipPath id="{clip_id}">\n      <polygon points="{c.poly_pts(rect)}"/>\n    </clipPath>'
-
-    extra_defs = branch_end_clip(brA, "branchAClip") + "\n" + branch_end_clip(brB, "branchBClip")
-
-    def draw_branch_flange(br, u_pos: float, clip_id: str) -> str:
-        dx, dy, nx, ny = br["dx"], br["dy"], br["nx"], br["ny"]
-        ix = br["in0"][0] + dx * u_pos
-        iy = br["in0"][1] + dy * u_pos
-        thick, pad = 7.0, 8.0
-        u0, u1 = -thick / 2.0, thick / 2.0
-        v0, v1 = -pad, 2.0 * w_br + pad
-        fz0, fz1 = z0 - pad, z1 + pad
-
-        def pt(du, dv, z):
-            return (ix + dx * du + nx * dv, iy + dy * du + ny * dv, z)
-
-        v_vis = v0 if br["sign"] < 0 else v1
-        side_face = [pt(u0, v_vis, fz1), pt(u1, v_vis, fz1), pt(u1, v_vis, fz0), pt(u0, v_vis, fz0)]
-        top_face = [pt(u0, v0, fz1), pt(u1, v0, fz1), pt(u1, v1, fz1), pt(u0, v1, fz1)]
-        front_face = [pt(u1, v0, fz1), pt(u1, v1, fz1), pt(u1, v1, fz0), pt(u1, v0, fz0)]
-
-        lines = [
-            f'    <polygon points="{c.poly_pts(top_face)}" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
-            f'    <polygon points="{c.poly_pts(side_face)}" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
-            f'    <polygon points="{c.poly_pts(front_face)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
-        ]
-        iv0, iv1 = 4.0, 2.0 * w_br - 4.0
-        iz0, iz1 = z0 + 4.0, z1 - 4.0
-        inner_rect = [pt(u1, iv0, iz1), pt(u1, iv1, iz1), pt(u1, iv1, iz0), pt(u1, iv0, iz0)]
-        lines.append(f'    <polygon points="{c.poly_pts(inner_rect)}" fill="url(#ductInterior)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>')
-        depth = 74.0
-        inner_floor = [pt(u1, iv0, iz0), pt(u1, iv1, iz0), pt(u1 - depth, iv1, iz0), pt(u1 - depth, iv0, iz0)]
-        v_back = iv1 if br["sign"] < 0 else iv0
-        inner_back = [pt(u1, v_back, iz1), pt(u1, v_back, iz0), pt(u1 - depth, v_back, iz0), pt(u1 - depth, v_back, iz1)]
-        ps1, ps2 = c.iso(*pt(u1, v_back, iz0)), c.iso(*pt(u1 - depth, v_back, iz0))
-        lines.append(f'    <g clip-path="url(#{clip_id})">')
-        lines.append(f'      <polygon points="{c.poly_pts(inner_floor)}" fill="#334155" opacity="0.85"/>')
-        lines.append(f'      <polygon points="{c.poly_pts(inner_back)}" fill="#1e293b" opacity="0.92"/>')
-        lines.append(f'      <line x1="{fmt(ps1[0])}" y1="{fmt(ps1[1])}" x2="{fmt(ps2[0])}" y2="{fmt(ps2[1])}" stroke="#475569" stroke-width="1.2"/>')
-        lines.append("    </g>")
-        vm = (v0 + v1) * 0.5
-        bolts = [
-            pt(u1, v0 + 4.5, fz1 - 4.5), pt(u1, vm, fz1 - 4.5), pt(u1, v1 - 4.5, fz1 - 4.5),
-            pt(u1, v1 - 4.5, 0.0), pt(u1, v1 - 4.5, fz0 + 4.5), pt(u1, vm, fz0 + 4.5),
-            pt(u1, v0 + 4.5, fz0 + 4.5), pt(u1, v0 + 4.5, 0.0),
-        ]
-        for b in bolts:
-            sp = c.iso(*b)
-            lines.append(f'    <circle cx="{fmt(sp[0])}" cy="{fmt(sp[1])}" r="2.0" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>')
-        return "\n".join(lines)
-
-    zg = z0 - 16.0
-    sh_pts = [
-        (x_rear - 10, -w_trunk - 10, zg),
-        (x_split0, -w_trunk - 10, zg),
-        (brA["out1"][0] + 10, brA["out1"][1] - 10, zg),
-        (brA["in1"][0] + 10, brA["in1"][1] + 8, zg),
-        (x_crotch + 12, 0.0, zg),
-        (brB["in1"][0] + 10, brB["in1"][1] - 8, zg),
-        (brB["out1"][0] + 10, brB["out1"][1] + 12, zg),
-        (x_split0, w_trunk + 12, zg),
-        (x_rear - 10, w_trunk + 12, zg),
+def _splitter_cross_break(
+    c: IsoCanvas, p00, p10, p11, p01, light: str = "#f8fafc", dark: str = "#94a3b8", op1: float = 0.5, op2: float = 0.6
+) -> list[str]:
+    s00, s10, s11, s01 = c.iso(*p00), c.iso(*p10), c.iso(*p11), c.iso(*p01)
+    return [
+        f'    <line x1="{fmt(s00[0])}" y1="{fmt(s00[1])}" x2="{fmt(s11[0])}" y2="{fmt(s11[1])}" stroke="{dark}" stroke-width="0.9" opacity="{op1}"/>',
+        f'    <line x1="{fmt(s10[0])}" y1="{fmt(s10[1])}" x2="{fmt(s01[0])}" y2="{fmt(s01[1])}" stroke="{light}" stroke-width="0.9" opacity="{op2}"/>',
     ]
-    shadow = f'  <polygon points="{c.poly_pts(sh_pts)}" fill="#0f172a" opacity="0.14" filter="url(#softShadow)"/>'
 
-    d_tmp = StandardDuctLayout(c, duct_x_rear=x_rear, cham_x0=x_split0, duct_y0=-w_trunk, duct_y1=w_trunk, duct_z0=z0, duct_z1=z1)
-    # Rear intake arrow drawn cleanly BEHIND the rear flange!
+
+def _draw_flange_z(
+    c: IsoCanvas, x0: float, x1: float, y0: float, y1: float, z_pos: float, thick: float = 7.0, pad: float = 8.0
+) -> str:
+    fx0, fx1 = x0 - pad, x1 + pad
+    fy0, fy1 = y0 - pad, y1 + pad
+    fz0, fz1 = z_pos - thick / 2.0, z_pos + thick / 2.0
+    top, fl, fr = c.box_faces(fx0, fx1, fy0, fy1, fz0, fz1)
+    lines = [
+        f'    <polygon points="{c.poly_pts(top)}" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        f'    <polygon points="{c.poly_pts(fl)}" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        f'    <polygon points="{c.poly_pts(fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+    ]
+    xm, ym = (fx0 + fx1) * 0.5, (fy0 + fy1) * 0.5
+    for bx in (fx0 + 12.0, xm, fx1 - 12.0):
+        sp = c.iso(bx, fy1, z_pos)
+        lines.append(f'    <circle cx="{fmt(sp[0])}" cy="{fmt(sp[1])}" r="1.9" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.8"/>')
+    for by in (fy0 + 12.0, ym, fy1 - 12.0):
+        sp = c.iso(fx1, by, z_pos)
+        lines.append(f'    <circle cx="{fmt(sp[0])}" cy="{fmt(sp[1])}" r="1.9" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.8"/>')
+    return "\n".join(lines)
+
+
+def _draw_flange_y_open(
+    c: IsoCanvas, x0: float, x1: float, y_pos: float, z0: float, z1: float, clip_id: str, thick: float = 7.0, pad: float = 8.0
+) -> str:
+    fx0, fx1 = x0 - pad, x1 + pad
+    fy0, fy1 = y_pos - thick / 2.0, y_pos + thick / 2.0
+    fz0, fz1 = z0 - pad, z1 + pad
+    top, fl, fr = c.box_faces(fx0, fx1, fy0, fy1, fz0, fz1)
+    lines = [
+        f'    <polygon points="{c.poly_pts(top)}" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        f'    <polygon points="{c.poly_pts(fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        f'    <polygon points="{c.poly_pts(fl)}" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+    ]
+    ix0, ix1 = x0 + 4.0, x1 - 4.0
+    iz0, iz1 = z0 + 4.0, z1 - 4.0
+    inner_rect = [(ix0, fy1, iz1), (ix1, fy1, iz1), (ix1, fy1, iz0), (ix0, fy1, iz0)]
+    lines.append(f'    <polygon points="{c.poly_pts(inner_rect)}" fill="url(#ductInterior)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>')
+    depth = 72.0
+    inner_floor = [(ix0, fy1, iz0), (ix1, fy1, iz0), (ix1, fy1 - depth, iz0), (ix0, fy1 - depth, iz0)]
+    inner_back = [(ix0, fy1, iz1), (ix0, fy1, iz0), (ix0, fy1 - depth, iz0), (ix0, fy1 - depth, iz1)]
+    ps1, ps2 = c.iso(ix0, fy1, iz0), c.iso(ix0, fy1 - depth, iz0)
+    lines.append(f'    <g clip-path="url(#{clip_id})">')
+    lines.append(f'      <polygon points="{c.poly_pts(inner_floor)}" fill="#334155" opacity="0.85"/>')
+    lines.append(f'      <polygon points="{c.poly_pts(inner_back)}" fill="#1e293b" opacity="0.92"/>')
+    lines.append(f'      <line x1="{fmt(ps1[0])}" y1="{fmt(ps1[1])}" x2="{fmt(ps2[0])}" y2="{fmt(ps2[1])}" stroke="#475569" stroke-width="1.2"/>')
+    lines.append("    </g>")
+    xm, zm = (fx0 + fx1) * 0.5, (fz0 + fz1) * 0.5
+    bolts = [
+        (fx0 + 5, fy1, fz1 - 5), (xm, fy1, fz1 - 5), (fx1 - 5, fy1, fz1 - 5),
+        (fx1 - 5, fy1, zm), (fx1 - 5, fy1, fz0 + 5), (xm, fy1, fz0 + 5),
+        (fx0 + 5, fy1, fz0 + 5), (fx0 + 5, fy1, zm),
+    ]
+    for b in bolts:
+        sp = c.iso(*b)
+        lines.append(f'    <circle cx="{fmt(sp[0])}" cy="{fmt(sp[1])}" r="2.1" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>')
+    return "\n".join(lines)
+
+
+def build_y_splitter_vertical_svg() -> str:
+    """Option 1: Straight-through (+X, down-right) + vertical drop (-Z, straight down)."""
+    c = IsoCanvas(ox=256.0, oy=232.0, scale=0.86)
+    w = 56.0
+    y0, y1 = -w, w
+    z0, z1 = -6.0, 2 * w - 6.0
+    x_rear, x_front = -182.0, 182.0
+    x_wye0 = -92.0
+    dx0, dx1 = -52.0, 60.0
+    z_bot = -132.0
+    z_knee = z0 - 44.0
+
+    d = StandardDuctLayout(c, duct_x_rear=x_rear, cham_x0=x_wye0, cham_x1=dx1, duct_x_front=x_front, duct_y0=y0, duct_y1=y1, duct_z0=z0, duct_z1=z1)
+    extra_defs = d.open_duct_clip_def()
+
+    zg = z_bot - 14.0
+    sh = [(dx0 - 16, y0 - 16, zg), (dx1 + 16, y0 - 16, zg), (dx1 + 16, y1 + 16, zg), (dx0 - 16, y1 + 16, zg)]
+    shadow = f'  <polygon points="{c.poly_pts(sh)}" fill="#0f172a" opacity="0.16" filter="url(#softShadow)"/>'
+
     rear_arrow = (
         '  <g id="rear-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
-        + "\n".join(
-            d_tmp.stream_arrow_svg((x_rear - 58.0, 0.0, 0.0), (x_rear - 8.0, 0.0, 0.0), "#38bdf8", animated=False, sw=2.6, head_size=7.0)
-        )
+        + "\n".join(d.stream_arrow_svg((x_rear - 54, 0, (z0 + z1) * 0.5), (x_rear - 8, 0, (z0 + z1) * 0.5), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
         + "\n  </g>"
     )
-    rear_flange = f'  <g id="rear-flange">\n{d_tmp.flange_svg(x_rear, 7.0, 8.0, False)}\n  </g>'
-    trunk = f'  <g id="main-trunk">\n{d_tmp.duct_section_svg(x_rear + 3.5, x_split0)}\n  </g>'
-    seam_flange = f'  <g id="transition-flange">\n{d_tmp.flange_svg(x_split0, 6.0, 6.0, False)}\n  </g>'
+    # Downward drop arrow drawn BEFORE bottom flange so it emerges seamlessly from underneath the flange!
+    down_arrow = (
+        '  <g id="down-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
+        + "\n".join(d.stream_arrow_svg(((dx0 + dx1) * 0.5, 0, z_bot - 18), ((dx0 + dx1) * 0.5, 0, z_bot - 90), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+        + "\n  </g>"
+    )
 
-    # Branch A inner side wall (visible in crotch gap)
-    a_side_in = [
-        (brA["in0"][0], brA["in0"][1], z1),
-        (brA["in1"][0] - brA["dx"] * 3.5, brA["in1"][1] - brA["dy"] * 3.5, z1),
-        (brA["in1"][0] - brA["dx"] * 3.5, brA["in1"][1] - brA["dy"] * 3.5, z0),
-        (brA["in0"][0], brA["in0"][1], z0),
+    drop = ['  <g id="vertical-drop-branch">']
+    drop.append(_draw_flange_z(c, dx0, dx1, y0, y1, z_bot))
+    v_fl = [(x_wye0, y1, z0), (dx1, y1, z0), (dx1, y1, z_bot + 3.5), (dx0, y1, z_bot + 3.5), (dx0, y1, z_knee)]
+    v_fr = [(dx1, y0, z0), (dx1, y1, z0), (dx1, y1, z_bot + 3.5), (dx1, y0, z_bot + 3.5)]
+    drop.append(f'    <polygon points="{c.poly_pts(v_fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    drop.append(f'    <polygon points="{c.poly_pts(v_fl)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    pk1, pk2 = c.iso(dx0, y1, z_knee), c.iso(dx1, y1, z_knee)
+    drop.append(f'    <line x1="{fmt(pk1[0])}" y1="{fmt(pk1[1])}" x2="{fmt(pk2[0])}" y2="{fmt(pk2[1])}" stroke="#64748b" stroke-width="1.1" opacity="0.75"/>')
+    drop.extend(_splitter_cross_break(c, (dx0 + 2, y1, z_knee - 2), (dx1 - 2, y1, z_knee - 2), (dx1 - 2, y1, z_bot + 6), (dx0 + 2, y1, z_bot + 6), "#e2e8f0", "#64748b"))
+    drop.extend(_splitter_cross_break(c, (dx1, y0 + 2, z0 - 2), (dx1, y1 - 2, z0 - 2), (dx1, y1 - 2, z_bot + 6), (dx1, y0 + 2, z_bot + 6), "#94a3b8", "#334155", 0.35, 0.35))
+    drop.append("  </g>")
+
+    trunk = ['  <g id="main-horizontal-trunk">']
+    trunk.append(d.flange_svg(x_rear, 7.0, 8.0, False))
+    trunk.append(d.duct_section_svg(x_rear + 3.5, x_wye0))
+    trunk.append(d.flange_svg(x_wye0, 6.0, 6.0, False))
+    top_j, fl_j, _ = c.box_faces(x_wye0 + 3.0, dx1, y0, y1, z0, z1)
+    trunk.append(f'    <polygon points="{c.poly_pts(top_j)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    trunk.append(f'    <polygon points="{c.poly_pts(fl_j)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    pv1, pv2 = c.iso(x_wye0 + 18, y1, z0 + 18), c.iso(dx1 - 12, y1, z0 + 54)
+    trunk.append(f'    <line x1="{fmt(pv1[0])}" y1="{fmt(pv1[1])}" x2="{fmt(pv2[0])}" y2="{fmt(pv2[1])}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7"/>')
+    q_x, q_z = (x_wye0 + dx1) * 0.5 + 8.0, (z0 + z1) * 0.5 - 6.0
+    qc = c.iso(q_x, y1 + 1.0, q_z)
+    trunk.append(f'    <g transform="translate({fmt(qc[0])},{fmt(qc[1])}) {c.mat_xz()}">')
+    trunk.append('      <circle cx="0" cy="0" r="13.5" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>')
+    trunk.append('      <path d="M -8,0 A 8,8 0 0 1 8,0" fill="none" stroke="#e2e8f0" stroke-width="1.3" stroke-dasharray="2 2"/>')
+    trunk.append('      <circle cx="0" cy="0" r="3.8" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>')
+    trunk.append("    </g>")
+    h1, h2 = c.iso(q_x, y1 + 3.5, q_z), c.iso(q_x + 18.0, y1 + 5.0, q_z + 10.0)
+    trunk.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#1e293b" stroke-width="4.4" stroke-linecap="round"/>')
+    trunk.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>')
+    trunk.append(d.flange_svg(dx1 + 3.0, 6.0, 6.0, False))
+    trunk.append(d.duct_section_svg(dx1 + 6.0, x_front - 3.5))
+    trunk.append(d.flange_svg(x_front, 7.0, 8.0, True))
+    trunk.append("  </g>")
+
+    front_arrow = (
+        '  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
+        + "\n".join(d.stream_arrow_svg((x_front - 4, 0, (z0 + z1) * 0.5), (x_front + 54, 0, (z0 + z1) * 0.5), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+        + "\n  </g>"
+    )
+
+    body = "\n\n".join([shadow, rear_arrow, down_arrow, "\n".join(drop), "\n".join(trunk), front_arrow])
+    return wrap_svg(
+        "Isometric Galvanized HVAC Y Duct Splitter (Right + Down)",
+        "An isometric galvanized rectangular HVAC Y duct splitter continuing straight along the +X duct axis with a 45-degree wye vertical drop branch (-Z) terminating in a bolted bottom flange.",
+        "",
+        extra_defs,
+        body,
+    )
+
+
+def build_y_splitter_horizontal_svg() -> str:
+    """Option 2: Straight-through (+X, down-right) + horizontal 90-deg branch (+Y, down-left)."""
+    c = IsoCanvas(ox=268.0, oy=232.0, scale=0.84)
+    w = 56.0
+    y0, y1 = -w, w
+    z0, z1 = -w, w
+    x_rear, x_front = -176.0, 178.0
+    x_wye0 = -98.0
+    bx0, bx1 = -52.0, 60.0
+    y_br_end = 178.0
+
+    d = StandardDuctLayout(c, duct_x_rear=x_rear, cham_x0=x_wye0, cham_x1=bx1, duct_x_front=x_front, duct_y0=y0, duct_y1=y1, duct_z0=z0, duct_z1=z1)
+    iy_end = y_br_end + 3.5
+    clip_y_rect = [(bx0 + 4, iy_end, z1 - 4), (bx1 - 4, iy_end, z1 - 4), (bx1 - 4, iy_end, z0 + 4), (bx0 + 4, iy_end, z0 + 4)]
+    extra_defs = (
+        d.open_duct_clip_def()
+        + '\n    <clipPath id="openBranchYClip">\n'
+        + f'      <polygon points="{c.poly_pts(clip_y_rect)}"/>\n'
+        + "    </clipPath>"
+    )
+
+    zg = z0 - 16.0
+    sh = [
+        (x_rear - 10, y0 - 10, zg), (x_front + 12, y0 - 10, zg), (x_front + 12, y1 + 10, zg),
+        (bx1 + 10, y1 + 10, zg), (bx1 + 10, y_br_end + 12, zg), (bx0 - 12, y_br_end + 12, zg),
+        (bx0 - 12, y1 + 10, zg), (x_rear - 10, y1 + 10, zg),
     ]
-    # Unified top surface meeting sharply at (x_crotch, 0.0)
-    y_top_unified = [
-        (x_split0 + 3.0, -w_trunk, z1),
-        (brA["out0"][0], brA["out0"][1], z1),
-        (brA["out1"][0] - brA["dx"] * 3.5, brA["out1"][1] - brA["dy"] * 3.5, z1),
-        (brA["in1"][0] - brA["dx"] * 3.5, brA["in1"][1] - brA["dy"] * 3.5, z1),
-        (x_crotch, 0.0, z1),
-        (brB["in1"][0] - brB["dx"] * 3.5, brB["in1"][1] - brB["dy"] * 3.5, z1),
-        (brB["out1"][0] - brB["dx"] * 3.5, brB["out1"][1] - brB["dy"] * 3.5, z1),
-        (brB["out0"][0], brB["out0"][1], z1),
-        (x_split0 + 3.0, w_trunk, z1),
+    shadow = f'  <polygon points="{c.poly_pts(sh)}" fill="#0f172a" opacity="0.14" filter="url(#softShadow)"/>'
+
+    rear_arrow = (
+        '  <g id="rear-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
+        + "\n".join(d.stream_arrow_svg((x_rear - 52, 0, 0), (x_rear - 8, 0, 0), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
+        + "\n  </g>"
+    )
+
+    body_g = ['  <g id="wye-horizontal-body">']
+    body_g.append(d.flange_svg(x_rear, 7.0, 8.0, False))
+    body_g.append(d.duct_section_svg(x_rear + 3.5, x_wye0))
+    body_g.append(d.flange_svg(x_wye0, 6.0, 6.0, False))
+    body_g.append(d.duct_section_svg(bx1, x_front - 3.5))
+
+    y_side_r = [(bx1, y1, z1), (bx1, y_br_end - 3.5, z1), (bx1, y_br_end - 3.5, z0), (bx1, y1, z0)]
+    body_g.append(f'    <polygon points="{c.poly_pts(y_side_r)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    body_g.extend(_splitter_cross_break(c, (bx1, y1 + 3, z1 - 3), (bx1, y_br_end - 6, z1 - 3), (bx1, y_br_end - 6, z0 + 3), (bx1, y1 + 3, z0 + 3), "#94a3b8", "#334155", 0.35, 0.35))
+
+    y_knee = y1 + 42.0
+    wye_cheek = [(x_wye0 + 3.0, y1, z1), (bx0, y_knee, z1), (bx0, y_knee, z0), (x_wye0 + 3.0, y1, z0)]
+    body_g.append(f'    <polygon points="{c.poly_pts(wye_cheek)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+
+    wye_top = [
+        (x_wye0 + 3.0, y0, z1), (bx1, y0, z1), (bx1, y_br_end - 3.5, z1),
+        (bx0, y_br_end - 3.5, z1), (bx0, y_knee, z1), (x_wye0 + 3.0, y1, z1),
     ]
+    body_g.append(f'    <polygon points="{c.poly_pts(wye_top)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    body_g.extend(_splitter_cross_break(c, (bx0 + 3, y_knee + 2, z1), (bx1 - 3, y_knee + 2, z1), (bx1 - 3, y_br_end - 6, z1), (bx0 + 3, y_br_end - 6, z1)))
+    p_s1, p_s2 = c.iso(bx0, y_knee, z1), c.iso(bx1, y1, z1)
+    body_g.append(f'    <line x1="{fmt(p_s1[0])}" y1="{fmt(p_s1[1])}" x2="{fmt(p_s2[0])}" y2="{fmt(p_s2[1])}" stroke="#64748b" stroke-width="1.1" opacity="0.7"/>')
 
-    def cross_break_lines(p00, p10, p11, p01, light="#f8fafc", dark="#94a3b8"):
-        s00, s10, s11, s01 = c.iso(*p00), c.iso(*p10), c.iso(*p11), c.iso(*p01)
-        return [
-            f'    <line x1="{fmt(s00[0])}" y1="{fmt(s00[1])}" x2="{fmt(s11[0])}" y2="{fmt(s11[1])}" stroke="{dark}" stroke-width="0.9" opacity="0.5"/>',
-            f'    <line x1="{fmt(s10[0])}" y1="{fmt(s10[1])}" x2="{fmt(s01[0])}" y2="{fmt(s01[1])}" stroke="{light}" stroke-width="0.9" opacity="0.6"/>',
-        ]
+    qd_c = c.iso((x_wye0 + bx1) * 0.5 + 8.0, 4.0, z1 + 1.0)
+    body_g.append(f'    <g transform="translate({fmt(qd_c[0])},{fmt(qd_c[1])}) {c.mat_xy()}">')
+    body_g.append('      <circle cx="0" cy="0" r="14.0" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>')
+    body_g.append('      <path d="M -9,0 A 9,9 0 0 1 9,0" fill="none" stroke="#e2e8f0" stroke-width="1.4" stroke-dasharray="2 2"/>')
+    body_g.append('      <circle cx="0" cy="0" r="4.0" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>')
+    body_g.append("    </g>")
+    h1, h2 = c.iso((x_wye0 + bx1) * 0.5 + 8.0, 4.0, z1 + 4.0), c.iso((x_wye0 + bx1) * 0.5 + 24.0, 14.0, z1 + 14.0)
+    body_g.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#1e293b" stroke-width="4.4" stroke-linecap="round"/>')
+    body_g.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>')
 
-    crotch_top = c.iso(x_crotch, 0.0, z1)
-    fold_start = c.iso(x_split0 + 3.0, 0.0, z1)
+    body_g.append(d.flange_svg(x_front, 7.0, 8.0, True))
+    body_g.append(_draw_flange_y_open(c, bx0, bx1, y_br_end, z0, z1, "openBranchYClip"))
+    body_g.append("  </g>")
 
-    y_body = ['  <g id="y-splitter-body">']
-    # Branch A inner side wall
-    y_body.append(f'    <polygon points="{c.poly_pts(a_side_in)}" fill="#64748b" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
-    # Branch B outer front-left side walls
-    b_trans_side = [(x_split0 + 3.0, w_trunk, z1), (brB["out0"][0], brB["out0"][1], z1), (brB["out0"][0], brB["out0"][1], z0), (x_split0 + 3.0, w_trunk, z0)]
-    b_leg_side = [
-        (brB["out0"][0], brB["out0"][1], z1),
-        (brB["out1"][0] - brB["dx"] * 3.5, brB["out1"][1] - brB["dy"] * 3.5, z1),
-        (brB["out1"][0] - brB["dx"] * 3.5, brB["out1"][1] - brB["dy"] * 3.5, z0),
-        (brB["out0"][0], brB["out0"][1], z0),
-    ]
-    y_body.append(f'    <polygon points="{c.poly_pts(b_trans_side)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
-    y_body.append(f'    <polygon points="{c.poly_pts(b_leg_side)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
-    y_body.extend(cross_break_lines(b_leg_side[0], b_leg_side[1], b_leg_side[2], b_leg_side[3], "#e2e8f0", "#64748b"))
-
-    # Unified top galvanized surface (drawn BEFORE both end flanges so both flanges sit crisply in front!)
-    y_body.append(f'    <polygon points="{c.poly_pts(y_top_unified)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
-    y_body.append(f'    <line x1="{fmt(fold_start[0])}" y1="{fmt(fold_start[1])}" x2="{fmt(crotch_top[0])}" y2="{fmt(crotch_top[1])}" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.7"/>')
-    y_body.extend(cross_break_lines(
-        (brA["out0"][0], brA["out0"][1], z1),
-        (brA["out1"][0] - brA["dx"] * 4, brA["out1"][1] - brA["dy"] * 4, z1),
-        (brA["in1"][0] - brA["dx"] * 4, brA["in1"][1] - brA["dy"] * 4, z1),
-        (brA["in0"][0], brA["in0"][1], z1),
-    ))
-    y_body.extend(cross_break_lines(
-        (brB["in0"][0], brB["in0"][1], z1),
-        (brB["in1"][0] - brB["dx"] * 4, brB["in1"][1] - brB["dy"] * 4, z1),
-        (brB["out1"][0] - brB["dx"] * 4, brB["out1"][1] - brB["dy"] * 4, z1),
-        (brB["out0"][0], brB["out0"][1], z1),
-    ))
-    for br in (brA, brB):
-        p1, p2 = c.iso(br["in0"][0], br["in0"][1], z1), c.iso(br["out0"][0], br["out0"][1], z1)
-        y_body.append(f'    <line x1="{fmt(p1[0])}" y1="{fmt(p1[1])}" x2="{fmt(p2[0])}" y2="{fmt(p2[1])}" stroke="#64748b" stroke-width="1.2" opacity="0.8"/>')
-
-    # Splitter damper quadrant dial & red lever on top of the transition
-    qd_c = c.iso(x_crotch - 22.0, 0.0, z1 + 1.0)
-    y_body.append(f'    <g transform="translate({fmt(qd_c[0])},{fmt(qd_c[1])}) {c.mat_xy()}">')
-    y_body.append('      <circle cx="0" cy="0" r="14.0" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>')
-    y_body.append('      <path d="M -9,0 A 9,9 0 0 1 9,0" fill="none" stroke="#e2e8f0" stroke-width="1.4" stroke-dasharray="2 2"/>')
-    y_body.append('      <circle cx="0" cy="0" r="4.0" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>')
-    y_body.append("    </g>")
-    h1 = c.iso(x_crotch - 22.0, 0.0, z1 + 4.0)
-    h2 = c.iso(x_crotch - 4.0, -8.0, z1 + 14.0)
-    y_body.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#1e293b" stroke-width="4.4" stroke-linecap="round"/>')
-    y_body.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>')
-
-    # BOTH branch end flanges drawn AFTER top surface so there is zero overlap!
-    y_body.append(draw_branch_flange(brA, L_br, "branchAClip"))
-    y_body.append(draw_branch_flange(brB, L_br, "branchBClip"))
-    y_body.append("  </g>")
-
-    # Static discharge airflow direction arrows out of both branches
     arrows = ['  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">']
-    for br in (brA, brB):
-        mid_x = (br["in1"][0] + br["out1"][0]) * 0.5
-        mid_y = (br["in1"][1] + br["out1"][1]) * 0.5
-        p0 = (mid_x - br["dx"] * 4.0, mid_y - br["dy"] * 4.0, 0.0)
-        p1 = (mid_x + br["dx"] * 48.0, mid_y + br["dy"] * 48.0, 0.0)
-        arrows.extend(d_tmp.stream_arrow_svg(p0, p1, "#38bdf8", animated=False, sw=2.6, head_size=7.0))
+    arrows.extend(d.stream_arrow_svg((x_front - 4, 0, 0), (x_front + 54, 0, 0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+    arrows.extend(d.stream_arrow_svg(((bx0 + bx1) * 0.5, y_br_end - 4, 0), ((bx0 + bx1) * 0.5, y_br_end + 54, 0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
     arrows.append("  </g>")
 
-    body = "\n\n".join([shadow, rear_arrow, rear_flange, trunk, seam_flange, "\n".join(y_body), "\n".join(arrows)])
+    body = "\n\n".join([shadow, rear_arrow, "\n".join(body_g), "\n".join(arrows)])
     return wrap_svg(
-        "Isometric Galvanized HVAC Y Duct Splitter",
-        "An isometric vector illustration of a galvanized rectangular HVAC Y-branch duct splitter dividing a flanged main trunk into two angled flanged rectangular branches with a top balancing splitter damper.",
+        "Isometric Galvanized HVAC Y Duct Splitter (Right + Front-Left)",
+        "An isometric galvanized rectangular HVAC Y duct splitter continuing straight along +X with a 90-degree horizontal wye branch along +Y on the same isometric plane.",
+        "",
+        extra_defs,
+        body,
+    )
+
+
+def build_y_splitter_right_down_svg() -> str:
+    """Option 3: Sweeping rightward branch (+X/-Y) + vertical drop (-Z, straight down)."""
+    c = IsoCanvas(ox=246.0, oy=238.0, scale=0.84)
+    w = 54.0
+    y0, y1 = -w, w
+    z0, z1 = -6.0, 2 * w - 6.0
+    x_rear = -182.0
+    x_j0 = -78.0
+    ang = -24.0 * math.pi / 180.0
+    dx, dy = math.cos(ang), math.sin(ang)
+    nx, ny = -dy, dx
+
+    drop_x0, drop_x1 = -52.0, 56.0
+    z_bot = -132.0
+    z_knee = z0 - 38.0
+    rcx0, rcy0 = 10.0, -10.0
+    L_r = 154.0
+
+    def rpt(u, v, z):
+        return (rcx0 + dx * u + nx * v, rcy0 + dy * u + ny * v, z)
+
+    u_end = L_r + 3.5
+    clip_r_rect = [rpt(u_end, -w + 4, z1 - 4), rpt(u_end, w - 4, z1 - 4), rpt(u_end, w - 4, z0 + 4), rpt(u_end, -w + 4, z0 + 4)]
+    extra_defs = f'    <clipPath id="openRightClip">\n      <polygon points="{c.poly_pts(clip_r_rect)}"/>\n    </clipPath>'
+
+    d = StandardDuctLayout(c, duct_x_rear=x_rear, cham_x0=x_j0, cham_x1=drop_x1, duct_x_front=drop_x1, duct_y0=y0, duct_y1=y1, duct_z0=z0, duct_z1=z1)
+
+    zg = z_bot - 14.0
+    sh = [(drop_x0 - 16, y0 - 16, zg), (drop_x1 + 16, y0 - 16, zg), (drop_x1 + 16, y1 + 16, zg), (drop_x0 - 16, y1 + 16, zg)]
+    shadow = f'  <polygon points="{c.poly_pts(sh)}" fill="#0f172a" opacity="0.16" filter="url(#softShadow)"/>'
+
+    rear_arrow = (
+        '  <g id="rear-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
+        + "\n".join(d.stream_arrow_svg((x_rear - 52, 0, (z0 + z1) * 0.5), (x_rear - 8, 0, (z0 + z1) * 0.5), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
+        + "\n  </g>"
+    )
+    down_arrow = (
+        '  <g id="down-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
+        + "\n".join(d.stream_arrow_svg(((drop_x0 + drop_x1) * 0.5, 0, z_bot - 18), ((drop_x0 + drop_x1) * 0.5, 0, z_bot - 90), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+        + "\n  </g>"
+    )
+
+    drop = ['  <g id="vertical-drop-branch">']
+    drop.append(_draw_flange_z(c, drop_x0, drop_x1, y0, y1, z_bot))
+    v_fl = [(x_j0, y1, z0), (drop_x1, y1, z0), (drop_x1, y1, z_bot + 3.5), (drop_x0, y1, z_bot + 3.5), (drop_x0, y1, z_knee)]
+    v_fr = [(drop_x1, y0, z0), (drop_x1, y1, z0), (drop_x1, y1, z_bot + 3.5), (drop_x1, y0, z_bot + 3.5)]
+    drop.append(f'    <polygon points="{c.poly_pts(v_fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    drop.append(f'    <polygon points="{c.poly_pts(v_fl)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    pk1, pk2 = c.iso(drop_x0, y1, z_knee), c.iso(drop_x1, y1, z_knee)
+    drop.append(f'    <line x1="{fmt(pk1[0])}" y1="{fmt(pk1[1])}" x2="{fmt(pk2[0])}" y2="{fmt(pk2[1])}" stroke="#64748b" stroke-width="1.1" opacity="0.75"/>')
+    drop.extend(_splitter_cross_break(c, (drop_x0 + 2, y1, z_knee - 2), (drop_x1 - 2, y1, z_knee - 2), (drop_x1 - 2, y1, z_bot + 6), (drop_x0 + 2, y1, z_bot + 6), "#e2e8f0", "#64748b"))
+    drop.append("  </g>")
+
+    u_neck = 46.0
+    r_side = [rpt(u_neck, w, z1), rpt(L_r - 3.5, w, z1), rpt(L_r - 3.5, w, z0), rpt(u_neck, w, z0)]
+    r_cheek = [(drop_x1, y1, z1), rpt(u_neck, w, z1), rpt(u_neck, w, z0), (drop_x1, y1, z0)]
+
+    thick, pad = 7.0, 8.0
+    fu0, fu1 = L_r - thick / 2.0, L_r + thick / 2.0
+    fv0, fv1 = -w - pad, w + pad
+    fz0, fz1 = z0 - pad, z1 + pad
+    rf_top = [rpt(fu0, fv0, fz1), rpt(fu1, fv0, fz1), rpt(fu1, fv1, fz1), rpt(fu0, fv1, fz1)]
+    rf_side = [rpt(fu0, fv1, fz1), rpt(fu1, fv1, fz1), rpt(fu1, fv1, fz0), rpt(fu0, fv1, fz0)]
+    rf_front = [rpt(fu1, fv0, fz1), rpt(fu1, fv1, fz1), rpt(fu1, fv1, fz0), rpt(fu1, fv0, fz0)]
+    rf_inner = [rpt(fu1, -w + 4, z1 - 4), rpt(fu1, w - 4, z1 - 4), rpt(fu1, w - 4, z0 + 4), rpt(fu1, -w + 4, z0 + 4)]
+    depth = 72.0
+    rf_floor = [rpt(fu1, -w + 4, z0 + 4), rpt(fu1, w - 4, z0 + 4), rpt(fu1 - depth, w - 4, z0 + 4), rpt(fu1 - depth, -w + 4, z0 + 4)]
+    rf_back = [rpt(fu1, -w + 4, z1 - 4), rpt(fu1, -w + 4, z0 + 4), rpt(fu1 - depth, -w + 4, z0 + 4), rpt(fu1 - depth, -w + 4, z1 - 4)]
+    ps1, ps2 = c.iso(*rpt(fu1, -w + 4, z0 + 4)), c.iso(*rpt(fu1 - depth, -w + 4, z0 + 4))
+
+    main = ['  <g id="right-and-trunk">']
+    main.append(d.flange_svg(x_rear, 7.0, 8.0, False))
+    main.append(d.duct_section_svg(x_rear + 3.5, x_j0))
+    main.append(d.flange_svg(x_j0, 6.0, 6.0, False))
+
+    j_fl = [(x_j0 + 3.0, y1, z1), (drop_x1, y1, z1), (drop_x1, y1, z0), (x_j0 + 3.0, y1, z0)]
+    main.append(f'    <polygon points="{c.poly_pts(j_fl)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    main.append(f'    <polygon points="{c.poly_pts(r_cheek)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    main.append(f'    <polygon points="{c.poly_pts(r_side)}" fill="#7c8ea3" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    main.extend(_splitter_cross_break(c, rpt(u_neck + 2, w, z1 - 2), rpt(L_r - 6, w, z1 - 2), rpt(L_r - 6, w, z0 + 2), rpt(u_neck + 2, w, z0 + 2), "#cbd5e1", "#475569", 0.45, 0.45))
+
+    top_u = [
+        (x_j0 + 3.0, y0, z1), rpt(u_neck, -w, z1), rpt(L_r - 3.5, -w, z1),
+        rpt(L_r - 3.5, w, z1), rpt(u_neck, w, z1), (drop_x1, y1, z1), (x_j0 + 3.0, y1, z1),
+    ]
+    main.append(f'    <polygon points="{c.poly_pts(top_u)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    main.extend(_splitter_cross_break(c, rpt(u_neck + 2, -w + 2, z1), rpt(L_r - 6, -w + 2, z1), rpt(L_r - 6, w - 2, z1), rpt(u_neck + 2, w - 2, z1)))
+    p_n1, p_n2 = c.iso(*rpt(u_neck, -w, z1)), c.iso(*rpt(u_neck, w, z1))
+    main.append(f'    <line x1="{fmt(p_n1[0])}" y1="{fmt(p_n1[1])}" x2="{fmt(p_n2[0])}" y2="{fmt(p_n2[1])}" stroke="#64748b" stroke-width="1.1" opacity="0.7"/>')
+
+    qd_c = c.iso(0.0, 2.0, z1 + 1.0)
+    main.append(f'    <g transform="translate({fmt(qd_c[0])},{fmt(qd_c[1])}) {c.mat_xy()}">')
+    main.append('      <circle cx="0" cy="0" r="14.0" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>')
+    main.append('      <path d="M -9,0 A 9,9 0 0 1 9,0" fill="none" stroke="#e2e8f0" stroke-width="1.4" stroke-dasharray="2 2"/>')
+    main.append('      <circle cx="0" cy="0" r="4.0" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>')
+    main.append("    </g>")
+    h1, h2 = c.iso(0.0, 2.0, z1 + 4.0), c.iso(18.0, -8.0, z1 + 14.0)
+    main.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#1e293b" stroke-width="4.4" stroke-linecap="round"/>')
+    main.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>')
+
+    main.append(f'    <polygon points="{c.poly_pts(rf_top)}" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    main.append(f'    <polygon points="{c.poly_pts(rf_side)}" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    main.append(f'    <polygon points="{c.poly_pts(rf_front)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    main.append(f'    <polygon points="{c.poly_pts(rf_inner)}" fill="url(#ductInterior)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>')
+    main.append('    <g clip-path="url(#openRightClip)">')
+    main.append(f'      <polygon points="{c.poly_pts(rf_floor)}" fill="#334155" opacity="0.85"/>')
+    main.append(f'      <polygon points="{c.poly_pts(rf_back)}" fill="#1e293b" opacity="0.92"/>')
+    main.append(f'      <line x1="{fmt(ps1[0])}" y1="{fmt(ps1[1])}" x2="{fmt(ps2[0])}" y2="{fmt(ps2[1])}" stroke="#475569" stroke-width="1.2"/>')
+    main.append("    </g>")
+    zm = (fz0 + fz1) * 0.5
+    for b in [
+        rpt(fu1, fv0 + 5, fz1 - 5), rpt(fu1, 0, fz1 - 5), rpt(fu1, fv1 - 5, fz1 - 5),
+        rpt(fu1, fv1 - 5, zm), rpt(fu1, fv1 - 5, fz0 + 5), rpt(fu1, 0, fz0 + 5),
+        rpt(fu1, fv0 + 5, fz0 + 5), rpt(fu1, fv0 + 5, zm),
+    ]:
+        sp = c.iso(*b)
+        main.append(f'    <circle cx="{fmt(sp[0])}" cy="{fmt(sp[1])}" r="2.0" fill="#e2e8f0" stroke="#1e293b" stroke-width="0.9"/>')
+    main.append("  </g>")
+
+    front_arrow = (
+        '  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
+        + "\n".join(d.stream_arrow_svg(rpt(L_r - 4, 0, (z0 + z1) * 0.5), rpt(L_r + 52, 0, (z0 + z1) * 0.5), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+        + "\n  </g>"
+    )
+
+    body = "\n\n".join([shadow, rear_arrow, down_arrow, "\n".join(drop), "\n".join(main), front_arrow])
+    return wrap_svg(
+        "Isometric Galvanized HVAC Y Duct Splitter (Right Edge + Down)",
+        "An isometric galvanized rectangular HVAC Y duct splitter with a rightward swept branch (+X/-Y) and a vertical drop branch (-Z) terminating in a bolted bottom flange.",
         "",
         extra_defs,
         body,
@@ -2059,7 +2216,9 @@ def main() -> None:
         "cold-coil.svg": lambda: build_coil_svg("cold"),
         "reheat-coil.svg": lambda: build_coil_svg("reheat"),
         "louvered-damper.svg": build_louvered_damper_svg,
-        "y-duct-splitter.svg": build_y_duct_splitter_svg,
+        "y-duct-splitter-vertical.svg": build_y_splitter_vertical_svg,
+        "y-duct-splitter-horizontal.svg": build_y_splitter_horizontal_svg,
+        "y-duct-splitter-right-down.svg": build_y_splitter_right_down_svg,
         "fan-wall.svg": build_fan_wall_svg,
         "high-static-pressure-probe.svg": lambda: build_static_pressure_probe_svg("high"),
         "low-static-pressure-probe.svg": lambda: build_static_pressure_probe_svg("low"),
