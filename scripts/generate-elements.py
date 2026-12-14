@@ -937,11 +937,15 @@ def _build_louver_90_keyframes(
 
     def top_mat(th_deg: float) -> str:
         wu, wn = wu_wn(th_deg)
-        return f"matrix(1, 0, {fmt5(-wu)}, {fmt5(max(0.001, -wn))}, 0, 0)"
+        sy = max(0.0, -wn)
+        sk = math.degrees(math.atan(-wu))
+        return f"scaleY({fmt5(sy)}) skewX({sk:.3f}deg)"
 
     def front_mat(th_deg: float) -> str:
         wu, wn = wu_wn(th_deg)
-        return f"matrix(1, 0, {fmt5(wu)}, {fmt5(max(0.001, wn))}, 0, 0)"
+        sy = max(0.0, wn)
+        sk = math.degrees(math.atan(wu))
+        return f"scaleY({fmt5(sy)}) skewX({sk:.3f}deg)"
 
     def tip_screen(th_deg: float, radius: float) -> tuple[float, float]:
         rad = math.radians(th_deg)
