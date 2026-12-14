@@ -895,122 +895,217 @@ def build_coil_svg(mode: str) -> str:
 
 
 # ==============================================================================
-# 3. Louvered Damper (Animated Solid 3D Opposed-Blade Modulation)
+# 3. Louvered Damper (Animated Exact-3D Parallel-Blade Modulation + Linkage)
 # ==============================================================================
 def build_louvered_damper_svg() -> str:
     c = IsoCanvas()
     d = StandardDuctLayout(c)
     xa, xb, y0, y1, z0, z1 = d.inner_bounds
+    s = c.scale
 
-    style = """    .airflow-line {
+    # Exact 3D isometric rotation of rectangular louver blades around their +Y pivot axles:
+    # At th_open (-48.5deg), blades align nearly edge-on to the isometric sightline -> HUGE dark open slots!
+    # At th_closed (-90deg), blades stand vertical -> 100% solid sealed galvanized wall with gasket seams!
+    th_open = -48.5
+    th_closed = -90.0
+
+    def blade_mat(th_deg: float) -> str:
+        th = math.radians(th_deg)
+        wu = -0.5 * math.cos(th) + 0.5 * math.sin(th)
+        wn = -COS30 * (math.cos(th) + math.sin(th))
+        return f"matrix(1, 0, {fmt5(wu)}, {fmt5(wn)}, 0, 0)"
+
+    def crank_tip_screen_delta(th_deg: float, th_ref: float, r: float = 9.5) -> tuple[float, float]:
+        def tip_xy(deg: float) -> tuple[float, float]:
+            rad = math.radians(deg)
+            u, v = r * math.cos(rad), r * math.sin(rad)
+            return (u * COS30 * s, (u * SIN30 + v) * s)
+
+        x0, y0_t = tip_xy(th_ref)
+        x1, y1_t = tip_xy(th_deg)
+        return (x1 - x0, y1_t - y0_t)
+
+    # External crank arms swing a bold 80 degrees (-10deg OPEN -> -90deg CLOSED)
+    cr_open, cr_closed = -10.0, -90.0
+    kf_fracs = [
+        (0, 0.0),
+        (16, 0.0),
+        (22, 0.22),
+        (29, 0.50),
+        (36, 0.80),
+        (42, 1.0),
+        (58, 1.0),
+        (64, 0.80),
+        (71, 0.50),
+        (78, 0.22),
+        (84, 0.0),
+        (100, 0.0),
+    ]
+
+    blade_kf = "\n".join(
+        f"      {pct}% {{ transform: {blade_mat(th_open + (th_closed - th_open) * f)}; }}"
+        for pct, f in kf_fracs
+    )
+    crank_kf = "\n".join(
+        f"      {pct}% {{ transform: rotate({cr_open + (cr_closed - cr_open) * f:.1f}deg); }}"
+        for pct, f in kf_fracs
+    )
+    link_kf = "\n".join(
+        f"      {pct}% {{ transform: translate({fmt(dx)}px, {fmt(dy)}px); }}"
+        for pct, f in kf_fracs
+        for dx, dy in [crank_tip_screen_delta(cr_open + (cr_closed - cr_open) * f, cr_open, 9.5)]
+    )
+
+    style = f"""    .airflow-line {{
       stroke-dasharray: 16 26;
       animation: airFlowMove var(--flow-dur, 1.1s) linear infinite;
-    }
-    .airflow-modulated {
-      animation: flowPulse var(--fan-dur, 3.6s) ease-in-out infinite;
-    }
-    .louver-a {
+    }}
+    .airflow-modulated {{
+      animation: flowPulse var(--fan-dur, 3.6s) linear infinite;
+    }}
+    .louver-face {{
       transform-box: view-box;
       transform-origin: 0px 0px;
-      animation: louverSwingA var(--fan-dur, 3.6s) ease-in-out infinite;
-    }
-    .louver-b {
+      animation: louverFace var(--fan-dur, 3.6s) linear infinite;
+    }}
+    .louver-sheen {{
+      animation: louverSheen var(--fan-dur, 3.6s) linear infinite;
+    }}
+    .crank-arm {{
       transform-box: view-box;
       transform-origin: 0px 0px;
-      animation: louverSwingB var(--fan-dur, 3.6s) ease-in-out infinite;
-    }
-    .actuator-arm {
+      animation: crankSwing var(--fan-dur, 3.6s) linear infinite;
+    }}
+    .linkage-bar {{
+      animation: linkageSlide var(--fan-dur, 3.6s) linear infinite;
+    }}
+    .actuator-arm {{
       transform-box: view-box;
       transform-origin: 0px 0px;
       animation: actuatorSwing var(--fan-dur, 3.6s) ease-in-out infinite;
-    }
-    @keyframes airFlowMove {
-      from { stroke-dashoffset: 42; }
-      to   { stroke-dashoffset: 0; }
-    }
-    @keyframes flowPulse {
-      0%, 100% { opacity: 0.96; }
-      45%, 55% { opacity: 0.24; }
-    }
-    @keyframes louverSwingA {
-      0%, 100% { transform: rotate(12deg); }
-      45%, 55% { transform: rotate(74deg); }
-    }
-    @keyframes louverSwingB {
-      0%, 100% { transform: rotate(-12deg); }
-      45%, 55% { transform: rotate(-74deg); }
-    }
-    @keyframes actuatorSwing {
-      0%, 100% { transform: rotate(-28deg); }
-      45%, 55% { transform: rotate(46deg); }
-    }"""
+    }}
+    .led-open {{
+      animation: ledOpen var(--fan-dur, 3.6s) linear infinite;
+    }}
+    .led-closed {{
+      animation: ledClosed var(--fan-dur, 3.6s) linear infinite;
+    }}
+    @keyframes airFlowMove {{
+      from {{ stroke-dashoffset: 42; }}
+      to   {{ stroke-dashoffset: 0; }}
+    }}
+    @keyframes flowPulse {{
+      0%, 16%, 84%, 100% {{ opacity: 1; }}
+      40%, 60%           {{ opacity: 0.03; }}
+    }}
+    @keyframes louverFace {{
+{blade_kf}
+    }}
+    @keyframes louverSheen {{
+      0%, 16%, 84%, 100% {{ opacity: 0.35; }}
+      42%, 58%           {{ opacity: 0.0; }}
+    }}
+    @keyframes crankSwing {{
+{crank_kf}
+    }}
+    @keyframes linkageSlide {{
+{link_kf}
+    }}
+    @keyframes actuatorSwing {{
+      0%, 16%, 84%, 100% {{ transform: rotate(-48deg); }}
+      42%, 58%           {{ transform: rotate(48deg); }}
+    }}
+    @keyframes ledOpen {{
+      0%, 28%, 72%, 100% {{ opacity: 1; }}
+      36%, 64%           {{ opacity: 0.15; }}
+    }}
+    @keyframes ledClosed {{
+      0%, 28%, 72%, 100% {{ opacity: 0.15; }}
+      36%, 64%           {{ opacity: 1; }}
+    }}"""
 
-    blade_profile = "M -13.8,0 Q -6,-3.8 0,-3.4 Q 6,-3.8 13.8,0 Q 6,3.8 0,3.4 Q -6,3.8 -13.8,0 Z"
+    dcx = -12.0
+    dx0, dx1 = dcx - 14.0, dcx + 14.0
+    fy0, fy1 = y0 + 1.5, y1 - 1.5
+    fz0, fz1 = z0 + 1.5, z1 - 1.5
+    frame_t = 5.5
+    blade_len = (fy1 - frame_t) - (fy0 + frame_t)
+    blade_zs = [-40.35, -13.45, 13.45, 40.35]
+    blade_chord = 27.2  # Seals full 107.6u aperture height wall-to-wall when vertical (-90deg)
+
     extra_defs = (
         d.open_duct_clip_def()
-        + "\n"
-        + f'    <path id="louverProfile" d="{blade_profile}"/>\n'
-        + """    <linearGradient id="actuatorOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+        + """
+    <linearGradient id="bladeMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="22%" stop-color="#cbd5e1"/>
+      <stop offset="55%" stop-color="#94a3b8"/>
+      <stop offset="88%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="actuatorOrange" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#fb923c"/>
       <stop offset="55%" stop-color="#ea580c"/>
       <stop offset="100%" stop-color="#9a3412"/>
     </linearGradient>"""
+        + f"""
+    <g id="louverBladeGeom">
+      <rect x="{fmt(-blade_len / 2)}" y="{fmt(-blade_chord / 2)}" width="{fmt(blade_len)}" height="{fmt(blade_chord)}" fill="url(#bladeMetal)" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+      <rect class="louver-sheen" x="{fmt(-blade_len / 2 + 0.8)}" y="{fmt(-blade_chord / 2 + 0.8)}" width="{fmt(blade_len - 1.6)}" height="{fmt(blade_chord - 1.6)}" fill="#0f172a"/>
+      <line x1="{fmt(-blade_len / 2 + 1.0)}" y1="0" x2="{fmt(blade_len / 2 - 1.0)}" y2="0" stroke="#f8fafc" stroke-width="1.3" opacity="0.65"/>
+      <line x1="{fmt(-blade_len / 2 + 1.0)}" y1="1.8" x2="{fmt(blade_len / 2 - 1.0)}" y2="1.8" stroke="#334155" stroke-width="1.1" opacity="0.55"/>
+      <rect x="{fmt(-blade_len / 2)}" y="{fmt(-blade_chord / 2)}" width="{fmt(blade_len)}" height="2.2" fill="#0f172a" opacity="0.9"/>
+      <rect x="{fmt(-blade_len / 2)}" y="{fmt(blade_chord / 2 - 2.2)}" width="{fmt(blade_len)}" height="2.2" fill="#0f172a" opacity="0.9"/>
+    </g>"""
     )
-
-    # Shift damper slightly left (x = -12) for balanced upstream/downstream room & full visible arrowheads
-    dcx = -12.0
-    dx0, dx1 = dcx - 16.0, dcx + 16.0
-    fy0, fy1 = y0 + 1.5, y1 - 1.5
-    fz0, fz1 = z0 + 1.5, z1 - 1.5
-    frame_t = 6.5
 
     interior = d.chamber_interior_base(seams=(-66.0, 56.0))
     interior.append('    <g class="airflow-group" fill="none" stroke-linecap="round">')
-    for sy, sz, delay in [(-18.0, 22.0, "0s"), (0.0, 0.0, "-0.35s"), (18.0, -22.0, "-0.7s")]:
+    for sy, sz, delay in [(-18.0, 24.0, "0s"), (0.0, 0.0, "-0.35s"), (18.0, -24.0, "-0.7s")]:
         interior.extend(
-            d.stream_arrow_svg((xa + 6.0, sy, sz), (dx0 - 6.0, sy, sz), "#38bdf8", delay, sw=2.3, head_size=5.6, indent="      ")
+            d.stream_arrow_svg((xa + 6.0, sy, sz), (dx0 - 6.0, sy, sz), "#38bdf8", delay, sw=2.4, head_size=5.8, indent="      ")
         )
     interior.append("    </g>")
     sh = [(dx0 - 4.0, y0 + 2, z0), (dx1 + 8.0, y0 + 2, z0), (dx1 + 8.0, y1 - 2, z0), (dx0 - 4.0, y1 - 2, z0)]
-    interior.append(f'    <polygon points="{c.poly_pts(sh)}" fill="#020617" opacity="0.38"/>')
+    interior.append(f'    <polygon points="{c.poly_pts(sh)}" fill="#020617" opacity="0.40"/>')
     interior.append("  </g>")
 
     damper = ['  <g id="louvered-damper">']
     damper.extend(c.draw_box(dx0, dx1, fy0, fy0 + frame_t, fz0, fz1, "#64748b", "#475569", "#334155", "#0f172a", 1.2))
     damper.extend(c.draw_box(dx0, dx1, fy0, fy1, fz0, fz0 + frame_t, "#64748b", "#475569", "#334155", "#0f172a", 1.2))
 
-    # Dense 36-slice extrusion along Y with smooth shading and stroke only on end-caps -> 100% solid 3D airfoil blades!
-    mat_xz = c.mat_xz()
-    blade_zs = [-38.0, -19.0, 0.0, 19.0, 38.0]
-    n_sl = 34
-    y_start, y_end = -52.5, 52.5
+    # Deep dark aperture backing so OPEN slots read as crisp high-contrast dark passages!
+    ap_back = [
+        (dx0 + 0.5, fy0 + frame_t, fz1 - frame_t),
+        (dx0 + 0.5, fy1 - frame_t, fz1 - frame_t),
+        (dx0 + 0.5, fy1 - frame_t, fz0 + frame_t),
+        (dx0 + 0.5, fy0 + frame_t, fz0 + frame_t),
+    ]
+    damper.append(f'    <polygon points="{c.poly_pts(ap_back)}" fill="#060c18" opacity="0.90"/>')
 
-    def lerp_hex(t: float) -> str:
-        # Smooth metallic blue-slate gradient from #475569 (back) to #e2e8f0 (front)
-        r = int(round(0x47 + (0xE2 - 0x47) * t))
-        g = int(round(0x55 + (0xE8 - 0x55) * t))
-        b = int(round(0x69 + (0xF0 - 0x69) * t))
-        return f"#{r:02x}{g:02x}{b:02x}"
+    # Glowing cyan pass-through airflow streaks visible INSIDE the open slots when OPEN!
+    damper.append('    <g class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">')
+    for sy, sz, delay in [(-24.0, 26.0, "-0.1s"), (0.0, 0.0, "-0.45s"), (24.0, -26.0, "-0.8s")]:
+        p_in = c.iso(dx0 + 1.0, sy, sz)
+        p_out = c.iso(dx1 + 4.0, sy, sz)
+        dd = f"M {fmt_pt(p_in)} L {fmt_pt(p_out)}"
+        damper.append(f'      <path d="{dd}" class="airflow-line" style="animation-delay:{delay}" stroke="#38bdf8" stroke-width="2.5" opacity="0.82"/>')
+    damper.append("    </g>")
 
+    # 4 razor-sharp exact-3D louver blades (zero slicing artifacts)
+    mat_blade_base = f"matrix({fmt5(-COS30 * s)} {fmt5(SIN30 * s)} {fmt5(-SIN30 * s)} {fmt5(-COS30 * s)} 0 0)"
     for idx, bz in enumerate(blade_zs):
-        cls = "louver-a" if idx % 2 == 0 else "louver-b"
+        pc = c.iso(dcx, 0.0, bz)
+        p_l = c.iso(dcx, fy0 + frame_t + 0.5, bz)
+        p_r = c.iso(dcx, fy1 - frame_t - 0.5, bz)
         damper.append(f'    <g id="damper-blade-{idx + 1}">')
-        for k in range(n_sl):
-            t = k / (n_sl - 1)
-            sy = y_start + (y_end - y_start) * t
-            pt = c.iso(dcx, sy, bz)
-            fill = lerp_hex(t)
-            if k == 0 or k == n_sl - 1:
-                st_attr = ' stroke="#0f172a" stroke-width="1.2"'
-            else:
-                st_attr = ' stroke="#1e293b" stroke-width="0.35" stroke-opacity="0.35"'
-            damper.append(
-                f'      <g transform="translate({fmt(pt[0])},{fmt(pt[1])}) {mat_xz}">'
-                f'<g class="{cls}" fill="{fill}"{st_attr}><use href="#louverProfile"/></g></g>'
-            )
-        p_pin = c.iso(dcx, y_end, bz)
         damper.append(
-            f'      <circle cx="{fmt(p_pin[0])}" cy="{fmt(p_pin[1])}" r="2.2" fill="#334155" stroke="#0f172a" stroke-width="0.9"/>'
+            f'      <g transform="translate({fmt(pc[0])},{fmt(pc[1])}) {mat_blade_base}">'
+            f'<g class="louver-face"><use href="#louverBladeGeom"/></g></g>'
+        )
+        damper.append(
+            f'      <line x1="{fmt(p_l[0])}" y1="{fmt(p_l[1])}" x2="{fmt(p_r[0])}" y2="{fmt(p_r[1])}" '
+            f'stroke="#f8fafc" stroke-width="1.3" opacity="0.65" stroke-linecap="round"/>'
         )
         damper.append("    </g>")
 
@@ -1021,32 +1116,60 @@ def build_louvered_damper_svg() -> str:
     damper.extend(
         c.draw_box(dx0, dx1, fy0, fy1, fz1 - frame_t, fz1, "#cbd5e1", "#94a3b8", "#64748b", "#0f172a", 1.2)
     )
+
+    # External animated crank arms & vertical orange linkage bar on front-left jamb face!
+    mat_xz = c.mat_xz()
+    r_crank = 9.5
+    dx_t0 = r_crank * math.cos(math.radians(cr_open))
+    dz_t0 = -r_crank * math.sin(math.radians(cr_open))
+    bar_top = c.iso(dcx + dx_t0, fy1 + 1.0, blade_zs[-1] + dz_t0)
+    bar_bot = c.iso(dcx + dx_t0, fy1 + 1.0, blade_zs[0] + dz_t0)
+    damper.append('    <g id="damper-external-linkage">')
     for bz in blade_zs:
-        pr = c.iso(dcx, fy1 + 0.4, bz)
-        damper.append(
-            f'    <circle cx="{fmt(pr[0])}" cy="{fmt(pr[1])}" r="2.0" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.8"/>'
-        )
+        pr = c.iso(dcx, fy1 + 0.8, bz)
+        damper.append(f'      <g transform="translate({fmt(pr[0])},{fmt(pr[1])}) {mat_xz}">')
+        damper.append('        <circle cx="0" cy="0" r="3.4" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.0"/>')
+        damper.append('        <g class="crank-arm">')
+        damper.append('          <line x1="0" y1="0" x2="9.5" y2="0" stroke="#0f172a" stroke-width="3.8" stroke-linecap="round"/>')
+        damper.append('          <line x1="0" y1="0" x2="9.5" y2="0" stroke="#f8fafc" stroke-width="1.9" stroke-linecap="round"/>')
+        damper.append('          <circle cx="9.5" cy="0" r="1.8" fill="#fb923c" stroke="#0f172a" stroke-width="0.7"/>')
+        damper.append("        </g>")
+        damper.append('        <circle cx="0" cy="0" r="1.4" fill="#0f172a"/>')
+        damper.append("      </g>")
+    damper.append('      <g class="linkage-bar">')
+    damper.append(f'        <line x1="{fmt(bar_top[0])}" y1="{fmt(bar_top[1])}" x2="{fmt(bar_bot[0])}" y2="{fmt(bar_bot[1])}" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round"/>')
+    damper.append(f'        <line x1="{fmt(bar_top[0])}" y1="{fmt(bar_top[1])}" x2="{fmt(bar_bot[0])}" y2="{fmt(bar_bot[1])}" stroke="#fb923c" stroke-width="2.1" stroke-linecap="round"/>')
+    for bz in blade_zs:
+        pp = c.iso(dcx + dx_t0, fy1 + 1.0, bz + dz_t0)
+        damper.append(f'        <circle cx="{fmt(pp[0])}" cy="{fmt(pp[1])}" r="1.7" fill="#fef08a" stroke="#0f172a" stroke-width="0.7"/>')
+    damper.append("      </g>")
+    damper.append("    </g>")
     damper.append("  </g>")
 
-    # Modulated downstream airflow ending clearly inside the cutaway window!
+    # Modulated downstream airflow (fades to near-zero when blades close)
     plenum_flow = ['  <g id="plenum-airflow" class="airflow-group airflow-modulated" fill="none" stroke-linecap="round">']
-    for sy, sz, x_end, delay in [(-20.0, 20.0, 74.0, "0s"), (0.0, 0.0, 78.0, "-0.35s"), (20.0, -20.0, 82.0, "-0.7s")]:
+    for sy, sz, x_end, delay in [(-20.0, 24.0, 74.0, "0s"), (0.0, 0.0, 78.0, "-0.35s"), (20.0, -24.0, 82.0, "-0.7s")]:
         plenum_flow.extend(
-            d.stream_arrow_svg((dx1 + 8.0, sy, sz), (x_end, sy, sz), "#38bdf8", delay, sw=2.6, head_size=6.5)
+            d.stream_arrow_svg((dx1 + 8.0, sy, sz), (x_end, sy, sz), "#38bdf8", delay, sw=2.8, head_size=6.8)
         )
     plenum_flow.append("  </g>")
 
-    # Top-mounted rotary damper actuator
+    # Top-mounted rotary damper actuator with bold green/red OPEN-CLOSED dial, status LEDs, and 96-deg pointer
     act = ['  <g id="damper-actuator">']
-    act.extend(c.draw_box(dcx - 16.0, dcx + 16.0, -61.0, -45.0, d.z1, d.z1 + 26.0, "url(#actuatorOrange)", "#c2410c", "#9a3412", "#0f172a", 1.3))
-    g_plate = [(dcx - 11.0, -44.8, d.z1 + 22.0), (dcx + 11.0, -44.8, d.z1 + 22.0), (dcx + 11.0, -44.8, d.z1 + 4.0), (dcx - 11.0, -44.8, d.z1 + 4.0)]
-    act.append(f'    <polygon points="{c.poly_pts(g_plate)}" fill="#1e293b" stroke="#0f172a" stroke-width="1.0"/>')
-    ac_pt = c.iso(dcx, -44.5, d.z1 + 13.0)
+    act.extend(c.draw_box(dcx - 20.0, dcx + 20.0, -61.0, -44.0, d.z1, d.z1 + 32.0, "url(#actuatorOrange)", "#c2410c", "#9a3412", "#0f172a", 1.3))
+    g_plate = [(dcx - 15.5, -43.8, d.z1 + 28.0), (dcx + 15.5, -43.8, d.z1 + 28.0), (dcx + 15.5, -43.8, d.z1 + 4.0), (dcx - 15.5, -43.8, d.z1 + 4.0)]
+    act.append(f'    <polygon points="{c.poly_pts(g_plate)}" fill="#0f172a" stroke="#1e293b" stroke-width="1.0"/>')
+    ac_pt = c.iso(dcx, -43.4, d.z1 + 15.5)
     act.append(f'    <g transform="translate({fmt(ac_pt[0])},{fmt(ac_pt[1])}) {mat_xz}">')
-    act.append('      <circle cx="0" cy="0" r="6.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.0"/>')
+    act.append('      <circle cx="0" cy="0" r="9.6" fill="#1e293b" stroke="#64748b" stroke-width="1.0"/>')
+    act.append('      <path d="M -7.0,-5.0 A 8.6,8.6 0 0 1 0,-8.6" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round"/>')
+    act.append('      <path d="M 0,-8.6 A 8.6,8.6 0 0 1 7.0,-5.0" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>')
+    act.append('      <circle class="led-open" cx="-10.5" cy="6.2" r="2.1" fill="#22c55e" stroke="#0f172a" stroke-width="0.6"/>')
+    act.append('      <circle class="led-closed" cx="10.5" cy="6.2" r="2.1" fill="#ef4444" stroke="#0f172a" stroke-width="0.6"/>')
     act.append('      <g class="actuator-arm">')
-    act.append('        <line x1="0" y1="0" x2="9.5" y2="0" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round"/>')
-    act.append('        <circle cx="0" cy="0" r="2.6" fill="#0f172a"/>')
+    act.append('        <line x1="0" y1="2.8" x2="0" y2="-9.6" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>')
+    act.append('        <circle cx="0" cy="-8.2" r="1.6" fill="#fb923c"/>')
+    act.append('        <circle cx="0" cy="0" r="3.0" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.9"/>')
     act.append("      </g>")
     act.append("    </g>")
     act.append("  </g>")
@@ -1068,7 +1191,7 @@ def build_louvered_damper_svg() -> str:
 
     return wrap_svg(
         "Isometric AHU Cutaway with Animated Louvered Damper",
-        "An isometric cutaway galvanized HVAC duct with a 5-blade solid 3D opposed-blade airfoil louvered damper smoothly modulating open and closed via a top-mounted rotary actuator and synchronized airflow.",
+        "An isometric cutaway galvanized HVAC duct with a 4-blade parallel airfoil louvered damper, external animated crank linkage, top-mounted rotary actuator with OPEN/CLOSED indicator LEDs, and synchronized airflow modulation.",
         style,
         extra_defs,
         body,
