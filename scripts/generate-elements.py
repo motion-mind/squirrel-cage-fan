@@ -683,6 +683,11 @@ def build_coil_svg(mode: str) -> str:
     <linearGradient id="waterPool" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85"/>
       <stop offset="100%" stop-color="#0284c7" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="chilledPipe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="45%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0369a1"/>
     </linearGradient>"""
             if is_cold
             else """    <linearGradient id="coilFinFace" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -696,6 +701,12 @@ def build_coil_svg(mode: str) -> str:
     </linearGradient>"""
         )
     )
+
+    pipe_grad = "url(#chilledPipe)" if is_cold else "url(#copperPipe)"
+    pipe_cap = "#bae6fd" if is_cold else "#f6b282"
+    pipe_solid = "#0ea5e9" if is_cold else "#d97736"
+    pipe_tube_tint = "#0284c7" if is_cold else "#b45309"
+    collar_band = "#1d4ed8" if is_cold else pipe_band
 
     interior = d.chamber_interior_base(seams=(-64.0, 56.0, 96.0))
     interior.append('    <g class="airflow-group" fill="none" stroke-linecap="round">')
@@ -762,7 +773,7 @@ def build_coil_svg(mode: str) -> str:
     for tz in tube_zs:
         p1, p2 = c.iso(fx1, fy0 + 2.0, tz), c.iso(fx1, fy1 - 2.0, tz)
         coil.append(
-            f'    <line x1="{fmt(p1[0])}" y1="{fmt(p1[1])}" x2="{fmt(p2[0])}" y2="{fmt(p2[1])}" stroke="#b45309" stroke-width="1.8" opacity="0.45"/>'
+            f'    <line x1="{fmt(p1[0])}" y1="{fmt(p1[1])}" x2="{fmt(p2[0])}" y2="{fmt(p2[1])}" stroke="{pipe_tube_tint}" stroke-width="1.8" opacity="0.45"/>'
         )
 
     coil.append(
@@ -777,13 +788,13 @@ def build_coil_svg(mode: str) -> str:
             coil.append(
                 f'    <g transform="translate({fmt(cu_pt[0])},{fmt(cu_pt[1])}) {mat_xz}">'
                 f'<ellipse cx="0" cy="0" rx="5.2" ry="{fmt(r_bend + 2.2)}" fill="none" stroke="#0f172a" stroke-width="5.2"/>'
-                f'<ellipse cx="0" cy="0" rx="5.2" ry="{fmt(r_bend + 2.2)}" fill="none" stroke="url(#copperPipe)" stroke-width="3.2"/>'
+                f'<ellipse cx="0" cy="0" rx="5.2" ry="{fmt(r_bend + 2.2)}" fill="none" stroke="{pipe_grad}" stroke-width="3.2"/>'
                 f"</g>"
             )
         for tz in tube_zs:
             pt = c.iso(row_x, fy1 + 0.5, tz)
             coil.append(
-                f'    <circle cx="{fmt(pt[0])}" cy="{fmt(pt[1])}" r="2.7" fill="#d97736" stroke="#0f172a" stroke-width="0.9"/>'
+                f'    <circle cx="{fmt(pt[0])}" cy="{fmt(pt[1])}" r="2.7" fill="{pipe_solid}" stroke="#0f172a" stroke-width="0.9"/>'
             )
 
     if is_cold:
@@ -827,15 +838,19 @@ def build_coil_svg(mode: str) -> str:
             f'<circle cx="0" cy="0" r="8.5" fill="#64748b" stroke="#0f172a" stroke-width="1.2"/></g>'
         )
         top_z = d.z1 + (42.0 if is_supply else 32.0)
-        ext_pipes.extend(c.draw_cylinder_z(px, pipe_y, d.z1, top_z, 5.2, "url(#copperPipe)", "#f6b282", "#0f172a", 1.2))
-        ext_pipes.extend(c.draw_cylinder_z(px, pipe_y, d.z1 + 10.0, d.z1 + 19.0, 5.8, pipe_band, None, "#0f172a", 1.0))
+        ext_pipes.extend(c.draw_cylinder_z(px, pipe_y, d.z1, top_z, 5.2, pipe_grad, pipe_cap, "#0f172a", 1.2))
+        ext_pipes.extend(c.draw_cylinder_z(px, pipe_y, d.z1 + 10.0, d.z1 + 19.0, 5.8, collar_band, None, "#0f172a", 1.0))
         p_elb, p_out = c.iso(px, pipe_y, top_z), c.iso(px, pipe_y - 26.0, top_z)
         ext_pipes.append(
             f'    <line x1="{fmt(p_elb[0])}" y1="{fmt(p_elb[1])}" x2="{fmt(p_out[0])}" y2="{fmt(p_out[1])}" stroke="#0f172a" stroke-width="11.4" stroke-linecap="round"/>'
         )
         ext_pipes.append(
-            f'    <line x1="{fmt(p_elb[0])}" y1="{fmt(p_elb[1])}" x2="{fmt(p_out[0])}" y2="{fmt(p_out[1])}" stroke="#d97736" stroke-width="8.6" stroke-linecap="round"/>'
+            f'    <line x1="{fmt(p_elb[0])}" y1="{fmt(p_elb[1])}" x2="{fmt(p_out[0])}" y2="{fmt(p_out[1])}" stroke="{pipe_solid}" stroke-width="8.6" stroke-linecap="round"/>'
         )
+        if is_cold:
+            ext_pipes.append(
+                f'    <line x1="{fmt(p_elb[0])}" y1="{fmt(p_elb[1] - 2.0)}" x2="{fmt(p_out[0])}" y2="{fmt(p_out[1] - 2.0)}" stroke="#bae6fd" stroke-width="2.0" stroke-linecap="round" opacity="0.75"/>'
+            )
         if is_supply:
             vh, vs = c.iso(px + 9.0, pipe_y + 2.0, d.z1 + 27.0), c.iso(px, pipe_y, d.z1 + 27.0)
             ext_pipes.append(
@@ -880,7 +895,7 @@ def build_coil_svg(mode: str) -> str:
     if is_cold:
         return wrap_svg(
             "Isometric AHU Cutaway with Animated Cooling Coil",
-            "An isometric cutaway galvanized HVAC duct containing a multi-row chilled-water finned cooling coil, copper U-bends, top headers with blue valve, stainless condensate drain pan with animated condensation drips, and cooling airflow.",
+            "An isometric cutaway galvanized HVAC duct containing a multi-row chilled-water finned cooling coil, blue chilled-water U-bends and top headers with blue valve, stainless condensate drain pan with animated condensation drips, and cooling airflow.",
             style,
             extra_defs,
             "\n\n".join(parts),
