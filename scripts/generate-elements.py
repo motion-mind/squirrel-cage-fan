@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 """Procedural isometric SVG generator for HVAC AHU cutaway elements.
 
-Generates 12 standalone 512x512 square SVGs in the same isometric galvanized
+Generates 16 standalone 512x512 square SVGs in the same isometric galvanized
 cutaway ductwork style as supply-fan.svg:
   1.  cold-coil.svg                    (animated)
   2.  reheat-coil.svg                  (animated)
   3.  louvered-damper.svg              (animated)
   4.  y-duct-splitter-vertical.svg
-  5.  y-duct-splitter-horizontal.svg
-  6.  duct-section.svg
-  7.  fan-wall.svg                     (animated)
-  8.  high-static-pressure-probe.svg
-  9.  low-static-pressure-probe.svg
-  10. freezestat-probe.svg
-  11. temp-humidity-probe.svg
-  12. return-fan.svg                   (animated)
+  5.  y-duct-splitter-up.svg
+  6.  y-duct-splitter-horizontal.svg
+  7.  duct-section.svg
+  8.  vertical-duct-section.svg
+  9.  fan-wall.svg                     (animated)
+  10. filter-bank.svg
+  11. air-velocity-sensor.svg
+  12. high-static-pressure-probe.svg
+  13. low-static-pressure-probe.svg
+  14. freezestat-probe.svg
+  15. temp-humidity-probe.svg
+  16. return-fan.svg                   (animated)
 """
 
 from __future__ import annotations
@@ -1248,6 +1252,55 @@ def _draw_flange_z(
     return "\n".join(lines)
 
 
+def _draw_flange_z_open(
+    c: IsoCanvas, x0: float, x1: float, y0: float, y1: float, z_pos: float, clip_id: str, thick: float = 7.0, pad: float = 8.0
+) -> str:
+    """Bolted horizontal flange with an open rectangular top duct aperture looking down (-Z)."""
+    fx0, fx1 = x0 - pad, x1 + pad
+    fy0, fy1 = y0 - pad, y1 + pad
+    fz0, fz1 = z_pos - thick / 2.0, z_pos + thick / 2.0
+    top, fl, fr = c.box_faces(fx0, fx1, fy0, fy1, fz0, fz1)
+    lines = [
+        f'    <polygon points="{c.poly_pts(fl)}" fill="url(#flangeSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        f'    <polygon points="{c.poly_pts(fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        f'    <polygon points="{c.poly_pts(top)}" fill="url(#flangeTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+    ]
+    ix0, ix1 = x0 + 4.0, x1 - 4.0
+    iy0, iy1 = y0 + 4.0, y1 - 4.0
+    inner_rect = [(ix0, iy0, fz1), (ix1, iy0, fz1), (ix1, iy1, fz1), (ix0, iy1, fz1)]
+    lines.append(
+        f'    <polygon points="{c.poly_pts(inner_rect)}" fill="url(#ductInterior)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>'
+    )
+    depth = 72.0
+    inner_back_y = [(ix0, iy0, fz1), (ix1, iy0, fz1), (ix1, iy0, fz1 - depth), (ix0, iy0, fz1 - depth)]
+    inner_back_x = [(ix0, iy0, fz1), (ix0, iy1, fz1), (ix0, iy1, fz1 - depth), (ix0, iy0, fz1 - depth)]
+    ps1, ps2 = c.iso(ix0, iy0, fz1), c.iso(ix0, iy0, fz1 - depth)
+    lines.append(f'    <g clip-path="url(#{clip_id})">')
+    lines.append(f'      <polygon points="{c.poly_pts(inner_back_x)}" fill="#334155" opacity="0.85"/>')
+    lines.append(f'      <polygon points="{c.poly_pts(inner_back_y)}" fill="#1e293b" opacity="0.92"/>')
+    lines.append(
+        f'      <line x1="{fmt(ps1[0])}" y1="{fmt(ps1[1])}" x2="{fmt(ps2[0])}" y2="{fmt(ps2[1])}" stroke="#475569" stroke-width="1.2"/>'
+    )
+    lines.append("    </g>")
+    xm, ym = (fx0 + fx1) * 0.5, (fy0 + fy1) * 0.5
+    bolts = [
+        (fx0 + 5.0, fy0 + 5.0, fz1),
+        (xm, fy0 + 5.0, fz1),
+        (fx1 - 5.0, fy0 + 5.0, fz1),
+        (fx1 - 5.0, ym, fz1),
+        (fx1 - 5.0, fy1 - 5.0, fz1),
+        (xm, fy1 - 5.0, fz1),
+        (fx0 + 5.0, fy1 - 5.0, fz1),
+        (fx0 + 5.0, ym, fz1),
+    ]
+    for b in bolts:
+        sp = c.iso(*b)
+        lines.append(
+            f'    <ellipse cx="{fmt(sp[0])}" cy="{fmt(sp[1])}" rx="2.3" ry="1.4" fill="#f1f5f9" stroke="#1e293b" stroke-width="0.9"/>'
+        )
+    return "\n".join(lines)
+
+
 def _draw_flange_y_open(
     c: IsoCanvas, x0: float, x1: float, y_pos: float, z0: float, z1: float, clip_id: str, thick: float = 7.0, pad: float = 8.0
 ) -> str:
@@ -2242,15 +2295,478 @@ def build_blank_duct_svg() -> str:
     )
 
 
+# ==============================================================================
+# 11. Vertical Blank Ductwork Section
+# ==============================================================================
+def build_vertical_blank_duct_svg() -> str:
+    """Clean, solid straight vertical galvanized rectangular HVAC duct section matching all vertical branch flanges."""
+    c = IsoCanvas()
+    w = STD_DUCT_HALF
+    x0, x1 = -w, w
+    y0, y1 = -w, w
+    z_bot, z_top = -162.0, 162.0
+    z_fl_lo, z_fl_hi = -98.0, 98.0
+
+    fz1_top = z_top + 3.5
+    clip_top = [(x0 + 4.0, y0 + 4.0, fz1_top), (x1 - 4.0, y0 + 4.0, fz1_top), (x1 - 4.0, y1 - 4.0, fz1_top), (x0 + 4.0, y1 - 4.0, fz1_top)]
+    extra_defs = (
+        '    <clipPath id="openTopZClip">\n'
+        f'      <polygon points="{c.poly_pts(clip_top)}"/>\n'
+        "    </clipPath>"
+    )
+
+    zg = z_bot - 14.0
+    sh = [(x0 - 16.0, y0 - 16.0, zg), (x1 + 16.0, y0 - 16.0, zg), (x1 + 16.0, y1 + 16.0, zg), (x0 - 16.0, y1 + 16.0, zg)]
+    shadow = f'  <polygon points="{c.poly_pts(sh)}" fill="#0f172a" opacity="0.16" filter="url(#softShadow)"/>'
+
+    def vert_span_svg(za: float, zb: float) -> str:
+        _, fl, fr = c.box_faces(x0, x1, y0, y1, za, zb)
+        zm = (za + zb) * 0.5
+        lines = [
+            f'    <polygon points="{c.poly_pts(fl)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+            f'    <polygon points="{c.poly_pts(fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>',
+        ]
+        # Cross-break highlights & creases on front-left wall (y = y1)
+        sc = c.iso(0.0, y1, zm)
+        s00, s10 = c.iso(x0 + 2.0, y1, zb - 2.0), c.iso(x1 - 2.0, y1, zb - 2.0)
+        s11, s01 = c.iso(x1 - 2.0, y1, za + 2.0), c.iso(x0 + 2.0, y1, za + 2.0)
+        lines.extend(
+            [
+                f'    <polygon points="{fmt_pt(s00)} {fmt_pt(s10)} {fmt_pt(sc)}" fill="#ffffff" opacity="0.14"/>',
+                f'    <polygon points="{fmt_pt(s01)} {fmt_pt(s11)} {fmt_pt(sc)}" fill="#0f172a" opacity="0.10"/>',
+                f'    <line x1="{fmt(s00[0])}" y1="{fmt(s00[1])}" x2="{fmt(s11[0])}" y2="{fmt(s11[1])}" stroke="#64748b" stroke-width="0.9" opacity="0.5"/>',
+                f'    <line x1="{fmt(s10[0])}" y1="{fmt(s10[1])}" x2="{fmt(s01[0])}" y2="{fmt(s01[1])}" stroke="#e2e8f0" stroke-width="0.9" opacity="0.5"/>',
+            ]
+        )
+        # Cross-break creases on shaded front-right wall (x = x1)
+        rc = c.iso(x1, 0.0, zm)
+        r00, r10 = c.iso(x1, y0 + 2.0, zb - 2.0), c.iso(x1, y1 - 2.0, zb - 2.0)
+        r11, r01 = c.iso(x1, y1 - 2.0, za + 2.0), c.iso(x1, y0 + 2.0, za + 2.0)
+        lines.extend(
+            [
+                f'    <polygon points="{fmt_pt(r00)} {fmt_pt(r10)} {fmt_pt(rc)}" fill="#ffffff" opacity="0.07"/>',
+                f'    <polygon points="{fmt_pt(r01)} {fmt_pt(r11)} {fmt_pt(rc)}" fill="#0f172a" opacity="0.10"/>',
+                f'    <line x1="{fmt(r00[0])}" y1="{fmt(r00[1])}" x2="{fmt(r11[0])}" y2="{fmt(r11[1])}" stroke="#334155" stroke-width="0.9" opacity="0.45"/>',
+                f'    <line x1="{fmt(r10[0])}" y1="{fmt(r10[1])}" x2="{fmt(r01[0])}" y2="{fmt(r01[1])}" stroke="#94a3b8" stroke-width="0.9" opacity="0.4"/>',
+            ]
+        )
+        return "\n".join(lines)
+
+    # Painter's order from bottom (-Z) to top (+Z)
+    duct = [
+        '  <g id="vertical-duct">',
+        _draw_flange_z(c, x0, x1, y0, y1, z_bot),
+        vert_span_svg(z_bot + 3.5, z_fl_lo - 3.5),
+        _draw_flange_z(c, x0, x1, y0, y1, z_fl_lo),
+        vert_span_svg(z_fl_lo + 3.5, 0.0),
+        vert_span_svg(0.0, z_fl_hi - 3.5),
+        _draw_flange_z(c, x0, x1, y0, y1, z_fl_hi),
+        vert_span_svg(z_fl_hi + 3.5, z_top - 3.5),
+        _draw_flange_z_open(c, x0, x1, y0, y1, z_top, "openTopZClip"),
+        "  </g>",
+    ]
+
+    body = "\n\n".join([shadow, "\n".join(duct)])
+    return wrap_svg(
+        "Isometric Galvanized HVAC Vertical Blank Ductwork Section",
+        "An isometric vector illustration of a vertical enclosed galvanized rectangular HVAC duct riser with bolted horizontal flanges, cross-break sheet-metal creases, and an open top flanged end.",
+        "",
+        extra_defs,
+        body,
+    )
+
+
+# ==============================================================================
+# 12. Y Duct Splitter (Right + UP: Straight +X with 45-deg Wye Vertical Rise +Z)
+# ==============================================================================
+def build_y_splitter_up_svg() -> str:
+    """Straight-through (+X, down-right) + 45-degree wye vertical rise (+Z, straight up) with open top flange."""
+    c = IsoCanvas()
+    w = STD_DUCT_HALF
+    y0, y1 = -w, w
+    z0, z1 = -w, w
+    x_rear, x_front = STD_DUCT_X_REAR, STD_DUCT_X_FRONT
+    x_wye0 = -114.0
+    dx0, dx1 = -w, w
+    z_top = 162.0
+    z_knee = z1 + 54.0
+
+    d = StandardDuctLayout(c, duct_x_rear=x_rear, cham_x0=x_wye0, cham_x1=dx1, duct_x_front=x_front, duct_y0=y0, duct_y1=y1, duct_z0=z0, duct_z1=z1)
+    fz1_top = z_top + 3.5
+    clip_top = [(dx0 + 4.0, y0 + 4.0, fz1_top), (dx1 - 4.0, y0 + 4.0, fz1_top), (dx1 - 4.0, y1 - 4.0, fz1_top), (dx0 + 4.0, y1 - 4.0, fz1_top)]
+    extra_defs = (
+        d.open_duct_clip_def()
+        + '\n    <clipPath id="openTopZClip">\n'
+        + f'      <polygon points="{c.poly_pts(clip_top)}"/>\n'
+        + "    </clipPath>"
+    )
+
+    zg = z0 - 16.0
+    sh = [(x_rear - 10, y0 - 12, zg), (x_front + 14, y0 - 12, zg), (x_front + 14, y1 + 14, zg), (x_rear - 10, y1 + 14, zg)]
+    shadow = f'  <polygon points="{c.poly_pts(sh)}" fill="#0f172a" opacity="0.14" filter="url(#softShadow)"/>'
+
+    rear_arrow = (
+        '  <g id="rear-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
+        + "\n".join(d.stream_arrow_svg((x_rear - 54, 0, 0), (x_rear - 8, 0, 0), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
+        + "\n  </g>"
+    )
+
+    trunk_back = [
+        '  <g id="main-trunk-rear">',
+        d.flange_svg(x_rear, 7.0, 8.0, False),
+        d.duct_section_svg(x_rear + 3.5, x_wye0),
+        d.flange_svg(x_wye0, 6.0, 6.0, False),
+    ]
+    # Junction body of horizontal trunk (x_wye0 + 3 .. dx1)
+    top_j, fl_j, _ = c.box_faces(x_wye0 + 3.0, dx1, y0, y1, z0, z1)
+    trunk_back.append(f'    <polygon points="{c.poly_pts(top_j)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    trunk_back.append(f'    <polygon points="{c.poly_pts(fl_j)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    # Internal splitter vane indicator (dashed) & manual balancing damper quadrant on front-left junction wall
+    pv1, pv2 = c.iso(x_wye0 + 20, y1, z1 - 20), c.iso(dx1 - 14, y1, z1 - 62)
+    trunk_back.append(f'    <line x1="{fmt(pv1[0])}" y1="{fmt(pv1[1])}" x2="{fmt(pv2[0])}" y2="{fmt(pv2[1])}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7"/>')
+    q_x, q_z = (x_wye0 + dx1) * 0.5 + 10.0, 6.0
+    qc = c.iso(q_x, y1 + 1.0, q_z)
+    trunk_back.append(f'    <g transform="translate({fmt(qc[0])},{fmt(qc[1])}) {c.mat_xz()}">')
+    trunk_back.append('      <circle cx="0" cy="0" r="13.5" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>')
+    trunk_back.append('      <path d="M -8,0 A 8,8 0 0 1 8,0" fill="none" stroke="#e2e8f0" stroke-width="1.3" stroke-dasharray="2 2"/>')
+    trunk_back.append('      <circle cx="0" cy="0" r="3.8" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>')
+    trunk_back.append("    </g>")
+    h1, h2 = c.iso(q_x, y1 + 3.5, q_z), c.iso(q_x + 18.0, y1 + 5.0, q_z + 10.0)
+    trunk_back.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#1e293b" stroke-width="4.4" stroke-linecap="round"/>')
+    trunk_back.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>')
+    trunk_back.append("  </g>")
+
+    # Rising +Z 45-degree wye vertical branch sitting seamlessly on top of the main trunk!
+    rise = ['  <g id="vertical-rise-branch">']
+    wye_ramp = [(x_wye0 + 3.0, y0, z1), (dx0, y0, z_knee), (dx0, y1, z_knee), (x_wye0 + 3.0, y1, z1)]
+    v_fr = [(dx1, y0, z_top - 3.5), (dx1, y1, z_top - 3.5), (dx1, y1, z1), (dx1, y0, z1)]
+    v_fl = [(x_wye0 + 3.0, y1, z1), (dx0, y1, z_knee), (dx0, y1, z_top - 3.5), (dx1, y1, z_top - 3.5), (dx1, y1, z1)]
+    rise.append(f'    <polygon points="{c.poly_pts(wye_ramp)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    rise.append(f'    <polygon points="{c.poly_pts(v_fr)}" fill="url(#flangeFront)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    rise.append(f'    <polygon points="{c.poly_pts(v_fl)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
+    pk1, pk2 = c.iso(dx0, y1, z_knee), c.iso(dx1, y1, z_knee)
+    rise.append(f'    <line x1="{fmt(pk1[0])}" y1="{fmt(pk1[1])}" x2="{fmt(pk2[0])}" y2="{fmt(pk2[1])}" stroke="#64748b" stroke-width="1.1" opacity="0.75"/>')
+    rise.extend(_splitter_cross_break(c, (dx0 + 2, y1, z_knee - 2), (dx1 - 2, y1, z_knee - 2), (dx1 - 2, y1, z1 + 3), (dx0 + 2, y1, z1 + 3), "#e2e8f0", "#64748b"))
+    rise.extend(_splitter_cross_break(c, (dx1, y0 + 2, z_top - 6), (dx1, y1 - 2, z_top - 6), (dx1, y1 - 2, z1 + 2), (dx1, y0 + 2, z1 + 2), "#94a3b8", "#334155", 0.35, 0.35))
+    rise.append(_draw_flange_z_open(c, dx0, dx1, y0, y1, z_top, "openTopZClip"))
+    rise.append("  </g>")
+
+    # Front +X continuation drawn AFTER rising branch for exact 3D painter's order
+    trunk_front = [
+        '  <g id="main-trunk-front">',
+        d.flange_svg(dx1 + 3.0, 6.0, 6.0, False),
+        d.duct_section_svg(dx1 + 6.0, x_front - 3.5),
+        d.flange_svg(x_front, 7.0, 8.0, True),
+        "  </g>",
+    ]
+
+    arrows = ['  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">']
+    arrows.extend(d.stream_arrow_svg((x_front - 4, 0, 0), (x_front + 54, 0, 0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+    arrows.extend(d.stream_arrow_svg((0, 0, z_top - 6.0), (0, 0, 250.0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+    arrows.append("  </g>")
+
+    body = "\n\n".join([shadow, rear_arrow, "\n".join(trunk_back), "\n".join(rise), "\n".join(trunk_front), "\n".join(arrows)])
+    return wrap_svg(
+        "Isometric Galvanized HVAC Y Duct Splitter (Right + UP)",
+        "An isometric galvanized rectangular HVAC Y duct splitter continuing straight along the +X duct axis with a 45-degree wye vertical rise branch (+Z) terminating in an open bolted top flange.",
+        "",
+        extra_defs,
+        body,
+    )
+
+
+# ==============================================================================
+# 13. Air Velocity Sensor (Airflow Measuring Station / Thermal Dispersion Array)
+# ==============================================================================
+def build_air_velocity_sensor_svg() -> str:
+    """Isometric AHU cutaway with dual-strut airfoil airflow measuring station & digital FPM transmitter."""
+    c = IsoCanvas()
+    d = StandardDuctLayout(c, cut_y_back=-32.0)
+    xa, xb, y0, y1, z0, z1 = d.inner_bounds
+
+    extra_defs = (
+        d.open_duct_clip_def()
+        + """
+    <linearGradient id="velStrutGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="lcdScreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>"""
+    )
+
+    sx = -8.0
+    py_mount = -46.0
+
+    interior = d.chamber_interior_base(seams=(-58.0, 22.0, 82.0))
+    # Static upstream airflow lines approaching the velocity sensor array
+    interior.append('    <g class="airflow-group" fill="none" stroke-linecap="round">')
+    for sy, sz in [(-24.0, 24.0), (0.0, 0.0), (24.0, -24.0)]:
+        interior.extend(
+            d.stream_arrow_svg((xa + 6.0, sy, sz), (sx - 18.0, sy, sz), "#38bdf8", animated=False, sw=2.2, head_size=5.6, indent="      ")
+        )
+    interior.append("    </g>")
+    sh = [(sx - 12.0, y0 + 8, z0), (sx + 12.0, y0 + 8, z0), (sx + 12.0, y1 - 8, z0), (sx - 12.0, y1 - 8, z0)]
+    interior.append(f'    <polygon points="{c.poly_pts(sh)}" fill="#020617" opacity="0.34"/>')
+    interior.append("  </g>")
+
+    # Dual vertical airfoil velocity-sensing probe struts spanning duct height + top manifold header
+    sensor = ['  <g id="air-velocity-sensor-array">']
+    # Stainless upper conduit stem rising directly through intact roof beneath exterior transmitter
+    sensor.extend(c.draw_cylinder_z(sx, py_mount, z1 - 14.0, z1 + 1.0, 5.0, "url(#steelRod)", None, "#0f172a", 1.15))
+    # Horizontal stainless collector manifold bar across top connecting both airfoil struts to the roof stem
+    sensor.extend(c.draw_box(sx - 4.0, sx + 4.0, py_mount - 3.0, 32.0, z1 - 16.0, z1 - 10.0, "#cbd5e1", "#94a3b8", "#64748b", "#0f172a", 1.1))
+    # Horizontal lower stabilizer tie-bar connecting both struts near floor
+    sensor.extend(c.draw_box(sx - 3.5, sx + 3.5, -34.0, 32.0, z0 + 6.0, z0 + 11.0, "#94a3b8", "#64748b", "#475569", "#0f172a", 1.0))
+
+    # Two anodized aerodynamic sensing struts (back strut first, front strut second for painter's order!)
+    for sy_strut in (-26.0, 24.0):
+        sensor.extend(
+            c.draw_box(sx - 7.5, sx + 5.5, sy_strut - 4.0, sy_strut + 4.0, z0 + 3.0, z1 - 14.0, "#94a3b8", "url(#velStrutGrad)", "#0284c7", "#0f172a", 1.2)
+        )
+        # 3 precision upstream thermal-dispersion / Pitot velocity sensing nodes per strut!
+        for nz in (26.0, 0.0, -26.0):
+            # Upstream sensing barrel projecting slightly into approaching airstream (-X)
+            sensor.append(c.draw_cylinder_x(sx - 14.5, sx - 6.5, sy_strut, nz, 3.0, "url(#shaftGrad)", "#0f172a", 1.0, steps=12))
+            pn = c.iso(sx - 14.5, sy_strut, nz)
+            sensor.append(f'    <circle cx="{fmt(pn[0])}" cy="{fmt(pn[1])}" r="2.7" fill="#38bdf8" stroke="#0f172a" stroke-width="0.9"/>')
+            # Front-left status/calibration port ring on strut face
+            pp = c.iso(sx - 1.0, sy_strut + 4.3, nz)
+            sensor.append(f'    <circle cx="{fmt(pp[0])}" cy="{fmt(pp[1])}" r="2.2" fill="#e0f2fe" stroke="#0f172a" stroke-width="0.8"/>')
+    sensor.append("  </g>")
+
+    # Exterior NEMA 4X Digital Air Velocity Transmitter mounted directly above roof penetration
+    ext = ['  <g id="air-velocity-transmitter">']
+    ext.extend(c.draw_box(sx - 28.0, sx + 28.0, py_mount - 11.0, py_mount + 11.0, d.z1, d.z1 + 4.5, "#94a3b8", "#64748b", "#475569", "#0f172a", 1.2))
+    ext.extend(c.draw_box(sx - 25.0, sx + 25.0, py_mount - 9.0, py_mount + 8.0, d.z1 + 4.5, d.z1 + 48.0, "#e2e8f0", "#cbd5e1", "#94a3b8", "#0f172a", 1.4))
+    # Cyan top accent bar on housing
+    stripe = [
+        (sx - 22.0, py_mount + 8.2, d.z1 + 46.0),
+        (sx + 22.0, py_mount + 8.2, d.z1 + 46.0),
+        (sx + 22.0, py_mount + 8.2, d.z1 + 43.0),
+        (sx - 22.0, py_mount + 8.2, d.z1 + 43.0),
+    ]
+    ext.append(f'    <polygon points="{c.poly_pts(stripe)}" fill="#0ea5e9" stroke="#0f172a" stroke-width="0.7"/>')
+    # Side conduit gland
+    ext.append(c.draw_cylinder_x(sx + 25.0, sx + 35.0, py_mount, d.z1 + 18.0, 4.0, "#475569", "#0f172a", 1.1))
+    # Backlit digital LCD screen displaying "1250 FPM"
+    lcd = [
+        (sx - 20.5, py_mount + 8.3, d.z1 + 40.5),
+        (sx + 20.5, py_mount + 8.3, d.z1 + 40.5),
+        (sx + 20.5, py_mount + 8.3, d.z1 + 10.5),
+        (sx - 20.5, py_mount + 8.3, d.z1 + 10.5),
+    ]
+    ext.append(f'    <polygon points="{c.poly_pts(lcd)}" fill="url(#lcdScreen)" stroke="#334155" stroke-width="1.2" stroke-linejoin="round"/>')
+    lc = c.iso(sx, py_mount + 8.6, d.z1 + 25.5)
+    ext.append(f'    <g transform="translate({fmt(lc[0])},{fmt(lc[1])}) {c.mat_xz()}">')
+    ext.append('      <text x="0" y="-1.5" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11.0" font-weight="800" fill="#38bdf8">1250</text>')
+    ext.append('      <line x1="-16" y1="2.5" x2="16" y2="2.5" stroke="#334155" stroke-width="0.9"/>')
+    # Stylized airflow wave icon + FPM unit label
+    ext.append('      <path d="M -15,8.0 Q -12,5.5 -9,8.0 T -3,8.0" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round"/>')
+    ext.append('      <text x="8.0" y="11.2" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.2" font-weight="700" fill="#22c55e">FPM</text>')
+    ext.append("    </g>")
+    ext.append("  </g>")
+
+    body = "\n\n".join(
+        [
+            d.ground_shadow(),
+            d.rear_duct_svg(),
+            "\n".join(interior),
+            "\n".join(sensor),
+            d.cutaway_shell_svg(),
+            "\n".join(ext),
+            d.front_duct_svg(),
+        ]
+    )
+
+    return wrap_svg(
+        "Isometric AHU Cutaway with Air Velocity Sensor",
+        "An isometric cutaway galvanized HVAC duct containing a dual-strut aerodynamic airflow measuring station with thermal-dispersion velocity sensing nodes connected to a top-mounted digital FPM air velocity transmitter.",
+        "",
+        extra_defs,
+        body,
+    )
+
+
+# ==============================================================================
+# 14. Filters (Deep-Pleated MERV Filter Bank with Differential Pressure Gauge)
+# ==============================================================================
+def build_filter_bank_svg() -> str:
+    """Isometric AHU cutaway with modular deep-pleated MERV air filter rack and top filter ΔP gauge."""
+    c = IsoCanvas()
+    d = StandardDuctLayout(c)
+    xa, xb, y0, y1, z0, z1 = d.inner_bounds
+
+    extra_defs = (
+        d.open_duct_clip_def()
+        + """
+    <linearGradient id="filterPleatLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="filterPleatShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="gaugeBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="gaugeFace" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="80%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </radialGradient>"""
+    )
+
+    fx0, fx1 = -26.0, 14.0
+    fy0, fy1 = y0 + 2.0, y1 - 2.0
+    fz0, fz1 = z0 + 2.0, z1 - 2.0
+
+    interior = d.chamber_interior_base(seams=(-66.0, 56.0))
+    interior.append('    <g class="airflow-group" fill="none" stroke-linecap="round">')
+    for sy, sz in [(-20.0, 22.0), (0.0, 0.0), (20.0, -22.0)]:
+        interior.extend(
+            d.stream_arrow_svg((xa + 6.0, sy, sz), (fx0 - 6.0, sy, sz), "#94a3b8", animated=False, sw=2.3, head_size=5.6, indent="      ")
+        )
+    interior.append("    </g>")
+    sh = [(fx0 - 6.0, cy_s, z0) for cy_s in (fy0,)] + [(fx1 + 12.0, fy0, z0), (fx1 + 12.0, fy1, z0), (fx0 - 6.0, fy1, z0)]
+    interior.append(f'    <polygon points="{c.poly_pts(sh)}" fill="#020617" opacity="0.40"/>')
+    interior.append("  </g>")
+
+    # Filter holding frame & deep-pleated 2-tier MERV filter cartridges
+    filt = ['  <g id="filter-bank-assembly">']
+    # Outer galvanized holding rack casing
+    filt.extend(c.draw_box(fx0, fx1, fy0, fy1, fz0, fz1, "#cbd5e1", "#94a3b8", "#475569", "#0f172a", 1.4))
+
+    # Recessed dark filter bay aperture on front-right face (x = fx1)
+    bay_y0, bay_y1 = fy0 + 5.0, fy1 - 5.0
+    bay_z0, bay_z1 = fz0 + 5.0, fz1 - 5.0
+    bay_rect = [(fx1, bay_y0, bay_z1), (fx1, bay_y1, bay_z1), (fx1, bay_y1, bay_z0), (fx1, bay_y0, bay_z0)]
+    filt.append(f'    <polygon points="{c.poly_pts(bay_rect)}" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>')
+
+    # Crisp accordion-pleated MERV-13 filter media inside upper & lower modular filter cells!
+    n_pleats = 10
+    dy_pleat = (bay_y1 - bay_y0) / n_pleats
+    pleat_depth = 10.0  # Deep V-fold pocket depth along -X
+    tiers = [(bay_z0 + 2.0, -3.0), (3.0, bay_z1 - 2.0)]
+    for tz0, tz1 in tiers:
+        for i in range(n_pleats):
+            ya = bay_y0 + i * dy_pleat
+            ym = ya + dy_pleat * 0.5
+            yb = ya + dy_pleat
+            # Shaded slope (ya -> ym going deeper to fx1 - pleat_depth)
+            p_shade = [(fx1 - 1.0, ya, tz1), (fx1 - pleat_depth, ym, tz1), (fx1 - pleat_depth, ym, tz0), (fx1 - 1.0, ya, tz0)]
+            # Bright sunlit slope (ym -> yb coming back out to fx1 - 1.0)
+            p_light = [(fx1 - pleat_depth, ym, tz1), (fx1 - 1.0, yb, tz1), (fx1 - 1.0, yb, tz0), (fx1 - pleat_depth, ym, tz0)]
+            filt.append(f'    <polygon points="{c.poly_pts(p_shade)}" fill="url(#filterPleatShade)" stroke="#475569" stroke-width="0.7" stroke-linejoin="round"/>')
+            filt.append(f'    <polygon points="{c.poly_pts(p_light)}" fill="url(#filterPleatLight)" stroke="#64748b" stroke-width="0.7" stroke-linejoin="round"/>')
+        # Subtle galvanized horizontal wire support bars across pleated media face
+        for frac in (0.28, 0.52, 0.76):
+            wz = tz0 + (tz1 - tz0) * frac
+            w1, w2 = c.iso(fx1 - 0.5, bay_y0 + 1.0, wz), c.iso(fx1 - 0.5, bay_y1 - 1.0, wz)
+            filt.append(f'    <line x1="{fmt(w1[0])}" y1="{fmt(w1[1])}" x2="{fmt(w2[0])}" y2="{fmt(w2[1])}" stroke="#64748b" stroke-width="1.0" opacity="0.55"/>')
+
+    # Horizontal galvanized center holding mullion & spring retaining clips between upper/lower filter cartridges
+    mull = [(fx1 + 0.3, bay_y0 - 1.0, 3.0), (fx1 + 0.3, bay_y1 + 1.0, 3.0), (fx1 + 0.3, bay_y1 + 1.0, -3.0), (fx1 + 0.3, bay_y0 - 1.0, -3.0)]
+    filt.append(f'    <polygon points="{c.poly_pts(mull)}" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>')
+    # Vertical center divider & cartridge retainer clips
+    vdiv = [(fx1 + 0.4, -2.5, bay_z1 + 1.0), (fx1 + 0.4, 2.5, bay_z1 + 1.0), (fx1 + 0.4, 2.5, bay_z0 - 1.0), (fx1 + 0.4, -2.5, bay_z0 - 1.0)]
+    filt.append(f'    <polygon points="{c.poly_pts(vdiv)}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round"/>')
+    for cy_clip, cz_clip in [(-32.0, 0.0), (32.0, 0.0), (0.0, 28.0), (0.0, -28.0)]:
+        pc = c.iso(fx1 + 0.8, cy_clip, cz_clip)
+        filt.append(f'    <circle cx="{fmt(pc[0])}" cy="{fmt(pc[1])}" r="2.2" fill="#f8fafc" stroke="#0f172a" stroke-width="0.9"/>')
+
+    # Front-left side-access filter pull tracks & cartridge grip handles (y = fy1)
+    for cz_h in (-28.0, 28.0):
+        slot = [(fx0 + 7.0, fy1 + 0.3, cz_h + 15.0), (fx1 - 7.0, fy1 + 0.3, cz_h + 15.0), (fx1 - 7.0, fy1 + 0.3, cz_h - 15.0), (fx0 + 7.0, fy1 + 0.3, cz_h - 15.0)]
+        filt.append(f'    <polygon points="{c.poly_pts(slot)}" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round"/>')
+        h_top = c.iso((fx0 + fx1) * 0.5, fy1 + 2.2, cz_h + 7.0)
+        h_bot = c.iso((fx0 + fx1) * 0.5, fy1 + 2.2, cz_h - 7.0)
+        filt.append(f'    <line x1="{fmt(h_top[0])}" y1="{fmt(h_top[1])}" x2="{fmt(h_bot[0])}" y2="{fmt(h_bot[1])}" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round"/>')
+        filt.append(f'    <line x1="{fmt(h_top[0])}" y1="{fmt(h_top[1])}" x2="{fmt(h_bot[0])}" y2="{fmt(h_bot[1])}" stroke="#f59e0b" stroke-width="2.1" stroke-linecap="round"/>')
+    filt.append("  </g>")
+
+    # Clean filtered downstream airflow arrows
+    plenum_flow = ['  <g id="plenum-airflow" class="airflow-group" fill="none" stroke-linecap="round">']
+    for sy, sz, x_end in [(-20.0, 22.0, 72.0), (0.0, 0.0, 76.0), (20.0, -22.0, 80.0)]:
+        plenum_flow.extend(
+            d.stream_arrow_svg((fx1 + 8.0, sy, sz), (x_end, sy, sz), "#38bdf8", animated=False, sw=2.5, head_size=6.2)
+        )
+    plenum_flow.append("  </g>")
+
+    # Top-mounted Filter Differential Pressure (ΔP) Gauge straddling upstream & downstream taps
+    gy = -52.0
+    gx0, gx1 = -24.0, 16.0
+    gxc = (gx0 + gx1) * 0.5
+    ext = ['  <g id="filter-dp-gauge">']
+    for tx, tcol, side_x in [(fx0 - 16.0, "#ef4444", gx0 + 2.0), (fx1 + 16.0, "#3b82f6", gx1 - 2.0)]:
+        pt_b = c.iso(tx, gy, d.z1)
+        ext.append(
+            f'    <g transform="translate({fmt(pt_b[0])},{fmt(pt_b[1])}) {c.mat_xy()}">'
+            f'<circle cx="0" cy="0" r="5.5" fill="#64748b" stroke="#0f172a" stroke-width="1.0"/></g>'
+        )
+        p0 = c.iso(tx, gy, d.z1 + 3.0)
+        pc1 = c.iso(tx, gy + 2.0, d.z1 + 22.0)
+        pc2 = c.iso(side_x, gy + 2.0, d.z1 + 22.0)
+        p1 = c.iso(side_x, gy, d.z1 + 20.0)
+        td = f"M {fmt_pt(p0)} C {fmt_pt(pc1)} {fmt_pt(pc2)} {fmt_pt(p1)}"
+        ext.append(f'    <path d="{td}" fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round"/>')
+        ext.append(f'    <path d="{td}" fill="none" stroke="{tcol}" stroke-width="2.4" stroke-linecap="round"/>')
+    ext.extend(c.draw_box(gxc - 8.0, gxc + 8.0, gy - 4.0, gy + 4.0, d.z1, d.z1 + 8.0, "#64748b", "#475569", "#334155", "#0f172a", 1.1))
+    ext.extend(c.draw_box(gx0, gx1, gy - 8.0, gy + 7.0, d.z1 + 8.0, d.z1 + 46.0, "#94a3b8", "#64748b", "#475569", "#0f172a", 1.3))
+    gc = c.iso(gxc, gy + 7.4, d.z1 + 27.0)
+    ext.append(f'    <g transform="translate({fmt(gc[0])},{fmt(gc[1])}) {c.mat_xz()}">')
+    ext.append('      <circle cx="0" cy="0" r="14.8" fill="url(#gaugeBezel)" stroke="#0f172a" stroke-width="1.3"/>')
+    ext.append('      <circle cx="0" cy="0" r="11.2" fill="url(#gaugeFace)" stroke="#475569" stroke-width="0.9"/>')
+    # Green (clean) -> Amber -> Red (dirty filter) scale arc!
+    ext.append('      <path d="M -7.8,4.6 A 9.1,9.1 0 0 1 -2.5,-8.7" fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round"/>')
+    ext.append('      <path d="M -2.5,-8.7 A 9.1,9.1 0 0 1 5.0,-7.6" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>')
+    ext.append('      <path d="M 5.0,-7.6 A 9.1,9.1 0 0 1 7.8,4.6" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/>')
+    ext.append('      <line x1="0" y1="0" x2="-4.6" y2="-5.4" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>')
+    ext.append('      <circle cx="0" cy="0" r="2.1" fill="#0f172a"/>')
+    ext.append("    </g>")
+    ext.append("  </g>")
+
+    body = "\n\n".join(
+        [
+            d.ground_shadow(),
+            d.rear_duct_svg(),
+            "\n".join(interior),
+            "\n".join(filt),
+            "\n".join(plenum_flow),
+            d.cutaway_shell_svg(),
+            "\n".join(ext),
+            d.front_duct_svg(),
+        ]
+    )
+
+    return wrap_svg(
+        "Isometric AHU Cutaway with Pleated Filter Bank",
+        "An isometric cutaway galvanized HVAC duct containing a modular deep-pleated MERV air filter rack with side-access pull handles and a top-mounted differential pressure dirty-filter gauge.",
+        "",
+        extra_defs,
+        body,
+    )
+
+
 def main() -> None:
     generators = {
         "cold-coil.svg": lambda: build_coil_svg("cold"),
         "reheat-coil.svg": lambda: build_coil_svg("reheat"),
         "louvered-damper.svg": build_louvered_damper_svg,
         "y-duct-splitter-vertical.svg": build_y_splitter_vertical_svg,
+        "y-duct-splitter-up.svg": build_y_splitter_up_svg,
         "y-duct-splitter-horizontal.svg": build_y_splitter_horizontal_svg,
         "duct-section.svg": build_blank_duct_svg,
+        "vertical-duct-section.svg": build_vertical_blank_duct_svg,
         "fan-wall.svg": build_fan_wall_svg,
+        "filter-bank.svg": build_filter_bank_svg,
+        "air-velocity-sensor.svg": build_air_velocity_sensor_svg,
         "high-static-pressure-probe.svg": lambda: build_static_pressure_probe_svg("high"),
         "low-static-pressure-probe.svg": lambda: build_static_pressure_probe_svg("low"),
         "freezestat-probe.svg": build_freezestat_probe_svg,
