@@ -2696,16 +2696,16 @@ def build_y_splitter_up_svg() -> str:
         "  </g>",
     ]
 
-    # Front inlet arrow entering along -X + top inlet arrow entering downward along -Z
+    # Front inlet arrow entering along -X + top outlet arrow exiting upward along +Z
     arrows = ['  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">']
     arrows.extend(d.stream_arrow_svg((x_front + 54, 0, 0), (x_front - 4, 0, 0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
-    arrows.extend(d.stream_arrow_svg((0, 0, 252.0), (0, 0, z_top - 10.0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+    arrows.extend(d.stream_arrow_svg((0, 0, z_top - 4.0), (0, 0, 252.0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
     arrows.append("  </g>")
 
     body = "\n\n".join([shadow, rear_arrow, "\n".join(trunk_back), "\n".join(rise), "\n".join(trunk_front), "\n".join(arrows)])
     return wrap_svg(
         "Isometric Galvanized HVAC Return Duct Splitter",
-        "An isometric galvanized rectangular HVAC return duct splitter flowing straight along the -X duct axis with a 45-degree wye vertical rise branch (-Z flow) and an open bolted top flange.",
+        "An isometric galvanized rectangular HVAC return duct splitter flowing straight along the -X duct axis with a 45-degree wye vertical rise branch (+Z flow) and an open bolted top flange.",
         "",
         extra_defs,
         body,
