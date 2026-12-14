@@ -3,10 +3,10 @@ $ErrorActionPreference = 'Stop'
 $COS30 = [Math]::Cos([Math]::PI / 6.0)
 $SIN30 = 0.5
 
-# Tuned to center the 512x512 square canvas
-$OX = 252.0
-$OY = 247.0
-$SCALE = 0.90
+# Canonical shared isometric grid (identical across all 13 AHU/VAV tiles)
+$OX = 256.0
+$OY = 242.0
+$SCALE = 0.85
 
 function Iso([double]$x, [double]$y, [double]$z) {
     $sx = $OX + ($x - $y) * $COS30 * $SCALE
@@ -55,14 +55,14 @@ function IsoBoxFaces([double]$x0, [double]$x1, [double]$y0, [double]$y1, [double
 # Air Handler Unit (AHU) Inline Cutaway Ductwork with Exposed Plenum Fan
 #   - Squirrel cage blower rotated 90 deg around Z so its shaft aligns inline
 #     with the duct axis (+X), unhoused/exposed inside the pressurized AHU plenum
-#   - Spins CLOCKWISE (0deg -> 360deg) with 18 forward-curved blades
+#   - Spins CLOCKWISE (0deg -> 360deg) with 18 backward-curved blades
 #   - Inlet bulkhead wall + venturi cone at rear of plenum, coaxial TEFC drive
 #     motor on steel pedestal downstream
 # ==============================================================================
-$DUCT_X_REAR  = -186.0
-$CHAM_X0      = -124.0
-$CHAM_X1      =  164.0
-$DUCT_X_FRONT =  218.0
+$DUCT_X_REAR  = -190.0
+$CHAM_X0      = -140.0
+$CHAM_X1      =  140.0
+$DUCT_X_FRONT =  190.0
 
 $DUCT_Y0 = -64.0
 $DUCT_Y1 =  64.0
@@ -70,8 +70,8 @@ $DUCT_Z0 = -64.0
 $DUCT_Z1 =  64.0
 
 # Cutaway window bounds inside the central AHU fan chamber
-$CUT_X0     = -108.0
-$CUT_X1     =  148.0
+$CUT_X0     = -124.0
+$CUT_X1     =  124.0
 $CUT_Y_BACK =  -44.0
 $CUT_Z_SILL =  -48.0
 $WALL_T     =    3.2
@@ -80,11 +80,11 @@ $WALL_T     =    3.2
 $YC = 0.0
 $ZC = 2.0
 
-$BULKHEAD_X = -88.0   # Steel inlet partition separating intake duct from AHU plenum
-$DRUM_X0    = -78.0   # Rear shroud rim of exposed squirrel cage wheel
-$DRUM_X1    = -16.0   # Front shroud rim of exposed squirrel cage wheel
-$MOTOR_X0   =  33.0   # Front bearing face of coaxial TEFC drive motor
-$MOTOR_X1   =  79.0   # Rear fan cowl of motor
+$BULKHEAD_X = -108.0   # Steel inlet partition separating intake duct from AHU plenum
+$DRUM_X0    =  -98.0   # Rear shroud rim of exposed squirrel cage wheel
+$DRUM_X1    =  -36.0   # Front shroud rim of exposed squirrel cage wheel
+$MOTOR_X0   =   13.0   # Front bearing face of coaxial TEFC drive motor
+$MOTOR_X1   =   59.0   # Rear fan cowl of motor
 
 # Isometric affine matrix for the Y-Z plane (normal +X, facing front-right):
 # Local (p, q) -> y = YC - p, z = ZC - q
@@ -209,7 +209,7 @@ function ChamberInteriorSvg() {
     $lines.Add("    <polygon points=`"$(PolyPts $floor)`" fill=`"url(#chamberFloor)`" stroke=`"#0f172a`" stroke-width=`"1.3`"/>")
 
     # Subtle interior AHU panel seam lines
-    foreach ($rx in @(-25.0, 40.0, 105.0)) {
+    foreach ($rx in @(-45.0, 20.0, 85.0)) {
         $p1 = Iso $rx $y0 $z1; $p2 = Iso $rx $y0 $z0; $p3 = Iso $rx $y1 $z0
         $lines.Add("    <line x1=`"$(Fmt $p1[0])`" y1=`"$(Fmt $p1[1])`" x2=`"$(Fmt $p2[0])`" y2=`"$(Fmt $p2[1])`" stroke=`"#334155`" stroke-width=`"1.0`" opacity=`"0.6`"/>")
         $lines.Add("    <line x1=`"$(Fmt $p2[0])`" y1=`"$(Fmt $p2[1])`" x2=`"$(Fmt $p3[0])`" y2=`"$(Fmt $p3[1])`" stroke=`"#475569`" stroke-width=`"1.0`" opacity=`"0.5`"/>")
@@ -286,7 +286,7 @@ $iz0 = $DUCT_Z0 + 4.0; $iz1 = $DUCT_Z1 - 4.0
 $openX = $DUCT_X_FRONT + 3.5
 $openRect = @(@($openX,$iy0,$iz1), @($openX,$iy1,$iz1), @($openX,$iy1,$iz0), @($openX,$iy0,$iz0))
 
-# Reusable steel drive shaft polygon (x = -45 -> MOTOR_X0) split at x = -29.5 inside the
+# Reusable steel drive shaft polygon (x = -65 -> MOTOR_X0) split at x = -49.5 inside the
 # open eye of the wheel so upper-left front scroll blades pass IN FRONT of the inner shaft
 # while the outer shaft passes IN FRONT of lower-right front scroll blades!
 $rShaft = 5.6
@@ -296,12 +296,12 @@ for ($i = 0; $i -le $shSteps; $i++) {
     $ang = (-45.0 + 180.0 * $i / $shSteps) * [Math]::PI / 180.0
     $sy = $YC + $rShaft * [Math]::Cos($ang)
     $sz = $ZC + $rShaft * [Math]::Sin($ang)
-    $shBack  += ,@(-45.0, $sy, $sz)
+    $shBack  += ,@(-65.0, $sy, $sz)
     $shFront += ,@($MOTOR_X0, $sy, $sz)
 }
 [array]::Reverse($shFront)
 $shaftPts = PolyPts ($shBack + $shFront)
-$shaftSplitX = (Iso -29.5 $YC $ZC)[0]
+$shaftSplitX = (Iso -49.5 $YC $ZC)[0]
 
 $defsExtra = @"
     <clipPath id="openDuctClip">
@@ -321,7 +321,7 @@ function ExposedSquirrelCageSvg() {
     $lines = New-Object System.Collections.Generic.List[string]
     $lines.Add('  <g id="exposed-squirrel-cage">')
 
-    # 1. Rear brushed-steel retaining shroud ring at x = DRUM_X0 (-68)
+    # 1. Rear brushed-steel retaining shroud ring at x = DRUM_X0 (-98)
     $cBack = Iso $DRUM_X0 $YC $ZC
     $lines.Add("    <g transform=`"translate($(Fmt $cBack[0]),$(Fmt $cBack[1])) $matYZ`">")
     $lines.Add('      <g class="fan-spin">')
@@ -330,19 +330,19 @@ function ExposedSquirrelCageSvg() {
     $lines.Add('      </g>')
     $lines.Add('    </g>')
 
-    # 2. Rear half of 3D extruded spinning squirrel cage barrel (x = -77 -> -48, 11 slices)
+    # 2. Rear half of 3D extruded spinning squirrel cage barrel (x = -97 -> -69, 11 slices)
     $rearSlices = @(
-        @(-77.0, "#334155", "#0f172a", "0.8"),
-        @(-74.2, "#3b4b61", "#0f172a", "0.7"),
-        @(-71.4, "#44566e", "#0f172a", "0.7"),
-        @(-68.6, "#4d617b", "#1e293b", "0.7"),
-        @(-65.8, "#576d89", "#1e293b", "0.7"),
-        @(-63.0, "#627996", "#1e293b", "0.7"),
-        @(-60.2, "#6e86a4", "#1e293b", "0.7"),
-        @(-57.4, "#7b93b1", "#1e293b", "0.7"),
-        @(-54.6, "#88a0bd", "#1e293b", "0.7"),
-        @(-51.8, "#96adc9", "#334155", "0.7"),
-        @(-49.0, "#a4bad4", "#334155", "0.7")
+        @(-97.0, "#334155", "#0f172a", "0.8"),
+        @(-94.2, "#3b4b61", "#0f172a", "0.7"),
+        @(-91.4, "#44566e", "#0f172a", "0.7"),
+        @(-88.6, "#4d617b", "#1e293b", "0.7"),
+        @(-85.8, "#576d89", "#1e293b", "0.7"),
+        @(-83.0, "#627996", "#1e293b", "0.7"),
+        @(-80.2, "#6e86a4", "#1e293b", "0.7"),
+        @(-77.4, "#7b93b1", "#1e293b", "0.7"),
+        @(-74.6, "#88a0bd", "#1e293b", "0.7"),
+        @(-71.8, "#96adc9", "#334155", "0.7"),
+        @(-69.0, "#a4bad4", "#334155", "0.7")
     )
     foreach ($sl in $rearSlices) {
         $cs = Iso $sl[0] $YC $ZC
@@ -353,8 +353,8 @@ function ExposedSquirrelCageSvg() {
         $lines.Add('    </g>')
     }
 
-    # 3. Center structural spider-hub backplate inside the drum (x = -47)
-    $cMid = Iso -47.0 $YC $ZC
+    # 3. Center structural spider-hub backplate inside the drum (x = -67)
+    $cMid = Iso -67.0 $YC $ZC
     $lines.Add("    <g transform=`"translate($(Fmt $cMid[0]),$(Fmt $cMid[1])) $matYZ`">")
     $lines.Add('      <g class="fan-spin">')
     $lines.Add("        <circle cx=`"0`" cy=`"0`" r=`"$(Fmt ($R_bladeIn + 2.0))`" fill=`"url(#hubPlateGrad)`" stroke=`"#1e293b`" stroke-width=`"1.3`"/>")
@@ -370,26 +370,26 @@ function ExposedSquirrelCageSvg() {
     $lines.Add('      </g>')
     $lines.Add('    </g>')
 
-    # Center mid-drum stiffener ring band (authentic wide squirrel cage retaining band at x = -46)
-    $cBand = Iso -46.0 $YC $ZC
+    # Center mid-drum stiffener ring band (authentic wide squirrel cage retaining band at x = -66)
+    $cBand = Iso -66.0 $YC $ZC
     $lines.Add("    <g transform=`"translate($(Fmt $cBand[0]),$(Fmt $cBand[1])) $matYZ`"><circle cx=`"0`" cy=`"0`" r=`"$(Fmt ($R_bladeOut + 0.8))`" fill=`"none`" stroke=`"#cbd5e1`" stroke-width=`"2.6`" opacity=`"0.85`"/></g>")
 
     # 3b. Inner segment of drive shaft emerging from center hub (occluded by upper-left front scroll blades!)
     $lines.Add('    <g clip-path="url(#shaftInnerClip)"><use href="#driveShaftGeom"/></g>')
 
-    # 4. Front half of 3D extruded spinning squirrel cage barrel (x = -44 -> -16, 11 slices)
+    # 4. Front half of 3D extruded spinning squirrel cage barrel (x = -64 -> -36, 11 slices)
     $frontSlices = @(
-        @(-44.0, "#6c829e", "#1e293b", "0.7"),
-        @(-41.2, "#778da8", "#1e293b", "0.7"),
-        @(-38.4, "#8398b2", "#1e293b", "0.7"),
-        @(-35.6, "#90a4bd", "#1e293b", "0.7"),
-        @(-32.8, "#9db0c8", "#1e293b", "0.7"),
-        @(-30.0, "#abbdd3", "#334155", "0.7"),
-        @(-27.2, "#b9c9dd", "#334155", "0.7"),
-        @(-24.4, "#c7d5e6", "#334155", "0.7"),
-        @(-21.6, "#d5e1ef", "#334155", "0.8"),
-        @(-18.8, "#e3ecf6", "#1e293b", "0.9"),
-        @(-16.0, "#f1f6fb", "#1e293b", "1.1")
+        @(-64.0, "#6c829e", "#1e293b", "0.7"),
+        @(-61.2, "#778da8", "#1e293b", "0.7"),
+        @(-58.4, "#8398b2", "#1e293b", "0.7"),
+        @(-55.6, "#90a4bd", "#1e293b", "0.7"),
+        @(-52.8, "#9db0c8", "#1e293b", "0.7"),
+        @(-50.0, "#abbdd3", "#334155", "0.7"),
+        @(-47.2, "#b9c9dd", "#334155", "0.7"),
+        @(-44.4, "#c7d5e6", "#334155", "0.7"),
+        @(-41.6, "#d5e1ef", "#334155", "0.8"),
+        @(-38.8, "#e3ecf6", "#1e293b", "0.9"),
+        @(-36.0, "#f1f6fb", "#1e293b", "1.1")
     )
     foreach ($sl in $frontSlices) {
         $cs = Iso $sl[0] $YC $ZC
@@ -400,8 +400,8 @@ function ExposedSquirrelCageSvg() {
         $lines.Add('    </g>')
     }
 
-    # 5. Front brushed-steel retaining shroud ring + rivets + subtle motion-blur speed arcs (x = -15)
-    $cFront = Iso -15.0 $YC $ZC
+    # 5. Front brushed-steel retaining shroud ring + rivets + subtle motion-blur speed arcs (x = -35)
+    $cFront = Iso -35.0 $YC $ZC
     $lines.Add("    <g transform=`"translate($(Fmt $cFront[0]),$(Fmt $cFront[1])) $matYZ`">")
     $lines.Add('      <g class="fan-spin">')
     $lines.Add("        <circle cx=`"0`" cy=`"0`" r=`"$(Fmt ($R_bladeOut - 0.8))`" fill=`"none`" stroke=`"#cbd5e1`" stroke-width=`"4.0`" opacity=`"0.95`"/>")
@@ -518,11 +518,11 @@ function PlenumAirflowSvg() {
     # and bending forward along +X through the pressurized AHU plenum toward the discharge duct!
     $plenumCurves = @(
         # Top radial throw -> sweeps forward over motor along +X
-        @(@(-46.0, -8.0,  46.0), @(  7.0, -14.0,  56.0), @( 88.0, -14.0,  42.0), "0s"),
+        @(@(-66.0, -8.0,  46.0), @(-13.0, -14.0,  56.0), @( 68.0, -14.0,  42.0), "0s"),
         # Upper front-left radial throw -> sweeps forward alongside motor
-        @(@(-38.0, 44.0,  22.0), @( 17.0,  52.0,  20.0), @( 94.0,  40.0,  14.0), "-0.35s"),
+        @(@(-58.0, 44.0,  22.0), @( -3.0,  52.0,  20.0), @( 74.0,  40.0,  14.0), "-0.35s"),
         # Lower front-left radial throw -> sweeps forward past pedestal
-        @(@(-36.0, 42.0, -24.0), @( 19.0,  50.0, -28.0), @( 90.0,  38.0, -26.0), "-0.7s")
+        @(@(-56.0, 42.0, -24.0), @( -1.0,  50.0, -28.0), @( 70.0,  38.0, -26.0), "-0.7s")
     )
     foreach ($pc in $plenumCurves) {
         $s0 = Iso $pc[0][0] $pc[0][1] $pc[0][2]
@@ -598,7 +598,7 @@ function ChamberCutawayShellSvg() {
     $lines.Add("    <path d=`"$(PathPts $cutEdgeTop $false)`" fill=`"none`" stroke=`"#f8fafc`" stroke-width=`"1.5`" opacity=`"0.9`"/>")
     $lines.Add("    <path d=`"$(PathPts $cutEdgeSide $false)`" fill=`"none`" stroke=`"#f8fafc`" stroke-width=`"1.3`" opacity=`"0.75`"/>")
 
-    foreach ($rx in @(-64.0, -8.0, 48.0, 104.0)) {
+    foreach ($rx in @(-84.0, -28.0, 28.0, 84.0)) {
         $sp = Iso $rx $y1 ($CUT_Z_SILL - 9.0)
         $lines.Add("    <circle cx=`"$(Fmt $sp[0])`" cy=`"$(Fmt $sp[1])`" r=`"1.5`" fill=`"#e2e8f0`" stroke=`"#1e293b`" stroke-width=`"0.7`"/>")
     }

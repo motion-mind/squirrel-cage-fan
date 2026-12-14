@@ -27,6 +27,14 @@ COS30 = math.cos(math.pi / 6.0)
 SIN30 = 0.5
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
+# Canonical shared isometric grid (100% identical across all 13 AHU/VAV tiles)
+STD_OX = 256.0
+STD_OY = 242.0
+STD_SCALE = 0.85
+STD_DUCT_HALF = 64.0
+STD_DUCT_X_REAR = -190.0
+STD_DUCT_X_FRONT = 190.0
+
 
 def fmt(v: float) -> str:
     d = Decimal(f"{v:.15g}").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -47,7 +55,7 @@ def fmt_pt(p: tuple[float, float]) -> str:
 class IsoCanvas:
     """True 30-degree isometric projection helpers matching supply-fan.svg."""
 
-    def __init__(self, ox: float = 262.0, oy: float = 253.0, scale: float = 0.94):
+    def __init__(self, ox: float = STD_OX, oy: float = STD_OY, scale: float = STD_SCALE):
         self.ox = ox
         self.oy = oy
         self.scale = scale
@@ -293,21 +301,21 @@ COMMON_DEFS = """    <filter id="softShadow" x="-15%" y="-15%" width="130%" heig
 
 
 class StandardDuctLayout:
-    """Reusable isometric galvanized AHU cutaway duct builder matching squirrel-cage-fan.svg."""
+    """Reusable isometric galvanized AHU cutaway duct builder matching supply-fan.svg."""
 
     def __init__(
         self,
         canvas: IsoCanvas,
-        duct_x_rear: float = -182.0,
-        cham_x0: float = -120.0,
-        cham_x1: float = 132.0,
-        duct_x_front: float = 186.0,
-        duct_y0: float = -64.0,
-        duct_y1: float = 64.0,
-        duct_z0: float = -64.0,
-        duct_z1: float = 64.0,
-        cut_x0: float = -104.0,
-        cut_x1: float = 116.0,
+        duct_x_rear: float = STD_DUCT_X_REAR,
+        cham_x0: float = -126.0,
+        cham_x1: float = 126.0,
+        duct_x_front: float = STD_DUCT_X_FRONT,
+        duct_y0: float = -STD_DUCT_HALF,
+        duct_y1: float = STD_DUCT_HALF,
+        duct_z0: float = -STD_DUCT_HALF,
+        duct_z1: float = STD_DUCT_HALF,
+        cut_x0: float = -110.0,
+        cut_x1: float = 110.0,
         cut_y_back: float = -44.0,
         cut_z_sill: float = -48.0,
         wall_t: float = 3.2,
@@ -497,7 +505,7 @@ class StandardDuctLayout:
             )
         return lines
 
-    def cutaway_shell_svg(self, rivets: tuple[float, ...] = (-64.0, -20.0, 24.0, 68.0)) -> str:
+    def cutaway_shell_svg(self, rivets: tuple[float, ...] = (-68.0, -22.0, 22.0, 68.0)) -> str:
         xa = self.cham_x0 + 3.5
         xb = self.cham_x1 - 3.5
         y0, y1, z0, z1, t = self.y0, self.y1, self.z0, self.z1, self.wall_t
@@ -611,7 +619,7 @@ def wrap_svg(title: str, desc: str, style: str, extra_defs: str, body: str) -> s
 def build_coil_svg(mode: str) -> str:
     """Build either 'cold' (chilled water cooling coil) or 'reheat' (hot water heating coil)."""
     is_cold = mode == "cold"
-    c = IsoCanvas(ox=262.0, oy=262.0, scale=0.92)
+    c = IsoCanvas()
     d = StandardDuctLayout(c)
     xa, xb, y0, y1, z0, z1 = d.inner_bounds
 
@@ -890,7 +898,7 @@ def build_coil_svg(mode: str) -> str:
 # 3. Louvered Damper (Animated Solid 3D Opposed-Blade Modulation)
 # ==============================================================================
 def build_louvered_damper_svg() -> str:
-    c = IsoCanvas(ox=262.0, oy=256.0, scale=0.93)
+    c = IsoCanvas()
     d = StandardDuctLayout(c)
     xa, xb, y0, y1, z0, z1 = d.inner_bounds
 
@@ -1141,21 +1149,21 @@ def _draw_flange_y_open(
 
 def build_y_splitter_vertical_svg() -> str:
     """Option 1: Straight-through (+X, down-right) + vertical drop (-Z, straight down)."""
-    c = IsoCanvas(ox=256.0, oy=232.0, scale=0.86)
-    w = 56.0
+    c = IsoCanvas()
+    w = STD_DUCT_HALF
     y0, y1 = -w, w
-    z0, z1 = -6.0, 2 * w - 6.0
-    x_rear, x_front = -182.0, 182.0
-    x_wye0 = -92.0
-    dx0, dx1 = -52.0, 60.0
-    z_bot = -132.0
-    z_knee = z0 - 44.0
+    z0, z1 = -w, w
+    x_rear, x_front = STD_DUCT_X_REAR, STD_DUCT_X_FRONT
+    x_wye0 = -114.0
+    dx0, dx1 = -w, w
+    z_bot = -162.0
+    z_knee = z0 - 40.0
 
     d = StandardDuctLayout(c, duct_x_rear=x_rear, cham_x0=x_wye0, cham_x1=dx1, duct_x_front=x_front, duct_y0=y0, duct_y1=y1, duct_z0=z0, duct_z1=z1)
     extra_defs = d.open_duct_clip_def()
 
-    zg = z_bot - 14.0
-    sh = [(dx0 - 16, y0 - 16, zg), (dx1 + 16, y0 - 16, zg), (dx1 + 16, y1 + 16, zg), (dx0 - 16, y1 + 16, zg)]
+    zg = z_bot - 12.0
+    sh = [(dx0 - 14, y0 - 14, zg), (dx1 + 14, y0 - 14, zg), (dx1 + 14, y1 + 14, zg), (dx0 - 14, y1 + 14, zg)]
     shadow = f'  <polygon points="{c.poly_pts(sh)}" fill="#0f172a" opacity="0.16" filter="url(#softShadow)"/>'
 
     rear_arrow = (
@@ -1166,7 +1174,7 @@ def build_y_splitter_vertical_svg() -> str:
     # Downward drop arrow drawn BEFORE bottom flange so it emerges seamlessly from underneath the flange!
     down_arrow = (
         '  <g id="down-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
-        + "\n".join(d.stream_arrow_svg(((dx0 + dx1) * 0.5, 0, z_bot - 18), ((dx0 + dx1) * 0.5, 0, z_bot - 90), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
+        + "\n".join(d.stream_arrow_svg(((dx0 + dx1) * 0.5, 0, z_bot - 18), ((dx0 + dx1) * 0.5, 0, -280.0), "#38bdf8", animated=False, sw=2.8, head_size=7.5))
         + "\n  </g>"
     )
 
@@ -1189,9 +1197,9 @@ def build_y_splitter_vertical_svg() -> str:
     top_j, fl_j, _ = c.box_faces(x_wye0 + 3.0, dx1, y0, y1, z0, z1)
     trunk.append(f'    <polygon points="{c.poly_pts(top_j)}" fill="url(#ductTop)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
     trunk.append(f'    <polygon points="{c.poly_pts(fl_j)}" fill="url(#ductSide)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>')
-    pv1, pv2 = c.iso(x_wye0 + 18, y1, z0 + 18), c.iso(dx1 - 12, y1, z0 + 54)
+    pv1, pv2 = c.iso(x_wye0 + 20, y1, z0 + 20), c.iso(dx1 - 14, y1, z0 + 62)
     trunk.append(f'    <line x1="{fmt(pv1[0])}" y1="{fmt(pv1[1])}" x2="{fmt(pv2[0])}" y2="{fmt(pv2[1])}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7"/>')
-    q_x, q_z = (x_wye0 + dx1) * 0.5 + 8.0, (z0 + z1) * 0.5 - 6.0
+    q_x, q_z = (x_wye0 + dx1) * 0.5 + 10.0, (z0 + z1) * 0.5 - 6.0
     qc = c.iso(q_x, y1 + 1.0, q_z)
     trunk.append(f'    <g transform="translate({fmt(qc[0])},{fmt(qc[1])}) {c.mat_xz()}">')
     trunk.append('      <circle cx="0" cy="0" r="13.5" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>')
@@ -1224,14 +1232,14 @@ def build_y_splitter_vertical_svg() -> str:
 
 def build_y_splitter_horizontal_svg() -> str:
     """Option 2: Straight-through (+X, down-right) + horizontal 90-deg branch (+Y, down-left)."""
-    c = IsoCanvas(ox=268.0, oy=232.0, scale=0.84)
-    w = 56.0
+    c = IsoCanvas()
+    w = STD_DUCT_HALF
     y0, y1 = -w, w
     z0, z1 = -w, w
-    x_rear, x_front = -176.0, 178.0
-    x_wye0 = -98.0
-    bx0, bx1 = -52.0, 60.0
-    y_br_end = 178.0
+    x_rear, x_front = STD_DUCT_X_REAR, STD_DUCT_X_FRONT
+    x_wye0 = -114.0
+    bx0, bx1 = -w, w
+    y_br_end = STD_DUCT_X_FRONT
 
     d = StandardDuctLayout(c, duct_x_rear=x_rear, cham_x0=x_wye0, cham_x1=bx1, duct_x_front=x_front, duct_y0=y0, duct_y1=y1, duct_z0=z0, duct_z1=z1)
     iy_end = y_br_end + 3.5
@@ -1253,7 +1261,7 @@ def build_y_splitter_horizontal_svg() -> str:
 
     rear_arrow = (
         '  <g id="rear-airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">\n'
-        + "\n".join(d.stream_arrow_svg((x_rear - 52, 0, 0), (x_rear - 8, 0, 0), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
+        + "\n".join(d.stream_arrow_svg((x_rear - 54, 0, 0), (x_rear - 8, 0, 0), "#38bdf8", animated=False, sw=2.6, head_size=7.0))
         + "\n  </g>"
     )
 
@@ -1280,13 +1288,13 @@ def build_y_splitter_horizontal_svg() -> str:
     p_s1, p_s2 = c.iso(bx0, y_knee, z1), c.iso(bx1, y1, z1)
     body_g.append(f'    <line x1="{fmt(p_s1[0])}" y1="{fmt(p_s1[1])}" x2="{fmt(p_s2[0])}" y2="{fmt(p_s2[1])}" stroke="#64748b" stroke-width="1.1" opacity="0.7"/>')
 
-    qd_c = c.iso((x_wye0 + bx1) * 0.5 + 8.0, 4.0, z1 + 1.0)
+    qd_c = c.iso((x_wye0 + bx1) * 0.5 + 10.0, 4.0, z1 + 1.0)
     body_g.append(f'    <g transform="translate({fmt(qd_c[0])},{fmt(qd_c[1])}) {c.mat_xy()}">')
     body_g.append('      <circle cx="0" cy="0" r="14.0" fill="#64748b" stroke="#1e293b" stroke-width="1.3"/>')
     body_g.append('      <path d="M -9,0 A 9,9 0 0 1 9,0" fill="none" stroke="#e2e8f0" stroke-width="1.4" stroke-dasharray="2 2"/>')
     body_g.append('      <circle cx="0" cy="0" r="4.0" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>')
     body_g.append("    </g>")
-    h1, h2 = c.iso((x_wye0 + bx1) * 0.5 + 8.0, 4.0, z1 + 4.0), c.iso((x_wye0 + bx1) * 0.5 + 24.0, 14.0, z1 + 14.0)
+    h1, h2 = c.iso((x_wye0 + bx1) * 0.5 + 10.0, 4.0, z1 + 4.0), c.iso((x_wye0 + bx1) * 0.5 + 26.0, 14.0, z1 + 14.0)
     body_g.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#1e293b" stroke-width="4.4" stroke-linecap="round"/>')
     body_g.append(f'    <line x1="{fmt(h1[0])}" y1="{fmt(h1[1])}" x2="{fmt(h2[0])}" y2="{fmt(h2[1])}" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>')
 
@@ -1313,22 +1321,8 @@ def build_y_splitter_horizontal_svg() -> str:
 # 5. Fan Wall (2x2 Multi-Fan Array, Animated)
 # ==============================================================================
 def build_fan_wall_svg() -> str:
-    c = IsoCanvas(ox=260.0, oy=256.0, scale=0.89)
-    d = StandardDuctLayout(
-        c,
-        duct_x_rear=-184.0,
-        cham_x0=-122.0,
-        cham_x1=136.0,
-        duct_x_front=188.0,
-        duct_y0=-72.0,
-        duct_y1=72.0,
-        duct_z0=-72.0,
-        duct_z1=72.0,
-        cut_x0=-106.0,
-        cut_x1=120.0,
-        cut_y_back=-52.0,
-        cut_z_sill=-56.0,
-    )
+    c = IsoCanvas()
+    d = StandardDuctLayout(c)
     xa, xb, y0, y1, z0, z1 = d.inner_bounds
 
     style = """    .fan-spin {
@@ -1349,7 +1343,7 @@ def build_fan_wall_svg() -> str:
       to   { stroke-dashoffset: 0; }
     }"""
 
-    r_in, r_out = 9.5, 24.2
+    r_in, r_out = 8.4, 21.2
     n_blades = 9
     blade_parts = []
     for i in range(n_blades):
@@ -1378,7 +1372,7 @@ def build_fan_wall_svg() -> str:
 
     interior = d.chamber_interior_base(seams=(-80.0, 56.0))
     interior.append('    <g class="airflow-group" fill="none" stroke-linecap="round">')
-    for sy, sz, delay in [(-28.0, 26.0, "0s"), (28.0, -24.0, "-0.45s")]:
+    for sy, sz, delay in [(-24.0, 22.0, "0s"), (24.0, -20.0, "-0.45s")]:
         interior.extend(
             d.stream_arrow_svg((xa + 6.0, sy, sz), (wx0 - 6.0, sy, sz), "#38bdf8", delay, sw=2.2, head_size=5.5, indent="      ")
         )
@@ -1398,14 +1392,14 @@ def build_fan_wall_svg() -> str:
     fw.append(f'    <line x1="{fmt(m_h1[0])}" y1="{fmt(m_h1[1])}" x2="{fmt(m_h2[0])}" y2="{fmt(m_h2[1])}" stroke="#6b9cc9" stroke-width="1.2"/>')
 
     cells = [
-        (-33.0, -33.0, "0s"),
-        (-33.0, +33.0, "-0.3s"),
-        (+33.0, -33.0, "-0.6s"),
-        (+33.0, +33.0, "-0.9s"),
+        (-29.0, -29.0, "0s"),
+        (-29.0, +29.0, "-0.3s"),
+        (+29.0, -29.0, "-0.6s"),
+        (+29.0, +29.0, "-0.9s"),
     ]
     for idx, (cy, cz, delay) in enumerate(cells):
         fw.append(f'    <g id="fan-cell-{idx + 1}">')
-        cell_r = 28.5
+        cell_r = 25.0
         bezel = [
             (wx1 + 0.3, cy - cell_r, cz + cell_r),
             (wx1 + 0.3, cy + cell_r, cz + cell_r),
@@ -1416,7 +1410,7 @@ def build_fan_wall_svg() -> str:
         p_back = c.iso(wx1 + 1.0, cy, cz)
         fw.append(
             f'      <g transform="translate({fmt(p_back[0])},{fmt(p_back[1])}) {mat_yz}">'
-            f'<circle cx="0" cy="0" r="26.5" fill="#090e1a" stroke="#475569" stroke-width="2.0"/></g>'
+            f'<circle cx="0" cy="0" r="23.2" fill="#090e1a" stroke="#475569" stroke-width="2.0"/></g>'
         )
         for dx_s, fill, sw in [(3.0, "#475569", "0.7"), (6.5, "#7b93b1", "0.7"), (10.0, "#b9c9dd", "0.8"), (13.5, "#e2e8f0", "1.0")]:
             ps = c.iso(wx1 + dx_s, cy, cz)
@@ -1424,35 +1418,35 @@ def build_fan_wall_svg() -> str:
                 f'      <g transform="translate({fmt(ps[0])},{fmt(ps[1])}) {mat_yz}">'
                 f'<g class="fan-spin" style="animation-delay:{delay}" fill="{fill}" stroke="#1e293b" stroke-width="{sw}">'
                 f'<use href="#cellFanBlades"/>'
-                f'<circle cx="0" cy="0" r="9.8" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/>'
-                f'<circle cx="4.5" cy="0" r="1.4" fill="#e2e8f0"/>'
+                f'<circle cx="0" cy="0" r="8.6" fill="url(#hubPlateGrad)" stroke="#0f172a" stroke-width="1.0"/>'
+                f'<circle cx="4.0" cy="0" r="1.3" fill="#e2e8f0"/>'
                 f"</g></g>"
             )
         p_fr = c.iso(wx1 + 15.0, cy, cz)
         fw.append(
             f'      <g transform="translate({fmt(p_fr[0])},{fmt(p_fr[1])}) {mat_yz}">'
-            f'<circle cx="0" cy="0" r="24.8" fill="none" stroke="#cbd5e1" stroke-width="2.4" opacity="0.9"/>'
-            f'<circle cx="0" cy="0" r="26.0" fill="none" stroke="#1e293b" stroke-width="1.0"/>'
+            f'<circle cx="0" cy="0" r="21.8" fill="none" stroke="#cbd5e1" stroke-width="2.2" opacity="0.9"/>'
+            f'<circle cx="0" cy="0" r="22.8" fill="none" stroke="#1e293b" stroke-width="1.0"/>'
             f"</g>"
         )
-        for by_off, bz_off in [(-24.5, 24.5), (24.5, 24.5), (24.5, -24.5), (-24.5, -24.5)]:
+        for by_off, bz_off in [(-21.5, 21.5), (21.5, 21.5), (21.5, -21.5), (-21.5, -21.5)]:
             pb = c.iso(wx1 + 0.6, cy + by_off, cz + bz_off)
-            fw.append(f'      <circle cx="{fmt(pb[0])}" cy="{fmt(pb[1])}" r="1.3" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>')
+            fw.append(f'      <circle cx="{fmt(pb[0])}" cy="{fmt(pb[1])}" r="1.2" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.6"/>')
         fw.append("    </g>")
     fw.append("  </g>")
 
     # 4 parallel animated discharge airflow streams with all 4 arrowheads clearly visible inside cutaway!
     plenum_flow = ['  <g id="plenum-airflow" class="airflow-group" fill="none" stroke-linecap="round">']
     for cy, cz, delay in cells:
-        x_end = 66.0 if cy < 0 else 78.0
+        x_end = 62.0 if cy < 0 else 74.0
         plenum_flow.extend(
             d.stream_arrow_svg((wx1 + 24.0, cy, cz), (x_end, cy, cz), "#38bdf8", delay, sw=2.4, head_size=6.2)
         )
     plenum_flow.append("  </g>")
 
     vfd = ['  <g id="fan-wall-vfd">']
-    vfd.extend(c.draw_box(wx0 + 4.0, wx1 - 2.0, -70.0, -54.0, d.z1, d.z1 + 20.0, "#64748b", "#475569", "#334155", "#0f172a", 1.2))
-    led = c.iso((wx0 + wx1) * 0.5, -53.6, d.z1 + 12.0)
+    vfd.extend(c.draw_box(wx0 + 4.0, wx1 - 2.0, -62.0, -48.0, d.z1, d.z1 + 20.0, "#64748b", "#475569", "#334155", "#0f172a", 1.2))
+    led = c.iso((wx0 + wx1) * 0.5, -47.6, d.z1 + 12.0)
     vfd.append(f'    <circle cx="{fmt(led[0])}" cy="{fmt(led[1])}" r="2.2" fill="#22c55e" stroke="#0f172a" stroke-width="0.7"/>')
     vfd.append("  </g>")
 
@@ -1464,7 +1458,7 @@ def build_fan_wall_svg() -> str:
             "\n".join(interior),
             "\n".join(fw),
             "\n".join(plenum_flow),
-            d.cutaway_shell_svg(rivets=(-66.0, -22.0, 22.0, 66.0)),
+            d.cutaway_shell_svg(),
             "\n".join(vfd),
             d.front_duct_svg(),
             d.front_airflow("#38bdf8"),
@@ -1486,7 +1480,7 @@ def build_fan_wall_svg() -> str:
 def build_static_pressure_probe_svg(mode: str) -> str:
     """Build either 'high' (High Static Pressure Probe) or 'low' (Low Static Pressure Probe)."""
     is_high = mode == "high"
-    c = IsoCanvas(ox=262.0, oy=264.0, scale=0.92)
+    c = IsoCanvas()
     d = StandardDuctLayout(c, cut_y_back=-36.0)
     xa, xb, y0, y1, z0, z1 = d.inner_bounds
 
@@ -1645,7 +1639,7 @@ def build_static_pressure_probe_svg(mode: str) -> str:
 # 7. Freezestat Probe (Low-Limit Serpentine Copper Capillary Thermostat)
 # ==============================================================================
 def build_freezestat_probe_svg() -> str:
-    c = IsoCanvas(ox=262.0, oy=262.0, scale=0.92)
+    c = IsoCanvas()
     d = StandardDuctLayout(c)
     xa, xb, y0, y1, z0, z1 = d.inner_bounds
 
@@ -1760,7 +1754,7 @@ def build_freezestat_probe_svg() -> str:
 # 8. Temp / Humidity Probe (Duct Temperature & RH Transmitter)
 # ==============================================================================
 def build_temp_humidity_probe_svg() -> str:
-    c = IsoCanvas(ox=262.0, oy=264.0, scale=0.92)
+    c = IsoCanvas()
     # Keep intact top roof strip at y in [-64, -32] so the vertical probe descends STRAIGHT out of the transmitter housing!
     d = StandardDuctLayout(c, cut_y_back=-32.0)
     xa, xb, y0, y1, z0, z1 = d.inner_bounds
@@ -1854,23 +1848,21 @@ def build_temp_humidity_probe_svg() -> str:
 # 9. Return Fan (Reverse-Flow Centrifugal Return Plenum Fan, Animated)
 # ==============================================================================
 def build_return_fan_svg() -> str:
-    c = IsoCanvas(ox=252.0, oy=247.0, scale=0.90)
+    c = IsoCanvas()
     d = StandardDuctLayout(
         c,
-        duct_x_rear=-186.0,
-        cham_x0=-124.0,
-        cham_x1=164.0,
-        duct_x_front=218.0,
-        cut_x0=-108.0,
-        cut_x1=148.0,
+        cham_x0=-140.0,
+        cham_x1=140.0,
+        cut_x0=-124.0,
+        cut_x1=124.0,
     )
     xa, xb, y0, y1, z0, z1 = d.inner_bounds
     yc, zc = 0.0, 2.0
 
     # Generous shaft spacing between back-left motor and front-right return fan wheel!
-    motor_x0, motor_x1 = -100.0, -54.0
-    wheel_x0, wheel_x1 = 0.0, 56.0
-    inlet_x = 70.0
+    motor_x0, motor_x1 = -116.0, -70.0
+    wheel_x0, wheel_x1 = -16.0, 40.0
+    inlet_x = 54.0
 
     ret_color = "#f59e0b"
 
@@ -1930,7 +1922,7 @@ def build_return_fan_svg() -> str:
 
     mat_yz = c.mat_yz()
 
-    interior = d.chamber_interior_base(seams=(-25.0, 40.0, 105.0))
+    interior = d.chamber_interior_base(seams=(-45.0, 20.0, 85.0))
     mot_sh = [(motor_x0 - 6, -30, z0), (motor_x1 + 6, -30, z0), (motor_x1 + 6, 30, z0), (motor_x0 - 6, 30, z0)]
     fan_sh = [(wheel_x0 - 4, -44, z0), (wheel_x1 + 14, -44, z0), (wheel_x1 + 14, 44, z0), (wheel_x0 - 4, 44, z0)]
     interior.append(f'    <polygon points="{c.poly_pts(mot_sh)}" fill="#020617" opacity="0.36"/>')
@@ -2032,11 +2024,11 @@ def build_return_fan_svg() -> str:
 
     # Internal Return Airflow (Warm Amber): suction into eye from front-right + radial discharge sweeping back-left past motor!
     plenum_flow = ['  <g id="plenum-airflow" class="airflow-group" fill="none" stroke-linecap="round">']
-    plenum_flow.extend(d.stream_arrow_svg((112.0, -4.0, 10.0), (inlet_x + 2.0, -2.0, 4.0), ret_color, "0s", sw=2.6, head_size=6.5))
+    plenum_flow.extend(d.stream_arrow_svg((96.0, -4.0, 10.0), (inlet_x + 2.0, -2.0, 4.0), ret_color, "0s", sw=2.6, head_size=6.5))
     ret_curves = [
-        ((28.0, -8.0, 46.0), (-30.0, -14.0, 56.0), (-106.0, -14.0, 40.0), "0s"),
-        ((32.0, 44.0, 22.0), (-26.0, 52.0, 20.0), (-106.0, 38.0, 14.0), "-0.35s"),
-        ((30.0, 42.0, -24.0), (-28.0, 50.0, -28.0), (-104.0, 36.0, -24.0), "-0.7s"),
+        ((12.0, -8.0, 46.0), (-46.0, -14.0, 56.0), (-122.0, -14.0, 40.0), "0s"),
+        ((16.0, 44.0, 22.0), (-42.0, 52.0, 20.0), (-122.0, 38.0, 14.0), "-0.35s"),
+        ((14.0, 42.0, -24.0), (-44.0, 50.0, -28.0), (-120.0, 36.0, -24.0), "-0.7s"),
     ]
     for p0, pc, p1, delay in ret_curves:
         s0, sc, s1 = c.iso(*p0), c.iso(*pc), c.iso(*p1)
@@ -2061,7 +2053,7 @@ def build_return_fan_svg() -> str:
             "\n".join(motor),
             "\n".join(wheel),
             "\n".join(plenum_flow),
-            d.cutaway_shell_svg(rivets=(-64.0, -8.0, 48.0, 104.0)),
+            d.cutaway_shell_svg(rivets=(-84.0, -28.0, 28.0, 84.0)),
             d.front_duct_svg(),
             d.front_airflow(ret_color, reverse=True),
         ]
@@ -2081,7 +2073,7 @@ def build_return_fan_svg() -> str:
 # ==============================================================================
 def build_blank_duct_svg() -> str:
     """Clean, solid straight galvanized rectangular HVAC duct section with no cutaway or internals."""
-    c = IsoCanvas(ox=262.0, oy=256.0, scale=0.92)
+    c = IsoCanvas()
     d = StandardDuctLayout(c)
     extra_defs = d.open_duct_clip_def()
 
