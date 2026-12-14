@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
   <title id="title">Isometric Galvanized HVAC Y Duct Splitter (Right + UP)</title>
-  <desc id="desc">An isometric galvanized rectangular HVAC Y duct splitter flowing straight along the -X duct axis with a 45-degree wye vertical rise branch (+Z) terminating in an open bolted top flange.</desc>
+  <desc id="desc">An isometric galvanized rectangular HVAC Y duct splitter flowing straight along the -X duct axis with a 45-degree wye vertical rise branch (-Z flow) and an open bolted top flange.</desc>
   <defs>
     <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
       <feGaussianBlur stdDeviation="8"/>
@@ -213,8 +213,8 @@
     <path d="M 435.61,345.70 L 392.92,321.05" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
     <path d="M 435.61,345.70 L 392.92,321.05" stroke="#38bdf8" stroke-width="2.8" opacity="0.78"/>
     <path d="M 401.29,321.55 L 392.92,321.05 L 397.54,328.05" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
-    <path d="M 256.00,109.40 L 256.00,29.50" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
-    <path d="M 256.00,109.40 L 256.00,29.50" stroke="#38bdf8" stroke-width="2.8" opacity="0.78"/>
-    <path d="M 259.75,37.00 L 256.00,29.50 L 252.25,37.00" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
+    <path d="M 256.00,27.80 L 256.00,112.80" stroke="#38bdf8" stroke-width="2.4" opacity="0.24"/>
+    <path d="M 256.00,27.80 L 256.00,112.80" stroke="#38bdf8" stroke-width="2.8" opacity="0.78"/>
+    <path d="M 252.25,105.30 L 256.00,112.80 L 259.75,105.30" stroke="#38bdf8" stroke-width="2.3" stroke-linejoin="round" opacity="0.88"/>
   </g>
 </svg>
