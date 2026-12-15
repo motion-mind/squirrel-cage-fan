@@ -1201,24 +1201,28 @@ def build_wye_splitter_xy_2d_svg() -> str:
 def build_duct_elbow_2d_svg(direction: str) -> str:
     """Smooth 3-gore radiused 90-degree galvanized 2D duct elbow with exact 0.00 px edge flange parity.
 
-    direction == 'down': Left flange (x = 0, y in [144, 368]) -> Bottom flange (x in [144, 368], y = 512)
-    direction == 'up':   Bottom flange (x in [144, 368], y = 512) -> Right flange (x = 512, y in [144, 368])
+    direction == 'down':      Left flange (x = 0) -> Bottom flange (y = 512)      [+X to -Y]
+    direction == 'up':        Bottom flange (y = 512) -> Right flange (x = 512)   [+Y to +X]
+    direction == 'top-right': Top flange (y = 0) -> Right flange (x = 512)        [-Y to +X]
     """
-    is_down = direction == "down"
     r_in = 84.0
     r_out = r_in + (D1 - D0)  # 308.0
-    if is_down:
+    if direction == "down":
         # Center of curvature at (60, 452):
-        # At x = 60: y_top = 452 - 308 = 144 (D0), y_bot = 452 - 84 = 368 (D1) -> exact tangent to left stub!
-        # At y = 452: x_left = 60 + 84 = 144 (D0), x_right = 60 + 308 = 368 (D1) -> exact tangent to bottom stub!
+        # At x = 60: y_top = 144 (D0), y_bot = 368 (D1); at y = 452: x_left = 144 (D0), x_right = 368 (D1)
         cx, cy = 60.0, 452.0
         a_start, a_end = -90.0, 0.0
-    else:
+    elif direction == "up":
         # Center of curvature at (452, 452):
-        # At y = 452: x_left = 452 - 308 = 144 (D0), x_right = 452 - 84 = 368 (D1) -> exact tangent to bottom stub!
-        # At x = 452: y_top = 452 - 308 = 144 (D0), y_bot = 452 - 84 = 368 (D1) -> exact tangent to right stub!
+        # At y = 452: x_left = 144 (D0), x_right = 368 (D1); at x = 452: y_top = 144 (D0), y_bot = 368 (D1)
         cx, cy = 452.0, 452.0
         a_start, a_end = 180.0, 270.0
+    else:
+        # direction == "top-right" (-Y to +X, L-shaped elbow):
+        # Center of curvature at (452, 60):
+        # At x = 452 (90 deg): y_top = 144 (D0), y_bot = 368 (D1); at y = 60 (180 deg): x_left = 144 (D0), x_right = 368 (D1)
+        cx, cy = 452.0, 60.0
+        a_start, a_end = 90.0, 180.0
 
     def pt(r: float, deg: float) -> tuple[float, float]:
         rad = math.radians(deg)
@@ -1238,11 +1242,14 @@ def build_duct_elbow_2d_svg(direction: str) -> str:
     )
 
     body = ['  <g id="duct-elbow-2d">']
-    if is_down:
+    if direction == "down":
         body.append(solid_panel_h(FL_W, 60.0))
         body.append(solid_panel_v(452.0, CANVAS - FL_W))
-    else:
+    elif direction == "up":
         body.append(solid_panel_v(452.0, CANVAS - FL_W))
+        body.append(solid_panel_h(452.0, CANVAS - FL_W))
+    else:
+        body.append(solid_panel_v(FL_W, 60.0))
         body.append(solid_panel_h(452.0, CANVAS - FL_W))
 
     body.append(f'    <path d="{elbow_d}" fill="url(#ductBodyV)" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>')
@@ -1264,28 +1271,36 @@ def build_duct_elbow_2d_svg(direction: str) -> str:
     )
 
     # Junction seams & flush companion flanges
-    if is_down:
+    if direction == "down":
         body.append(flange_v(55.0, 10.0, D0 - 6.0, D1 + 6.0))
         body.append(flange_h(447.0, 10.0, D0 - 6.0, D1 + 6.0))
         body.append(flange_v(0.0))
         body.append(flange_h(CANVAS - FL_W))
-    else:
+    elif direction == "up":
         body.append(flange_h(447.0, 10.0, D0 - 6.0, D1 + 6.0))
         body.append(flange_v(447.0, 10.0, D0 - 6.0, D1 + 6.0))
         body.append(flange_h(CANVAS - FL_W))
         body.append(flange_v(CANVAS - FL_W))
+    else:
+        body.append(flange_h(55.0, 10.0, D0 - 6.0, D1 + 6.0))
+        body.append(flange_v(447.0, 10.0, D0 - 6.0, D1 + 6.0))
+        body.append(flange_h(0.0))
+        body.append(flange_v(CANVAS - FL_W))
     body.append("  </g>")
 
     arrows = ['  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">']
-    if is_down:
+    if direction == "down":
         arrows.extend(arrow_2d((22.0, MID), (94.0, MID), "#38bdf8", animated=False, sw=3.2, head=8.5, indent="    "))
         arrows.extend(arrow_2d((MID, 412.0), (MID, 486.0), "#38bdf8", animated=False, sw=3.2, head=8.5, indent="    "))
-    else:
+    elif direction == "up":
         arrows.extend(arrow_2d((MID, 488.0), (MID, 416.0), "#38bdf8", animated=False, sw=3.2, head=8.5, indent="    "))
+        arrows.extend(arrow_2d((414.0, MID), (488.0, MID), "#38bdf8", animated=False, sw=3.2, head=8.5, indent="    "))
+    else:
+        arrows.extend(arrow_2d((MID, 24.0), (MID, 96.0), "#38bdf8", animated=False, sw=3.2, head=8.5, indent="    "))
         arrows.extend(arrow_2d((414.0, MID), (488.0, MID), "#38bdf8", animated=False, sw=3.2, head=8.5, indent="    "))
     arrows.append("  </g>")
 
-    if is_down:
+    if direction == "down":
         return wrap_svg(
             "2D Elevation HVAC 90-Degree Duct Elbow (Left to Down)",
             "A 2D orthographic side-elevation galvanized rectangular HVAC 90-degree radiused duct elbow turning from the left flange down to the bottom flange with 3-gore seams and bolted companion flanges.",
@@ -1293,9 +1308,17 @@ def build_duct_elbow_2d_svg(direction: str) -> str:
             "",
             "\n\n".join(["\n".join(body), "\n".join(arrows)]),
         )
+    if direction == "up":
+        return wrap_svg(
+            "2D Elevation HVAC 90-Degree Duct Elbow (Bottom to Right)",
+            "A 2D orthographic side-elevation galvanized rectangular HVAC 90-degree radiused duct elbow turning from the bottom flange to the right flange with 3-gore seams and bolted companion flanges.",
+            "",
+            "",
+            "\n\n".join(["\n".join(body), "\n".join(arrows)]),
+        )
     return wrap_svg(
-        "2D Elevation HVAC 90-Degree Duct Elbow (Bottom to Right)",
-        "A 2D orthographic side-elevation galvanized rectangular HVAC 90-degree radiused duct elbow turning from the bottom flange to the right flange with 3-gore seams and bolted companion flanges.",
+        "2D Elevation HVAC 90-Degree Duct Elbow (-Y to +X)",
+        "A 2D orthographic side-elevation galvanized rectangular HVAC 90-degree radiused duct elbow turning downward (-Y) airflow from the top flange to rightward (+X) airflow out the right flange with 3-gore seams and bolted companion flanges.",
         "",
         "",
         "\n\n".join(["\n".join(body), "\n".join(arrows)]),
@@ -1810,6 +1833,7 @@ def main() -> None:
         "duct-tee-4way.svg": build_duct_tee_4way_2d_svg,
         "duct-elbow-down.svg": lambda: build_duct_elbow_2d_svg("down"),
         "duct-elbow-up.svg": lambda: build_duct_elbow_2d_svg("up"),
+        "duct-elbow-top-right.svg": lambda: build_duct_elbow_2d_svg("top-right"),
         "duct-section.svg": lambda: build_blank_duct_2d_svg(vertical=False),
         "vertical-duct-section.svg": lambda: build_blank_duct_2d_svg(vertical=True),
         "fan-wall.svg": build_fan_wall_2d_svg,
