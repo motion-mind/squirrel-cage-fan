@@ -41,7 +41,7 @@ All 23 2D side-elevation cutaway tiles share a canonical `512×512` rectangular 
 
 | Element | File | Animation | Description |
 | :--- | :--- | :---: | :--- |
-| **Supply Fan** | [`2d/supply-fan.svg`](2d/supply-fan.svg) | Animated | Side-elevation centrifugal supply fan with backward-inclined spinning wheel, inlet bulkhead cone, coaxial TEFC motor, and airflow |
+| **Supply Fan** | [`2d/supply-fan.svg`](2d/supply-fan.svg) | Animated | Belt-driven centrifugal supply scroll fan with backward-inclined wheel, spoked sheaves, animated V-belt, slide-base TEFC motor, and airflow |
 | **Cold Coil** | [`2d/cold-coil.svg`](2d/cold-coil.svg) | Animated | Chilled-water finned cooling coil bank, blue chilled-water headers & valve, condensate drain pan with falling drips, and warm→cool airflow |
 | **Reheat / Preheat Coil** | [`2d/reheat-coil.svg`](2d/reheat-coil.svg) | Animated | Hot-water/steam finned heating coil, copper U-bends, top headers with red valve, rising heat shimmer, and cool→warm airflow |
 | **Steam Humidifier** | [`2d/steam-humidifier.svg`](2d/steam-humidifier.svg) | Animated | Stainless steam dispersion manifold with brass nozzles, billowing steam plumes, top modulating steam control valve & PSI gauge, and steam-trap drain |
@@ -63,7 +63,7 @@ All 23 2D side-elevation cutaway tiles share a canonical `512×512` rectangular 
 | **Low Static Pressure Probe** | [`2d/low-static-pressure-probe.svg`](2d/low-static-pressure-probe.svg) | Static | Straight vertical stainless static probe connected via blue pneumatic tubing to a low-limit static pressure gauge (`LO`) |
 | **Freezestat Probe** | [`2d/freezestat-probe.svg`](2d/freezestat-probe.svg) | Static | Serpentine copper capillary low-limit grid across a braced duct frame wired to a manual-reset freezestat control box |
 | **Temp / Humidity Probe** | [`2d/temp-humidity-probe.svg`](2d/temp-humidity-probe.svg) | Static | Straight stainless duct probe with slotted sintered tip descending from a NEMA 4X digital T/RH transmitter |
-| **Return Fan** | [`2d/return-fan.svg`](2d/return-fan.svg) | Animated | Reverse-flow backward-inclined centrifugal return fan with inlet venturi, pedestal motor, and warm-amber right→left airflow |
+| **Return Fan** | [`2d/return-fan.svg`](2d/return-fan.svg) | Animated | Belt-driven reverse-flow centrifugal return scroll fan with spoked sheaves, animated V-belt, slide-base TEFC motor, and amber right→left airflow |
 
 ## Highlights
 

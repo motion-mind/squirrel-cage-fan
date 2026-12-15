@@ -387,12 +387,65 @@ def spinning_impeller_2d(
 
 
 # ==============================================================================
-# 1. Supply Fan & 20. Return Fan (2D Side-Elevation Cutaway, Animated)
+# 1. Supply Fan & 20. Return Fan (2D Belt-Driven Side-Elevation Cutaway, Animated)
 # ==============================================================================
+def _pulley_sheave_2d(cx: float, cy: float, r: float, spin_cls: str, n_spokes: int = 4) -> list[str]:
+    """Cast-iron V-belt sheave (pulley) with groove rim, rotating spokes, and keyed hub."""
+    spokes = []
+    r_inner = r - 4.2
+    r_hub = max(4.2, r * 0.34)
+    for i in range(n_spokes):
+        ang = i * 2.0 * math.pi / n_spokes
+        x1, y1 = r_hub * math.cos(ang), r_hub * math.sin(ang)
+        x2, y2 = r_inner * math.cos(ang), r_inner * math.sin(ang)
+        spokes.append(
+            f'        <line x1="{fmt(x1)}" y1="{fmt(y1)}" x2="{fmt(x2)}" y2="{fmt(y2)}" '
+            f'stroke="#94a3b8" stroke-width="{fmt(max(2.0, r * 0.14))}" stroke-linecap="round"/>'
+        )
+    return [
+        f'    <g transform="translate({fmt(cx)},{fmt(cy)})">',
+        f'      <circle cx="0" cy="0" r="{fmt(r + 1.4)}" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>',
+        f'      <circle cx="0" cy="0" r="{fmt(r - 1.2)}" fill="#475569" stroke="#0f172a" stroke-width="1.1"/>',
+        f'      <circle cx="0" cy="0" r="{fmt(r_inner)}" fill="#1e293b" stroke="#0f172a" stroke-width="1.0"/>',
+        f'      <g class="{spin_cls}">',
+        *spokes,
+        f'        <circle cx="0" cy="0" r="{fmt(r_hub)}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>',
+        f'        <rect x="{fmt(r_hub * 0.15)}" y="-1.7" width="{fmt(r_hub * 0.65)}" height="3.4" rx="0.6" fill="#0f172a"/>',
+        f'        <circle cx="{fmt(-r_inner * 0.68)}" cy="0" r="1.6" fill="#f8fafc"/>',
+        "      </g>",
+        "    </g>",
+    ]
+
+
+def _belt_loop_path(x1: float, y1: float, r1: float, x2: float, y2: float, r2: float) -> str:
+    """Exact clockwise external-tangent SVG path wrapping around fan sheave (r1 > r2) and motor sheave (r2)."""
+    dx, dy = x2 - x1, y2 - y1
+    dist = math.hypot(dx, dy)
+    theta = math.atan2(dy, dx)
+    alpha = math.acos(max(-1.0, min(1.0, (r1 - r2) / dist)))
+    a_a = theta - alpha
+    a_b = theta + alpha
+    t1a = (x1 + r1 * math.cos(a_a), y1 + r1 * math.sin(a_a))
+    t2a = (x2 + r2 * math.cos(a_a), y2 + r2 * math.sin(a_a))
+    t2b = (x2 + r2 * math.cos(a_b), y2 + r2 * math.sin(a_b))
+    t1b = (x1 + r1 * math.cos(a_b), y1 + r1 * math.sin(a_b))
+    return (
+        f"M {fmt(t1a[0])},{fmt(t1a[1])} "
+        f"L {fmt(t2a[0])},{fmt(t2a[1])} "
+        f"A {fmt(r2)},{fmt(r2)} 0 0 1 {fmt(t2b[0])},{fmt(t2b[1])} "
+        f"L {fmt(t1b[0])},{fmt(t1b[1])} "
+        f"A {fmt(r1)},{fmt(r1)} 0 1 1 {fmt(t1a[0])},{fmt(t1a[1])} Z"
+    )
+
+
 def build_fan_2d_svg(is_return: bool = False) -> str:
     color = "#f59e0b" if is_return else "#38bdf8"
-    kf_spin = "ret2dFanSpin" if is_return else "sup2dFanSpin"
+    kf_fan = "ret2dFanSpin" if is_return else "sup2dFanSpin"
+    kf_mot = "ret2dMotSpin" if is_return else "sup2dMotSpin"
+    kf_belt = "ret2dBeltRun" if is_return else "sup2dBeltRun"
     spin_dir = "-360deg" if is_return else "360deg"
+    belt_from, belt_to = ("0", "18") if is_return else ("18", "0")
+
     style = f"""    .airflow-line {{
       stroke-dasharray: 16 26;
       animation: airFlowMove2d var(--flow-dur, 1.1s) linear infinite;
@@ -400,93 +453,169 @@ def build_fan_2d_svg(is_return: bool = False) -> str:
     .fan-spin {{
       transform-box: view-box;
       transform-origin: 0px 0px;
-      animation: {kf_spin} var(--fan-dur, 1.4s) linear infinite;
+      animation: {kf_fan} var(--fan-dur, 1.4s) linear infinite;
+    }}
+    .motor-spin {{
+      transform-box: view-box;
+      transform-origin: 0px 0px;
+      animation: {kf_mot} calc(var(--fan-dur, 1.4s) * 0.62) linear infinite;
+    }}
+    .belt-run {{
+      stroke-dasharray: 8 10;
+      animation: {kf_belt} calc(var(--fan-dur, 1.4s) * 0.42) linear infinite;
     }}
     @keyframes airFlowMove2d {{
       from {{ stroke-dashoffset: 42; }}
       to   {{ stroke-dashoffset: 0; }}
     }}
-    @keyframes {kf_spin} {{
+    @keyframes {kf_fan} {{
       from {{ transform: rotate(0deg); }}
       to   {{ transform: rotate({spin_dir}); }}
+    }}
+    @keyframes {kf_mot} {{
+      from {{ transform: rotate(0deg); }}
+      to   {{ transform: rotate({spin_dir}); }}
+    }}
+    @keyframes {kf_belt} {{
+      from {{ stroke-dashoffset: {belt_from}; }}
+      to   {{ stroke-dashoffset: {belt_to}; }}
     }}"""
 
     body_parts = [horiz_cutaway_back((140.0, 260.0, 380.0))]
 
-    # Airflow arrows inside chamber
+    # Airflow arrows inside chamber (entering intake side -> discharging tangentially out top of scroll)
     flow = ['  <g id="chamber-airflow" class="airflow-group" fill="none" stroke-linecap="round">']
     if not is_return:
-        # Left -> Right supply airflow
-        for sy, dl in [(196.0, "0s"), (256.0, "-0.35s"), (316.0, "-0.7s")]:
-            flow.extend(arrow_2d((66.0, sy), (132.0, sy), color, dl, True, 3.0, 7.5, "    "))
-        for sy, dl in [(192.0, "-0.15s"), (320.0, "-0.55s")]:
-            flow.extend(arrow_2d((272.0, sy), (442.0, sy), color, dl, True, 3.2, 8.0, "    "))
+        for sy, dl in [(198.0, "0s"), (252.0, "-0.35s"), (306.0, "-0.7s")]:
+            flow.extend(arrow_2d((66.0, sy), (138.0, sy), color, dl, True, 3.0, 7.5, "    "))
+        for sy, dl in [(188.0, "-0.15s"), (218.0, "-0.55s")]:
+            flow.extend(arrow_2d((286.0, sy), (444.0, sy), color, dl, True, 3.2, 8.0, "    "))
     else:
-        # Right -> Left return airflow
-        for sy, dl in [(196.0, "0s"), (256.0, "-0.35s"), (316.0, "-0.7s")]:
-            flow.extend(arrow_2d((446.0, sy), (380.0, sy), color, dl, True, 3.0, 7.5, "    "))
-        for sy, dl in [(192.0, "-0.15s"), (320.0, "-0.55s")]:
-            flow.extend(arrow_2d((240.0, sy), (70.0, sy), color, dl, True, 3.2, 8.0, "    "))
+        for sy, dl in [(198.0, "0s"), (252.0, "-0.35s"), (306.0, "-0.7s")]:
+            flow.extend(arrow_2d((446.0, sy), (374.0, sy), color, dl, True, 3.0, 7.5, "    "))
+        for sy, dl in [(188.0, "-0.15s"), (218.0, "-0.55s")]:
+            flow.extend(arrow_2d((226.0, sy), (68.0, sy), color, dl, True, 3.2, 8.0, "    "))
     flow.append("  </g>")
     body_parts.append("\n".join(flow))
 
-    # Mechanical fan assembly (bulkhead + venturi inlet cone + spinning squirrel-cage wheel + coaxial motor on pedestal)
-    mech = ['  <g id="fan-assembly">']
+    # Belt-driven centrifugal fan geometry (exact mirror between supply and return)
+    cx_f, cy_f = (212.0, 240.0) if not is_return else (300.0, 240.0)
+    cx_m, cy_m = (358.0, 296.0) if not is_return else (154.0, 296.0)
+    r_wheel = 54.0
+    r_f_sheave = 20.5
+    r_m_sheave = 12.5
+
+    mech = ['  <g id="belt-driven-fan-assembly">']
+
+    # Common structural steel vibration-isolated fan/motor skid base on chamber floor (y = 338..355)
+    skid_x0, skid_x1 = (138.0, 410.0) if not is_return else (102.0, 374.0)
+    mech.append(
+        f'    <rect x="{fmt(skid_x0)}" y="340" width="{fmt(skid_x1 - skid_x0)}" height="9" rx="1.5" '
+        f'fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>'
+    )
+    # Vibration isolator springs under skid base
+    for sp_x in (skid_x0 + 18.0, (skid_x0 + skid_x1) * 0.5, skid_x1 - 18.0):
+        mech.append(f'    <rect x="{fmt(sp_x - 8)}" y="349" width="16" height="7" rx="1.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>')
+        mech.append(f'    <line x1="{fmt(sp_x - 6)}" y1="352.5" x2="{fmt(sp_x + 6)}" y2="352.5" stroke="#0f172a" stroke-width="1.1"/>')
+
+    # Centrifugal fan scroll volute housing with tangential horizontal discharge chute
     if not is_return:
-        # Inlet bulkhead on left (x = 142..156), venturi cone opening right toward wheel center (204, 256), motor right (316..406)
-        mech.append(f'    <rect x="140" y="{fmt(I0)}" width="14" height="{fmt(I1 - I0)}" fill="url(#bulkheadBlue)" stroke="#0f172a" stroke-width="1.6"/>')
-        # Tapered venturi inlet ring
-        mech.append('    <polygon points="154,196 174,210 174,302 154,316" fill="#4e7fae" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>')
-        mech.append('    <rect x="154" y="210" width="18" height="92" fill="#090e1a" stroke="#0f172a" stroke-width="1.2"/>')
-        # Spinning squirrel-cage plenum wheel centered at (216, 256)
-        # Side-view wheel drum + front rotating radial impeller ring for crisp 2D motion clarity
-        mech.extend(spinning_impeller_2d(216.0, 256.0, 62.0, 22.0, 12, "fan-spin", reverse=False))
-        # Coaxial drive shaft + coupling
-        mech.append('    <rect x="236" y="249" width="84" height="14" fill="url(#steelV)" stroke="#0f172a" stroke-width="1.4"/>')
-        mech.append('    <rect x="284" y="244" width="14" height="24" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>')
-        # Pedestal stand on chamber floor
-        mech.append(f'    <rect x="316" y="344" width="96" height="12" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>')
-        mech.append('    <rect x="328" y="294" width="18" height="50" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>')
-        mech.append('    <rect x="382" y="294" width="18" height="50" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>')
-        # TEFC Drive Motor body
-        mech.append('    <rect x="318" y="218" width="90" height="76" rx="8" fill="url(#motorBlueV)" stroke="#0f172a" stroke-width="1.8"/>')
-        for fy in (230, 240, 250, 260, 270, 280):
-            mech.append(f'    <line x1="330" y1="{fy}" x2="394" y2="{fy}" stroke="#0f172a" stroke-width="1.6" opacity="0.65"/>')
-        # Motor junction box on top
-        mech.append('    <rect x="348" y="200" width="28" height="18" rx="2" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>')
-        # Rear cooling fan cowl
-        mech.append('    <path d="M 408,224 Q 422,256 408,288 Z" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>')
+        # Scroll volute around (212, 240), radius 64, discharging right at y in [176, 236] out to x = 296
+        scroll_d = (
+            "M 212,176 L 294,176 L 294,234 L 274,234 "
+            "A 64,64 0 1 1 212,176 Z"
+        )
+        chute_flange = '<rect x="290" y="171" width="8" height="68" rx="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="1.4"/>'
+        # Pedestal legs supporting scroll housing onto skid base
+        legs = (
+            '    <polygon points="164,284 182,298 182,340 160,340" fill="#334155" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>\n'
+            '    <polygon points="242,298 260,284 264,340 242,340" fill="#334155" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>'
+        )
     else:
-        # Mirror layout for Return Fan (airflow right -> left): bulkhead at right (358..372), wheel at (296, 256), motor at left (104..194)
-        mech.append(f'    <rect x="358" y="{fmt(I0)}" width="14" height="{fmt(I1 - I0)}" fill="url(#bulkheadBlue)" stroke="#0f172a" stroke-width="1.6"/>')
-        mech.append('    <polygon points="358,196 338,210 338,302 358,316" fill="#4e7fae" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>')
-        mech.append('    <rect x="340" y="210" width="18" height="92" fill="#090e1a" stroke="#0f172a" stroke-width="1.2"/>')
-        mech.extend(spinning_impeller_2d(296.0, 256.0, 62.0, 22.0, 12, "fan-spin", reverse=True))
-        mech.append('    <rect x="192" y="249" width="84" height="14" fill="url(#steelV)" stroke="#0f172a" stroke-width="1.4"/>')
-        mech.append('    <rect x="214" y="244" width="14" height="24" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>')
-        mech.append('    <rect x="100" y="344" width="96" height="12" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>')
-        mech.append('    <rect x="112" y="294" width="18" height="50" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>')
-        mech.append('    <rect x="166" y="294" width="18" height="50" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>')
-        mech.append('    <rect x="104" y="218" width="90" height="76" rx="8" fill="url(#motorBlueV)" stroke="#0f172a" stroke-width="1.8"/>')
-        for fy in (230, 240, 250, 260, 270, 280):
-            mech.append(f'    <line x1="118" y1="{fy}" x2="182" y2="{fy}" stroke="#0f172a" stroke-width="1.6" opacity="0.65"/>')
-        mech.append('    <rect x="136" y="200" width="28" height="18" rx="2" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>')
-        mech.append('    <path d="M 104,224 Q 90,256 104,288 Z" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>')
+        # Mirrored scroll volute around (300, 240), discharging left at y in [176, 236] out to x = 218
+        scroll_d = (
+            "M 300,176 L 218,176 L 218,234 L 238,234 "
+            "A 64,64 0 1 0 300,176 Z"
+        )
+        chute_flange = '<rect x="214" y="171" width="8" height="68" rx="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="1.4"/>'
+        legs = (
+            '    <polygon points="348,284 330,298 330,340 352,340" fill="#334155" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>\n'
+            '    <polygon points="270,298 252,284 248,340 270,340" fill="#334155" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>'
+        )
+
+    mech.append(legs)
+    mech.append(f'    <path d="{scroll_d}" fill="url(#bulkheadBlue)" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>')
+    mech.append(f"    {chute_flange}")
+
+    # Exposed cutaway spinning backward-inclined squirrel-cage fan wheel inside scroll
+    mech.extend(spinning_impeller_2d(cx_f, cy_f, r_wheel, 22.0, 12, "fan-spin", reverse=is_return))
+
+    # Offset TEFC Drive Motor (end-elevation ribbed housing on adjustable tensioning slide rail)
+    # Adjustable motor slide-base rail + tensioning bolt
+    mech.append(
+        f'    <rect x="{fmt(cx_m - 38)}" y="331" width="76" height="9" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>'
+    )
+    bolt_x = (cx_m + 38.0) if not is_return else (cx_m - 48.0)
+    mech.append(f'    <rect x="{fmt(bolt_x)}" y="333.5" width="10" height="4" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.0"/>')
+    # Motor mounting feet
+    mech.append(
+        f'    <polygon points="{fmt(cx_m - 26)},318 {fmt(cx_m - 12)},318 {fmt(cx_m - 18)},331 {fmt(cx_m - 32)},331" '
+        f'fill="#2c5175" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>'
+    )
+    mech.append(
+        f'    <polygon points="{fmt(cx_m + 12)},318 {fmt(cx_m + 26)},318 {fmt(cx_m + 32)},331 {fmt(cx_m + 18)},331" '
+        f'fill="#2c5175" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>'
+    )
+    # Top electrical conduit junction box on TEFC motor
+    jbox_x = (cx_m + 16.0) if not is_return else (cx_m - 34.0)
+    mech.append(
+        f'    <rect x="{fmt(jbox_x)}" y="{fmt(cy_m - 36)}" width="18" height="16" rx="2.5" '
+        f'fill="#475569" stroke="#0f172a" stroke-width="1.4"/>'
+    )
+    # Round ribbed TEFC motor frame (end view parallel to fan shaft)
+    mech.append(f'    <circle cx="{fmt(cx_m)}" cy="{fmt(cy_m)}" r="31" fill="url(#motorBlueV)" stroke="#0f172a" stroke-width="1.8"/>')
+    # Radial cooling fins around motor housing perimeter
+    for k in range(16):
+        ang = k * 2.0 * math.pi / 16.0
+        fx0, fy0 = cx_m + 24.5 * math.cos(ang), cy_m + 24.5 * math.sin(ang)
+        fx1, fy1 = cx_m + 31.0 * math.cos(ang), cy_m + 31.0 * math.sin(ang)
+        mech.append(
+            f'    <line x1="{fmt(fx0)}" y1="{fmt(fy0)}" x2="{fmt(fx1)}" y2="{fmt(fy1)}" '
+            f'stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>'
+        )
+    mech.append(f'    <circle cx="{fmt(cx_m)}" cy="{fmt(cy_m)}" r="23.5" fill="#3b6791" stroke="#0f172a" stroke-width="1.4"/>')
+    mech.append(f'    <circle cx="{fmt(cx_m)}" cy="{fmt(cy_m)}" r="19.0" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>')
+
+    # Foreground V-Belt Drive (exact tangent belt loop + animated cogs + spinning driven & driving sheaves)
+    belt_d = _belt_loop_path(cx_f, cy_f, r_f_sheave, cx_m, cy_m, r_m_sheave)
+    mech.append('    <g id="v-belt-drive">')
+    # Subtle drop shadow behind belt
+    mech.append(f'      <path d="{belt_d}" fill="none" stroke="#020617" stroke-width="8.5" opacity="0.45" stroke-linejoin="round"/>')
+    # Solid dark rubber V-belt body
+    mech.append(f'      <path d="{belt_d}" fill="none" stroke="#1e293b" stroke-width="6.4" stroke-linejoin="round"/>')
+    mech.append(f'      <path d="{belt_d}" fill="none" stroke="#334155" stroke-width="4.2" stroke-linejoin="round"/>')
+    # Animated moving V-belt cogs / rib markings
+    mech.append(f'      <path d="{belt_d}" class="belt-run" fill="none" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="butt"/>')
+    # Large driven fan sheave (concentric with fan wheel) & smaller faster driving motor sheave
+    mech.extend(_pulley_sheave_2d(cx_f, cy_f, r_f_sheave, "fan-spin", n_spokes=4))
+    mech.extend(_pulley_sheave_2d(cx_m, cy_m, r_m_sheave, "motor-spin", n_spokes=3))
+    mech.append("    </g>")
+
     mech.append("  </g>")
     body_parts.append("\n".join(mech))
     body_parts.append(horiz_cutaway_shell())
 
     if is_return:
         return wrap_svg(
-            "2D Elevation HVAC Cutaway — Return Fan",
-            "A 2D orthographic side-elevation cutaway galvanized HVAC duct containing a reverse-flow centrifugal return plenum fan with spinning impeller, coaxial TEFC motor on steel pedestal, and warm-amber return airflow.",
+            "2D Elevation HVAC Cutaway — Belt-Driven Return Fan",
+            "A 2D orthographic side-elevation cutaway galvanized HVAC duct containing a belt-driven reverse-flow centrifugal return fan with spinning squirrel-cage wheel, scroll housing, spoked sheaves, animated V-belt, offset TEFC drive motor on a slide base, and warm-amber return airflow.",
             style,
             "",
             "\n\n".join(body_parts),
         )
     return wrap_svg(
-        "2D Elevation HVAC Cutaway — Supply Fan",
-        "A 2D orthographic side-elevation cutaway galvanized HVAC duct containing a centrifugal supply plenum fan with inlet bulkhead cone, spinning impeller wheel, coaxial TEFC drive motor on steel pedestal, and supply airflow.",
+        "2D Elevation HVAC Cutaway — Belt-Driven Supply Fan",
+        "A 2D orthographic side-elevation cutaway galvanized HVAC duct containing a belt-driven centrifugal supply fan with spinning squirrel-cage wheel, scroll housing, spoked sheaves, animated V-belt, offset TEFC drive motor on a slide base, and supply airflow.",
         style,
         "",
         "\n\n".join(body_parts),

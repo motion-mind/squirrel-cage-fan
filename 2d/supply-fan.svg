@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
-  <title id="title">2D Elevation HVAC Cutaway — Supply Fan</title>
-  <desc id="desc">A 2D orthographic side-elevation cutaway galvanized HVAC duct containing a centrifugal supply plenum fan with inlet bulkhead cone, spinning impeller wheel, coaxial TEFC drive motor on steel pedestal, and supply airflow.</desc>
+  <title id="title">2D Elevation HVAC Cutaway — Belt-Driven Supply Fan</title>
+  <desc id="desc">A 2D orthographic side-elevation cutaway galvanized HVAC duct containing a belt-driven centrifugal supply fan with spinning squirrel-cage wheel, scroll housing, spoked sheaves, animated V-belt, offset TEFC drive motor on a slide base, and supply airflow.</desc>
   <style>
     .airflow-line {
       stroke-dasharray: 16 26;
@@ -11,6 +11,15 @@
       transform-origin: 0px 0px;
       animation: sup2dFanSpin var(--fan-dur, 1.4s) linear infinite;
     }
+    .motor-spin {
+      transform-box: view-box;
+      transform-origin: 0px 0px;
+      animation: sup2dMotSpin calc(var(--fan-dur, 1.4s) * 0.62) linear infinite;
+    }
+    .belt-run {
+      stroke-dasharray: 8 10;
+      animation: sup2dBeltRun calc(var(--fan-dur, 1.4s) * 0.42) linear infinite;
+    }
     @keyframes airFlowMove2d {
       from { stroke-dashoffset: 42; }
       to   { stroke-dashoffset: 0; }
@@ -18,6 +27,14 @@
     @keyframes sup2dFanSpin {
       from { transform: rotate(0deg); }
       to   { transform: rotate(360deg); }
+    }
+    @keyframes sup2dMotSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes sup2dBeltRun {
+      from { stroke-dashoffset: 18; }
+      to   { stroke-dashoffset: 0; }
     }
   </style>
   <defs>
@@ -125,51 +142,102 @@
   </g>
 
   <g id="chamber-airflow" class="airflow-group" fill="none" stroke-linecap="round">
-    <path d="M 66.00,196.00 L 132.00,196.00" stroke="#38bdf8" stroke-width="2.5" opacity="0.24"/>
-    <path d="M 66.00,196.00 L 132.00,196.00" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="3.0"/>
-    <path d="M 124.50,199.90 L 132.00,196.00 L 124.50,192.10" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" opacity="0.90"/>
-    <path d="M 66.00,256.00 L 132.00,256.00" stroke="#38bdf8" stroke-width="2.5" opacity="0.24"/>
-    <path d="M 66.00,256.00 L 132.00,256.00" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="3.0"/>
-    <path d="M 124.50,259.90 L 132.00,256.00 L 124.50,252.10" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" opacity="0.90"/>
-    <path d="M 66.00,316.00 L 132.00,316.00" stroke="#38bdf8" stroke-width="2.5" opacity="0.24"/>
-    <path d="M 66.00,316.00 L 132.00,316.00" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="3.0"/>
-    <path d="M 124.50,319.90 L 132.00,316.00 L 124.50,312.10" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" opacity="0.90"/>
-    <path d="M 272.00,192.00 L 442.00,192.00" stroke="#38bdf8" stroke-width="2.7" opacity="0.24"/>
-    <path d="M 272.00,192.00 L 442.00,192.00" class="airflow-line" style="animation-delay:-0.15s" stroke="#38bdf8" stroke-width="3.2"/>
-    <path d="M 434.00,196.16 L 442.00,192.00 L 434.00,187.84" stroke="#38bdf8" stroke-width="2.7" stroke-linejoin="round" opacity="0.90"/>
-    <path d="M 272.00,320.00 L 442.00,320.00" stroke="#38bdf8" stroke-width="2.7" opacity="0.24"/>
-    <path d="M 272.00,320.00 L 442.00,320.00" class="airflow-line" style="animation-delay:-0.55s" stroke="#38bdf8" stroke-width="3.2"/>
-    <path d="M 434.00,324.16 L 442.00,320.00 L 434.00,315.84" stroke="#38bdf8" stroke-width="2.7" stroke-linejoin="round" opacity="0.90"/>
+    <path d="M 66.00,198.00 L 138.00,198.00" stroke="#38bdf8" stroke-width="2.5" opacity="0.24"/>
+    <path d="M 66.00,198.00 L 138.00,198.00" class="airflow-line" style="animation-delay:0s" stroke="#38bdf8" stroke-width="3.0"/>
+    <path d="M 130.50,201.90 L 138.00,198.00 L 130.50,194.10" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" opacity="0.90"/>
+    <path d="M 66.00,252.00 L 138.00,252.00" stroke="#38bdf8" stroke-width="2.5" opacity="0.24"/>
+    <path d="M 66.00,252.00 L 138.00,252.00" class="airflow-line" style="animation-delay:-0.35s" stroke="#38bdf8" stroke-width="3.0"/>
+    <path d="M 130.50,255.90 L 138.00,252.00 L 130.50,248.10" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" opacity="0.90"/>
+    <path d="M 66.00,306.00 L 138.00,306.00" stroke="#38bdf8" stroke-width="2.5" opacity="0.24"/>
+    <path d="M 66.00,306.00 L 138.00,306.00" class="airflow-line" style="animation-delay:-0.7s" stroke="#38bdf8" stroke-width="3.0"/>
+    <path d="M 130.50,309.90 L 138.00,306.00 L 130.50,302.10" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" opacity="0.90"/>
+    <path d="M 286.00,188.00 L 444.00,188.00" stroke="#38bdf8" stroke-width="2.7" opacity="0.24"/>
+    <path d="M 286.00,188.00 L 444.00,188.00" class="airflow-line" style="animation-delay:-0.15s" stroke="#38bdf8" stroke-width="3.2"/>
+    <path d="M 436.00,192.16 L 444.00,188.00 L 436.00,183.84" stroke="#38bdf8" stroke-width="2.7" stroke-linejoin="round" opacity="0.90"/>
+    <path d="M 286.00,218.00 L 444.00,218.00" stroke="#38bdf8" stroke-width="2.7" opacity="0.24"/>
+    <path d="M 286.00,218.00 L 444.00,218.00" class="airflow-line" style="animation-delay:-0.55s" stroke="#38bdf8" stroke-width="3.2"/>
+    <path d="M 436.00,222.16 L 444.00,218.00 L 436.00,213.84" stroke="#38bdf8" stroke-width="2.7" stroke-linejoin="round" opacity="0.90"/>
   </g>
 
-  <g id="fan-assembly">
-    <rect x="140" y="156.00" width="14" height="200.00" fill="url(#bulkheadBlue)" stroke="#0f172a" stroke-width="1.6"/>
-    <polygon points="154,196 174,210 174,302 154,316" fill="#4e7fae" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
-    <rect x="154" y="210" width="18" height="92" fill="#090e1a" stroke="#0f172a" stroke-width="1.2"/>
-    <g transform="translate(216.00,256.00)">
-      <circle cx="0" cy="0" r="66.00" fill="#0b1120" stroke="#334155" stroke-width="2.0"/>
+  <g id="belt-driven-fan-assembly">
+    <rect x="138.00" y="340" width="272.00" height="9" rx="1.5" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="148.00" y="349" width="16" height="7" rx="1.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+    <line x1="150.00" y1="352.5" x2="162.00" y2="352.5" stroke="#0f172a" stroke-width="1.1"/>
+    <rect x="266.00" y="349" width="16" height="7" rx="1.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+    <line x1="268.00" y1="352.5" x2="280.00" y2="352.5" stroke="#0f172a" stroke-width="1.1"/>
+    <rect x="384.00" y="349" width="16" height="7" rx="1.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+    <line x1="386.00" y1="352.5" x2="398.00" y2="352.5" stroke="#0f172a" stroke-width="1.1"/>
+    <polygon points="164,284 182,298 182,340 160,340" fill="#334155" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+    <polygon points="242,298 260,284 264,340 242,340" fill="#334155" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M 212,176 L 294,176 L 294,234 L 274,234 A 64,64 0 1 1 212,176 Z" fill="url(#bulkheadBlue)" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="290" y="171" width="8" height="68" rx="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="1.4"/>
+    <g transform="translate(212.00,240.00)">
+      <circle cx="0" cy="0" r="58.00" fill="#0b1120" stroke="#334155" stroke-width="2.0"/>
       <g class="fan-spin">
-        <circle cx="0" cy="0" r="63.50" fill="none" stroke="#94a3b8" stroke-width="3.2"/>
-        <path d="M 22.00,0.00 Q 44.01,-10.97 54.74,-29.11 L 59.29,-18.13 Q 45.32,-1.94 21.67,3.78 Z M 19.05,11.00 Q 43.60,12.50 61.96,2.16 L 60.41,13.95 Q 40.22,20.98 16.88,14.11 Z M 11.00,19.05 Q 31.51,32.63 52.58,32.85 L 45.34,42.28 Q 24.34,38.28 7.56,20.66 Z M 0.00,22.00 Q 10.97,44.01 29.11,54.74 L 18.13,59.29 Q 1.94,45.32 -3.78,21.67 Z M -11.00,19.05 Q -12.50,43.60 -2.16,61.96 L -13.95,60.41 Q -20.98,40.22 -14.11,16.88 Z M -19.05,11.00 Q -32.63,31.51 -32.85,52.58 L -42.28,45.34 Q -38.28,24.34 -20.66,7.56 Z M -22.00,0.00 Q -44.01,10.97 -54.74,29.11 L -59.29,18.13 Q -45.32,1.94 -21.67,-3.78 Z M -19.05,-11.00 Q -43.60,-12.50 -61.96,-2.16 L -60.41,-13.95 Q -40.22,-20.98 -16.88,-14.11 Z M -11.00,-19.05 Q -31.51,-32.63 -52.58,-32.85 L -45.34,-42.28 Q -24.34,-38.28 -7.56,-20.66 Z M 0.00,-22.00 Q -10.97,-44.01 -29.11,-54.74 L -18.13,-59.29 Q -1.94,-45.32 3.78,-21.67 Z M 11.00,-19.05 Q 12.50,-43.60 2.16,-61.96 L 13.95,-60.41 Q 20.98,-40.22 14.11,-16.88 Z M 19.05,-11.00 Q 32.63,-31.51 32.85,-52.58 L 42.28,-45.34 Q 38.28,-24.34 20.66,-7.56 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="0" cy="0" r="55.50" fill="none" stroke="#94a3b8" stroke-width="3.2"/>
+        <path d="M 22.00,0.00 Q 39.82,-9.93 47.68,-25.35 L 51.64,-15.79 Q 41.00,-1.75 21.67,3.78 Z M 19.05,11.00 Q 39.45,11.31 53.97,1.88 L 52.62,12.15 Q 36.39,18.98 16.88,14.11 Z M 11.00,19.05 Q 28.51,29.52 45.79,28.62 L 39.49,36.83 Q 22.02,34.63 7.56,20.66 Z M 0.00,22.00 Q 9.93,39.82 25.35,47.68 L 15.79,51.64 Q 1.75,41.00 -3.78,21.67 Z M -11.00,19.05 Q -11.31,39.45 -1.88,53.97 L -12.15,52.62 Q -18.98,36.39 -14.11,16.88 Z M -19.05,11.00 Q -29.52,28.51 -28.62,45.79 L -36.83,39.49 Q -34.63,22.02 -20.66,7.56 Z M -22.00,0.00 Q -39.82,9.93 -47.68,25.35 L -51.64,15.79 Q -41.00,1.75 -21.67,-3.78 Z M -19.05,-11.00 Q -39.45,-11.31 -53.97,-1.88 L -52.62,-12.15 Q -36.39,-18.98 -16.88,-14.11 Z M -11.00,-19.05 Q -28.51,-29.52 -45.79,-28.62 L -39.49,-36.83 Q -22.02,-34.63 -7.56,-20.66 Z M 0.00,-22.00 Q -9.93,-39.82 -25.35,-47.68 L -15.79,-51.64 Q -1.75,-41.00 3.78,-21.67 Z M 11.00,-19.05 Q 11.31,-39.45 1.88,-53.97 L 12.15,-52.62 Q 18.98,-36.39 14.11,-16.88 Z M 19.05,-11.00 Q 29.52,-28.51 28.62,-45.79 L 36.83,-39.49 Q 34.63,-22.02 20.66,-7.56 Z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
         <circle cx="0" cy="0" r="23.50" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
         <circle cx="0" cy="0" r="10.56" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>
         <rect x="2.64" y="-2.2" width="7.48" height="4.4" rx="0.8" fill="#0f172a"/>
       </g>
     </g>
-    <rect x="236" y="249" width="84" height="14" fill="url(#steelV)" stroke="#0f172a" stroke-width="1.4"/>
-    <rect x="284" y="244" width="14" height="24" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>
-    <rect x="316" y="344" width="96" height="12" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
-    <rect x="328" y="294" width="18" height="50" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>
-    <rect x="382" y="294" width="18" height="50" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>
-    <rect x="318" y="218" width="90" height="76" rx="8" fill="url(#motorBlueV)" stroke="#0f172a" stroke-width="1.8"/>
-    <line x1="330" y1="230" x2="394" y2="230" stroke="#0f172a" stroke-width="1.6" opacity="0.65"/>
-    <line x1="330" y1="240" x2="394" y2="240" stroke="#0f172a" stroke-width="1.6" opacity="0.65"/>
-    <line x1="330" y1="250" x2="394" y2="250" stroke="#0f172a" stroke-width="1.6" opacity="0.65"/>
-    <line x1="330" y1="260" x2="394" y2="260" stroke="#0f172a" stroke-width="1.6" opacity="0.65"/>
-    <line x1="330" y1="270" x2="394" y2="270" stroke="#0f172a" stroke-width="1.6" opacity="0.65"/>
-    <line x1="330" y1="280" x2="394" y2="280" stroke="#0f172a" stroke-width="1.6" opacity="0.65"/>
-    <rect x="348" y="200" width="28" height="18" rx="2" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
-    <path d="M 408,224 Q 422,256 408,288 Z" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>
+    <rect x="320.00" y="331" width="76" height="9" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
+    <rect x="396.00" y="333.5" width="10" height="4" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.0"/>
+    <polygon points="332.00,318 346.00,318 340.00,331 326.00,331" fill="#2c5175" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+    <polygon points="370.00,318 384.00,318 390.00,331 376.00,331" fill="#2c5175" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="374.00" y="260.00" width="18" height="16" rx="2.5" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
+    <circle cx="358.00" cy="296.00" r="31" fill="url(#motorBlueV)" stroke="#0f172a" stroke-width="1.8"/>
+    <line x1="382.50" y1="296.00" x2="389.00" y2="296.00" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="380.64" y1="305.38" x2="386.64" y2="307.86" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="375.32" y1="313.32" x2="379.92" y2="317.92" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="367.38" y1="318.64" x2="369.86" y2="324.64" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="358.00" y1="320.50" x2="358.00" y2="327.00" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="348.62" y1="318.64" x2="346.14" y2="324.64" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="340.68" y1="313.32" x2="336.08" y2="317.92" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="335.36" y1="305.38" x2="329.36" y2="307.86" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="333.50" y1="296.00" x2="327.00" y2="296.00" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="335.36" y1="286.62" x2="329.36" y2="284.14" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="340.68" y1="278.68" x2="336.08" y2="274.08" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="348.62" y1="273.36" x2="346.14" y2="267.36" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="358.00" y1="271.50" x2="358.00" y2="265.00" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="367.38" y1="273.36" x2="369.86" y2="267.36" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="375.32" y1="278.68" x2="379.92" y2="274.08" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <line x1="380.64" y1="286.62" x2="386.64" y2="284.14" stroke="#0f172a" stroke-width="1.6" opacity="0.62"/>
+    <circle cx="358.00" cy="296.00" r="23.5" fill="#3b6791" stroke="#0f172a" stroke-width="1.4"/>
+    <circle cx="358.00" cy="296.00" r="19.0" fill="#1e293b" stroke="#475569" stroke-width="1.0"/>
+    <g id="v-belt-drive">
+      <path d="M 220.31,221.26 L 363.07,284.57 A 12.50,12.50 0 0 1 354.13,307.88 L 205.65,259.49 A 20.50,20.50 0 1 1 220.31,221.26 Z" fill="none" stroke="#020617" stroke-width="8.5" opacity="0.45" stroke-linejoin="round"/>
+      <path d="M 220.31,221.26 L 363.07,284.57 A 12.50,12.50 0 0 1 354.13,307.88 L 205.65,259.49 A 20.50,20.50 0 1 1 220.31,221.26 Z" fill="none" stroke="#1e293b" stroke-width="6.4" stroke-linejoin="round"/>
+      <path d="M 220.31,221.26 L 363.07,284.57 A 12.50,12.50 0 0 1 354.13,307.88 L 205.65,259.49 A 20.50,20.50 0 1 1 220.31,221.26 Z" fill="none" stroke="#334155" stroke-width="4.2" stroke-linejoin="round"/>
+      <path d="M 220.31,221.26 L 363.07,284.57 A 12.50,12.50 0 0 1 354.13,307.88 L 205.65,259.49 A 20.50,20.50 0 1 1 220.31,221.26 Z" class="belt-run" fill="none" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="butt"/>
+    <g transform="translate(212.00,240.00)">
+      <circle cx="0" cy="0" r="21.90" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>
+      <circle cx="0" cy="0" r="19.30" fill="#475569" stroke="#0f172a" stroke-width="1.1"/>
+      <circle cx="0" cy="0" r="16.30" fill="#1e293b" stroke="#0f172a" stroke-width="1.0"/>
+      <g class="fan-spin">
+        <line x1="6.97" y1="0.00" x2="16.30" y2="0.00" stroke="#94a3b8" stroke-width="2.87" stroke-linecap="round"/>
+        <line x1="0.00" y1="6.97" x2="0.00" y2="16.30" stroke="#94a3b8" stroke-width="2.87" stroke-linecap="round"/>
+        <line x1="-6.97" y1="0.00" x2="-16.30" y2="0.00" stroke="#94a3b8" stroke-width="2.87" stroke-linecap="round"/>
+        <line x1="0.00" y1="-6.97" x2="0.00" y2="-16.30" stroke="#94a3b8" stroke-width="2.87" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="6.97" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+        <rect x="1.05" y="-1.7" width="4.53" height="3.4" rx="0.6" fill="#0f172a"/>
+        <circle cx="-11.08" cy="0" r="1.6" fill="#f8fafc"/>
+      </g>
+    </g>
+    <g transform="translate(358.00,296.00)">
+      <circle cx="0" cy="0" r="13.90" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>
+      <circle cx="0" cy="0" r="11.30" fill="#475569" stroke="#0f172a" stroke-width="1.1"/>
+      <circle cx="0" cy="0" r="8.30" fill="#1e293b" stroke="#0f172a" stroke-width="1.0"/>
+      <g class="motor-spin">
+        <line x1="4.25" y1="0.00" x2="8.30" y2="0.00" stroke="#94a3b8" stroke-width="2.00" stroke-linecap="round"/>
+        <line x1="-2.13" y1="3.68" x2="-4.15" y2="7.19" stroke="#94a3b8" stroke-width="2.00" stroke-linecap="round"/>
+        <line x1="-2.13" y1="-3.68" x2="-4.15" y2="-7.19" stroke="#94a3b8" stroke-width="2.00" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="4.25" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+        <rect x="0.64" y="-1.7" width="2.76" height="3.4" rx="0.6" fill="#0f172a"/>
+        <circle cx="-5.64" cy="0" r="1.6" fill="#f8fafc"/>
+      </g>
+    </g>
+    </g>
   </g>
 
   <g id="duct-shell">
