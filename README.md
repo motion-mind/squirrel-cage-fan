@@ -1,6 +1,6 @@
 # HVAC AHU Cutaway Elements (Animated SVG — 3D Isometric & 2D Elevation)
 
-A modular collection of **40 standalone, square (`512×512`) vector illustrations** of Air Handler Unit (AHU) and VAV cutaway ductwork components — available in both **30° 3D Isometric (20 elements)** and **2D Orthographic Side-Elevation (20 elements)** sets, with pure CSS animations, standardized edge-to-edge companion flanges, and transparent backgrounds.
+A modular collection of **42 standalone, square (`512×512`) vector illustrations** of Air Handler Unit (AHU) and VAV cutaway ductwork components — available in both **30° 3D Isometric (21 elements)** and **2D Orthographic Side-Elevation (21 elements)** sets, with pure CSS animations, standardized edge-to-edge companion flanges, and transparent backgrounds.
 
 <p align="center">
   <img src="./supply-fan.svg" alt="3D Isometric Supply Fan" width="180" height="180" />
@@ -16,6 +16,7 @@ A modular collection of **40 standalone, square (`512×512`) vector illustration
 | **Supply Fan** | [`supply-fan.svg`](supply-fan.svg) | Animated | Exposed inline centrifugal supply fan wheel, inlet bulkhead cone, coaxial TEFC drive motor, and airflow |
 | **Cold Coil** | [`cold-coil.svg`](cold-coil.svg) | Animated | Multi-row chilled-water finned cooling coil, blue chilled-water piping, condensate drain pan with falling drips, and warm→cool airflow |
 | **Reheat / Preheat Coil** | [`reheat-coil.svg`](reheat-coil.svg) | Animated | Multi-row hot-water/steam finned heating coil, copper U-bends, top headers with red valve, rising heat shimmer, and cool→warm airflow |
+| **Steam Humidifier** | [`steam-humidifier.svg`](steam-humidifier.svg) | Animated | Multi-tube stainless steam dispersion manifold with brass nozzles, billowing steam plumes, top modulating steam valve & PSI gauge, and steam-trap drain |
 | **Louvered Damper** | [`louvered-damper.svg`](louvered-damper.svg) | Animated | Parallel-blade modulating airfoil louver damper with external crank linkage, top rotary actuator, and synchronized airflow |
 | **Vertical Louvered Damper** | [`vertical-louvered-damper.svg`](vertical-louvered-damper.svg) | Animated | Vertical-duct modulating parallel-blade louver damper with external crank linkage, side rotary actuator, and vertical airflow |
 | **Filters** | [`filter-bank.svg`](filter-bank.svg) | Static | Modular deep-pleated MERV air filter rack with side-access pull handles and top differential pressure gauge |
@@ -36,13 +37,14 @@ A modular collection of **40 standalone, square (`512×512`) vector illustration
 
 ## 2D Elevation Catalog (`2d/`)
 
-All 20 2D side-elevation cutaway tiles share a canonical `512×512` rectangular grid (horizontal ducts span `x = 0..512`, `y = 144..368`; vertical ducts span `y = 0..512`, `x = 144..368`) with flush `14 px` bolted companion end flanges so tiles butt together seamlessly edge-to-edge in any AHU/VAV schematic.
+All 21 2D side-elevation cutaway tiles share a canonical `512×512` rectangular grid (horizontal ducts span `x = 0..512`, `y = 144..368`; vertical ducts span `y = 0..512`, `x = 144..368`) with flush `14 px` bolted companion end flanges so tiles butt together seamlessly edge-to-edge in any AHU/VAV schematic.
 
 | Element | File | Animation | Description |
 | :--- | :--- | :---: | :--- |
 | **Supply Fan** | [`2d/supply-fan.svg`](2d/supply-fan.svg) | Animated | Side-elevation centrifugal supply fan with backward-inclined spinning wheel, inlet bulkhead cone, coaxial TEFC motor, and airflow |
 | **Cold Coil** | [`2d/cold-coil.svg`](2d/cold-coil.svg) | Animated | Chilled-water finned cooling coil bank, blue chilled-water headers & valve, condensate drain pan with falling drips, and warm→cool airflow |
 | **Reheat / Preheat Coil** | [`2d/reheat-coil.svg`](2d/reheat-coil.svg) | Animated | Hot-water/steam finned heating coil, copper U-bends, top headers with red valve, rising heat shimmer, and cool→warm airflow |
+| **Steam Humidifier** | [`2d/steam-humidifier.svg`](2d/steam-humidifier.svg) | Animated | Stainless steam dispersion manifold with brass nozzles, billowing steam plumes, top modulating steam control valve & PSI gauge, and steam-trap drain |
 | **Louvered Damper** | [`2d/louvered-damper.svg`](2d/louvered-damper.svg) | Animated | Horizontal duct modulating 90° parallel-blade airfoil louvers, linked crank bar, top rotary actuator, and synchronized airflow |
 | **Vertical Louvered Damper** | [`2d/vertical-louvered-damper.svg`](2d/vertical-louvered-damper.svg) | Animated | Vertical duct modulating 90° parallel-blade louvers with external linkage, side rotary actuator, and downward airflow |
 | **Filters** | [`2d/filter-bank.svg`](2d/filter-bank.svg) | Static | Deep-pleated MERV filter bank rack with pull handles and top differential pressure gauge |
@@ -64,8 +66,8 @@ All 20 2D side-elevation cutaway tiles share a canonical `512×512` rectangular 
 ## Highlights
 
 - **Pure CSS-animated SVGs** — zero JavaScript required; works in browsers, `<img>` tags, Markdown/READMEs, and web apps.
-- **Two complete matching perspectives** — 20 mathematically projected 30° isometric tiles at repo root plus 20 edge-to-edge 2D orthographic side-elevation tiles in [`2d/`](2d/), sharing identical styling, galvanized shading, bolted flanges, and CSS variables.
-- **Interactive gallery** — open [`index.html`](index.html) locally (or via GitHub Pages: `#3d` / `#2d`) to switch between **3D Isometric (20)** and **2D Elevation (20)**, pause/resume animations, adjust playback speed, toggle airflow indicators, copy SVG markup, or download individual files.
+- **Two complete matching perspectives** — 21 mathematically projected 30° isometric tiles at repo root plus 21 edge-to-edge 2D orthographic side-elevation tiles in [`2d/`](2d/), sharing identical styling, galvanized shading, bolted flanges, and CSS variables.
+- **Interactive gallery** — open [`index.html`](index.html) locally (or via GitHub Pages: `#3d` / `#2d`) to switch between **3D Isometric (21)** and **2D Elevation (21)**, pause/resume animations, adjust playback speed, toggle airflow indicators, copy SVG markup, or download individual files.
 
 ## Usage
 
@@ -98,13 +100,13 @@ svg {
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/generate-svg.ps1
 ```
 
-- All 19 additional 3D AHU elements are generated by [`scripts/generate-elements.py`](scripts/generate-elements.py) (standard Python 3, no external dependencies):
+- All 20 additional 3D AHU elements are generated by [`scripts/generate-elements.py`](scripts/generate-elements.py) (standard Python 3, no external dependencies):
 
 ```bash
 python3 scripts/generate-elements.py
 ```
 
-- All 20 2D elevation AHU elements in [`2d/`](2d/) are generated by [`scripts/generate-2d-elements.py`](scripts/generate-2d-elements.py) (standard Python 3, no external dependencies):
+- All 21 2D elevation AHU elements in [`2d/`](2d/) are generated by [`scripts/generate-2d-elements.py`](scripts/generate-2d-elements.py) (standard Python 3, no external dependencies):
 
 ```bash
 python3 scripts/generate-2d-elements.py

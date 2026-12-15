@@ -1555,12 +1555,177 @@ def build_temp_humidity_probe_2d_svg() -> str:
     )
 
 
+def build_steam_humidifier_2d_svg() -> str:
+    """Build a 2D orthographic side-elevation cutaway with an animated steam dispersion humidifier."""
+    style = """    .airflow-line {
+      stroke-dasharray: 16 26;
+      animation: airFlowMove2d var(--flow-dur, 1.1s) linear infinite;
+    }
+    .steam-plume {
+      animation: steamDrift2d var(--fan-dur, 2.2s) ease-out infinite;
+    }
+    .steam-wisp {
+      stroke-dasharray: 12 18;
+      animation: steamWisp2d var(--flow-dur, 1.2s) linear infinite;
+    }
+    @keyframes airFlowMove2d {
+      from { stroke-dashoffset: 42; }
+      to   { stroke-dashoffset: 0; }
+    }
+    @keyframes steamDrift2d {
+      0%   { transform: translate(0px, 0px) scale(0.55); opacity: 0; }
+      18%  { opacity: 0.84; }
+      68%  { opacity: 0.48; }
+      100% { transform: translate(118px, -10px) scale(1.30); opacity: 0; }
+    }
+    @keyframes steamWisp2d {
+      from { stroke-dashoffset: 30; }
+      to   { stroke-dashoffset: 0; }
+    }"""
+
+    extra_defs = """    <linearGradient id="brassValve2d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+    <linearGradient id="steamActuator2d" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <radialGradient id="steamPuff2d" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.74"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="chamberClip2d">
+      <rect x="58" y="156" width="396" height="200"/>
+    </clipPath>"""
+
+    parts = [horiz_cutaway_back((145.0, 367.0))]
+
+    # Upstream neutral airflow & downstream humidified aqua-cyan airflow
+    flow = ['  <g id="chamber-airflow" class="airflow-group" fill="none" stroke-linecap="round">']
+    for sy, dl in [(190.0, "0s"), (256.0, "-0.35s"), (318.0, "-0.7s")]:
+        flow.extend(arrow_2d((66.0, sy), (180.0, sy), "#94a3b8", dl, True, 3.0, 7.5, "    "))
+        flow.extend(arrow_2d((314.0, sy), (446.0, sy), "#38bdf8", dl, True, 3.2, 8.0, "    "))
+    flow.append("  </g>")
+    parts.append("\n".join(flow))
+
+    # Stainless steam dispersion manifold & nozzles inside cutaway chamber (x around 204..228)
+    man = ['  <g id="steam-dispersion-manifold">']
+    # Top and bottom stainless mounting flanges inside duct
+    man.append('    <rect x="192" y="156" width="42" height="8" rx="1.5" fill="#64748b" stroke="#0f172a" stroke-width="1.4"/>')
+    # Stainless condensate drip pan at floor of duct
+    man.append('    <polygon points="184,340 248,340 242,355 190,355" fill="#94a3b8" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>')
+    man.append('    <rect x="192" y="347" width="48" height="5" fill="#475569" opacity="0.8"/>')
+
+    # Main vertical stainless steam header pipe (x in [198, 214], y in [164, 340])
+    man.append('    <rect x="198" y="164" width="16" height="176" fill="url(#steelH)" stroke="#0f172a" stroke-width="1.8"/>')
+    man.append('    <line x1="203" y1="168" x2="203" y2="336" stroke="#ffffff" stroke-width="2.0" opacity="0.72" stroke-linecap="round"/>')
+    # Secondary parallel dispersion tube (x in [218, 228]) with tie collars
+    man.append('    <rect x="218" y="172" width="10" height="160" rx="3" fill="url(#steelH)" stroke="#0f172a" stroke-width="1.6"/>')
+    for cy_tie in (184, 256, 322):
+        man.append(f'    <rect x="212" y="{cy_tie - 4}" width="8" height="8" fill="#64748b" stroke="#0f172a" stroke-width="1.1"/>')
+
+    # Five brass steam injection nozzles mounted along downstream (+X) edge of dispersion header
+    nozzle_ys = (184.0, 218.0, 252.0, 286.0, 320.0)
+    for ny in nozzle_ys:
+        # Collar + tapered brass nozzle pointing right
+        man.append(
+            f'    <polygon points="228,{fmt(ny - 4.5)} 241,{fmt(ny - 2.6)} 241,{fmt(ny + 2.6)} 228,{fmt(ny + 4.5)}" '
+            f'fill="url(#brassValve2d)" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round"/>'
+        )
+        man.append(f'    <circle cx="241" cy="{fmt(ny)}" r="2.0" fill="#fef9c3" stroke="#0f172a" stroke-width="0.7"/>')
+    man.append("  </g>")
+    parts.append("\n".join(man))
+
+    # Animated billowing steam plumes & wavy vapor wisps downstream of nozzles
+    steam = ['  <g id="steam-plumes" class="airflow-group" clip-path="url(#chamberClip2d)">']
+    for idx, ny in enumerate(nozzle_ys):
+        dl_w = f"{-((idx * 0.24) % 1.2):.2f}s"
+        w_d = f"M 244,{fmt(ny)} C 276,{fmt(ny - 10)} 308,{fmt(ny + 10)} 348,{fmt(ny - 4)} T 410,{fmt(ny - 6)}"
+        steam.append(
+            f'    <path d="{w_d}" class="steam-wisp" style="animation-delay:{dl_w}" '
+            f'fill="none" stroke="#e0f2fe" stroke-width="2.6" stroke-linecap="round" opacity="0.80"/>'
+        )
+        # Two staggered billowing steam puffs per nozzle row
+        for p_idx, (rx, ry, extra_dl) in enumerate([(18.0, 12.0, 0.0), (15.5, 10.5, 1.1)]):
+            dl_p = f"{-((idx * 0.36 + extra_dl) % 2.2):.2f}s"
+            steam.append(
+                f'    <g transform="translate(250,{fmt(ny)})">'
+                f'<g class="steam-plume" style="animation-delay:{dl_p}">'
+                f'<ellipse cx="0" cy="0" rx="{fmt(rx)}" ry="{fmt(ry)}" fill="url(#steamPuff2d)"/>'
+                f'<ellipse cx="10" cy="-4" rx="{fmt(rx * 0.72)}" ry="{fmt(ry * 0.75)}" fill="url(#steamPuff2d)"/>'
+                f'<ellipse cx="-5" cy="4" rx="{fmt(rx * 0.64)}" ry="{fmt(ry * 0.66)}" fill="url(#steamPuff2d)"/>'
+                f"</g></g>"
+            )
+    steam.append("  </g>")
+    parts.append("\n".join(steam))
+
+    # Foreground galvanized duct shell
+    parts.append(horiz_cutaway_shell())
+
+    # External top steam supply riser, brass modulating control valve, green actuator & pressure gauge
+    # + bottom condensate steam-trap drain
+    ext = ['  <g id="steam-valve-and-trap">']
+    vx = 206.0
+    # Top duct penetration collar + stainless riser pipe
+    ext.append(f'    <rect x="{fmt(vx - 12)}" y="136" width="24" height="8" rx="1.5" fill="#64748b" stroke="#0f172a" stroke-width="1.4"/>')
+    ext.append(f'    <rect x="{fmt(vx - 7)}" y="52" width="14" height="84" fill="url(#steelH)" stroke="#0f172a" stroke-width="1.6"/>')
+    ext.append(f'    <rect x="{fmt(vx - 11)}" y="46" width="22" height="10" rx="2" fill="url(#steelH)" stroke="#0f172a" stroke-width="1.4"/>')
+    # Steam supply flow badge at top (y = 32)
+    ext.append(f'    <circle cx="{fmt(vx)}" cy="32" r="10.5" fill="#059669" stroke="#0f172a" stroke-width="1.4"/>')
+    ext.append(f'    <path d="M {fmt(vx)},26 L {fmt(vx)},38 M {fmt(vx - 4)},34 L {fmt(vx)},38 L {fmt(vx + 4)},34" fill="none" stroke="#f8fafc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>')
+
+    # Brass modulating steam control valve body on riser (y in [82, 112])
+    ext.append(f'    <rect x="{fmt(vx - 12)}" y="84" width="24" height="26" rx="4" fill="url(#brassValve2d)" stroke="#0f172a" stroke-width="1.6"/>')
+    ext.append(f'    <rect x="{fmt(vx - 15)}" y="80" width="30" height="6" rx="1.5" fill="#ca8a04" stroke="#0f172a" stroke-width="1.2"/>')
+    ext.append(f'    <rect x="{fmt(vx - 15)}" y="108" width="30" height="6" rx="1.5" fill="#ca8a04" stroke="#0f172a" stroke-width="1.2"/>')
+
+    # Modulating electric steam actuator mounted to right of valve (x in [234, 294], y in [74, 118])
+    ext.append('    <rect x="218" y="92" width="18" height="10" fill="#64748b" stroke="#0f172a" stroke-width="1.4"/>')
+    ext.append('    <rect x="234" y="74" width="60" height="44" rx="6" fill="url(#steamActuator2d)" stroke="#0f172a" stroke-width="1.8"/>')
+    ext.append('    <rect x="241" y="81" width="46" height="18" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1.1"/>')
+    ext.append('    <text x="264" y="94" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700" fill="#a7f3d0" text-anchor="middle">STEAM</text>')
+    ext.append('    <circle cx="250" cy="108" r="3.4" fill="#fef08a" stroke="#0f172a" stroke-width="0.9"/>')
+    ext.append('    <rect x="259" y="105" width="24" height="6" rx="2" fill="#064e3b" stroke="#0f172a" stroke-width="0.9"/>')
+
+    # Compact steam pressure gauge tee'd off left side of riser (x = 166, y = 76)
+    ext.append('    <line x1="199" y1="76" x2="176" y2="76" stroke="#0f172a" stroke-width="5.2" stroke-linecap="round"/>')
+    ext.append('    <line x1="199" y1="76" x2="176" y2="76" stroke="#eab308" stroke-width="2.8" stroke-linecap="round"/>')
+    ext.append('    <circle cx="164" cy="76" r="15" fill="#475569" stroke="#0f172a" stroke-width="1.6"/>')
+    ext.append('    <circle cx="164" cy="76" r="11.5" fill="#f8fafc" stroke="#334155" stroke-width="1.0"/>')
+    ext.append('    <path d="M 156,79 A 8.5,8.5 0 0 1 172,79" fill="none" stroke="#94a3b8" stroke-width="1.5"/>')
+    ext.append('    <line x1="164" y1="76" x2="170" y2="69" stroke="#dc2626" stroke-width="1.9" stroke-linecap="round"/>')
+    ext.append('    <circle cx="164" cy="76" r="2.0" fill="#0f172a"/>')
+
+    # Bottom condensate steam-trap drain below duct wall (y in [368, 424])
+    ext.append('    <rect x="208" y="368" width="16" height="24" fill="url(#steelH)" stroke="#0f172a" stroke-width="1.6"/>')
+    ext.append('    <rect x="204" y="368" width="24" height="7" rx="1.5" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>')
+    ext.append('    <path d="M 216,392 L 216,408 Q 216,420 230,420 Q 244,420 244,408 L 244,402 L 266,402" fill="none" stroke="#0f172a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>')
+    ext.append('    <path d="M 216,392 L 216,408 Q 216,420 230,420 Q 244,420 244,408 L 244,402 L 266,402" fill="none" stroke="#94a3b8" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>')
+    # Brass steam trap canister on drain line
+    ext.append('    <rect x="207" y="388" width="18" height="14" rx="4" fill="url(#brassValve2d)" stroke="#0f172a" stroke-width="1.4"/>')
+    ext.append("  </g>")
+    parts.append("\n".join(ext))
+
+    return wrap_svg(
+        "2D Elevation HVAC Cutaway — Steam Humidifier",
+        "A 2D orthographic side-elevation cutaway galvanized HVAC duct containing a stainless-steel steam dispersion humidifier manifold with brass nozzles, billowing animated steam plumes, top modulating steam control valve with actuator and pressure gauge, condensate steam trap, and humidified airflow.",
+        style,
+        extra_defs,
+        "\n\n".join(parts),
+    )
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     generators = {
         "supply-fan.svg": lambda: build_fan_2d_svg(is_return=False),
         "cold-coil.svg": lambda: build_coil_2d_svg("cold"),
         "reheat-coil.svg": lambda: build_coil_2d_svg("reheat"),
+        "steam-humidifier.svg": build_steam_humidifier_2d_svg,
         "louvered-damper.svg": build_louvered_damper_2d_svg,
         "vertical-louvered-damper.svg": build_vertical_louvered_damper_2d_svg,
         "filter-bank.svg": build_filter_bank_2d_svg,

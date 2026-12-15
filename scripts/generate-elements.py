@@ -3478,10 +3478,299 @@ def build_vertical_louvered_damper_svg() -> str:
     )
 
 
+def build_steam_humidifier_svg() -> str:
+    """Build a 3D isometric AHU cutaway with an animated steam dispersion humidifier."""
+    c = IsoCanvas()
+    d = StandardDuctLayout(c)
+    xa, xb, y0, y1, z0, z1 = d.inner_bounds
+
+    in_color = "#94a3b8"
+    out_color = "#38bdf8"
+
+    style = """    .airflow-line {
+      stroke-dasharray: 16 26;
+      animation: airFlowMove var(--flow-dur, 1.1s) linear infinite;
+    }
+    .steam-plume {
+      animation: steamDrift3d var(--fan-dur, 2.2s) ease-out infinite;
+    }
+    .steam-wisp {
+      stroke-dasharray: 12 18;
+      animation: steamWisp3d var(--flow-dur, 1.2s) linear infinite;
+    }
+    @keyframes airFlowMove {
+      from { stroke-dashoffset: 42; }
+      to   { stroke-dashoffset: 0; }
+    }
+    @keyframes steamDrift3d {
+      0%   { transform: translate(0px, 0px) scale(0.55); opacity: 0; }
+      18%  { opacity: 0.78; }
+      68%  { opacity: 0.45; }
+      100% { transform: translate(62px, 31px) scale(1.25); opacity: 0; }
+    }
+    @keyframes steamWisp3d {
+      from { stroke-dashoffset: 30; }
+      to   { stroke-dashoffset: 0; }
+    }"""
+
+    extra_defs = (
+        d.open_duct_clip_def()
+        + """
+    <linearGradient id="stainlessTube" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="brassValve" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="48%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+    <linearGradient id="steamHeaderVert" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <radialGradient id="steamPuffGrad" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steamActuator" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>"""
+    )
+
+    mx = -26.0
+    my0, my1 = y0 + 7.5, y1 - 7.5
+    tube_zs = (-20.0, 4.0, 28.0)
+
+    # Interior chamber + upstream dry airflow + condensate drip tray
+    interior = d.chamber_interior_base(seams=(-64.0, 48.0, 96.0))
+    interior.append('    <g class="airflow-group" fill="none" stroke-linecap="round">')
+    for sy, sz, delay in [(-22.0, 22.0, "0s"), (2.0, 2.0, "-0.35s"), (20.0, -18.0, "-0.7s")]:
+        interior.extend(
+            d.stream_arrow_svg(
+                (xa + 6.0, sy, sz), (mx - 12.0, sy, sz), in_color, delay, sw=2.2, head_size=5.4, indent="      "
+            )
+        )
+    interior.append("    </g>")
+
+    # Floor shadow & low-profile stainless condensate drip tray beneath dispersion manifold
+    sh = [(mx - 12.0, my0 - 3.0, z0), (mx + 18.0, my0 - 3.0, z0), (mx + 18.0, my1 + 3.0, z0), (mx - 12.0, my1 + 3.0, z0)]
+    interior.append(f'    <polygon points="{c.poly_pts(sh)}" fill="#020617" opacity="0.40"/>')
+    interior.append('    <g id="condensate-tray">')
+    interior.extend(
+        c.draw_box(mx - 10.0, mx + 12.0, my0 - 2.0, my1 + 2.0, z0, z0 + 7.0, "#94a3b8", "#64748b", "#334155", "#0f172a", 1.1)
+    )
+    tray_in = [
+        (mx - 7.0, my0 + 1.0, z0 + 7.0),
+        (mx + 9.0, my0 + 1.0, z0 + 7.0),
+        (mx + 9.0, my1 - 1.0, z0 + 7.0),
+        (mx - 7.0, my1 - 1.0, z0 + 7.0),
+    ]
+    interior.append(f'      <polygon points="{c.poly_pts(tray_in)}" fill="#475569" stroke="#0f172a" stroke-width="0.9"/>')
+    interior.append("    </g>")
+    interior.append("  </g>")
+
+    # Steam dispersion manifold assembly inside duct
+    hum = ['  <g id="steam-dispersion-manifold">']
+    # Back vertical supply header manifold (y = my0)
+    hum.extend(
+        c.draw_box(
+            mx - 5.5, mx + 5.5, my0 - 4.0, my0 + 4.5, z0 + 7.0, z1 - 2.0,
+            "#e2e8f0", "#cbd5e1", "#64748b", "#0f172a", 1.3
+        )
+    )
+    # Front support rail (y = my1)
+    hum.extend(
+        c.draw_box(
+            mx - 3.5, mx + 3.5, my1 - 2.5, my1 + 3.5, z0 + 7.0, z1 - 2.0,
+            "#cbd5e1", "#94a3b8", "#475569", "#0f172a", 1.2
+        )
+    )
+
+    # Three horizontal stainless steel dispersion tubes across Y with brass nozzles pointing +X
+    nozzle_ys = (-26.0, -8.0, 10.0, 28.0)
+    for tz in tube_zs:
+        # Stainless dispersion tube along Y
+        hum.append(
+            c.draw_cylinder_y(mx, my0 + 3.5, my1 - 2.0, tz, 4.6, "url(#stainlessTube)", "#0f172a", 1.2)
+        )
+        # Specular highlight stripe along top of stainless tube
+        hl1, hl2 = c.iso(mx - 1.2, my0 + 5.0, tz + 2.4), c.iso(mx - 1.2, my1 - 4.0, tz + 2.4)
+        hum.append(
+            f'    <line x1="{fmt(hl1[0])}" y1="{fmt(hl1[1])}" x2="{fmt(hl2[0])}" y2="{fmt(hl2[1])}" '
+            f'stroke="#ffffff" stroke-width="1.3" opacity="0.72" stroke-linecap="round"/>'
+        )
+        # Brass injection nozzles along downstream (+X) side of each tube
+        for ny in nozzle_ys:
+            nb = c.iso(mx + 3.8, ny, tz)
+            nt = c.iso(mx + 9.2, ny, tz)
+            hum.append(
+                f'    <line x1="{fmt(nb[0])}" y1="{fmt(nb[1])}" x2="{fmt(nt[0])}" y2="{fmt(nt[1])}" '
+                f'stroke="#0f172a" stroke-width="5.2" stroke-linecap="round"/>'
+            )
+            hum.append(
+                f'    <line x1="{fmt(nb[0])}" y1="{fmt(nb[1])}" x2="{fmt(nt[0])}" y2="{fmt(nt[1])}" '
+                f'stroke="url(#brassValve)" stroke-width="3.2" stroke-linecap="round"/>'
+            )
+            hum.append(
+                f'    <circle cx="{fmt(nt[0])}" cy="{fmt(nt[1])}" r="1.5" fill="#fef9c3" stroke="#0f172a" stroke-width="0.6"/>'
+            )
+    hum.append("  </g>")
+
+    # Animated billowing steam plumes & vapor wisps emerging from nozzles downstream
+    steam = ['  <g id="steam-plumes" class="airflow-group">']
+    # Wavy vapor wisps right downstream of each dispersion tube
+    for idx_z, tz in enumerate(tube_zs):
+        for idx_y, ny in enumerate((-22.0, 2.0, 24.0)):
+            delay = f"{-((idx_z * 0.35 + idx_y * 0.28) % 1.2):.2f}s"
+            p0 = c.iso(mx + 10.5, ny, tz)
+            p1 = c.iso(mx + 34.0, ny - 3.5, tz + 5.5)
+            p2 = c.iso(mx + 58.0, ny + 3.5, tz + 2.0)
+            p3 = c.iso(mx + 82.0, ny, tz + 6.5)
+            d_wisp = f"M {fmt_pt(p0)} C {fmt_pt(p1)} {fmt_pt(p2)} {fmt_pt(p3)}"
+            steam.append(
+                f'    <path d="{d_wisp}" class="steam-wisp" style="animation-delay:{delay}" '
+                f'fill="none" stroke="#e0f2fe" stroke-width="2.6" stroke-linecap="round" opacity="0.82"/>'
+            )
+    # Soft drifting billowing steam clouds emerging from nozzle rows
+    puff_specs = [
+        (-22.0, 28.0, 14.0, 9.5, "0.00s"),
+        (6.0, 28.0, 15.0, 10.0, "-0.75s"),
+        (26.0, 28.0, 13.0, 8.8, "-1.45s"),
+        (-24.0, 4.0, 15.5, 10.5, "-0.40s"),
+        (0.0, 4.0, 16.0, 11.0, "-1.15s"),
+        (24.0, 4.0, 14.5, 9.5, "-1.85s"),
+        (-20.0, -20.0, 14.0, 9.2, "-0.20s"),
+        (8.0, -20.0, 15.0, 10.0, "-0.95s"),
+        (26.0, -20.0, 13.5, 9.0, "-1.65s"),
+    ]
+    for ny, tz, rx, ry, delay in puff_specs:
+        pt = c.iso(mx + 14.0, ny, tz + 1.0)
+        steam.append(
+            f'    <g transform="translate({fmt(pt[0])},{fmt(pt[1])})">'
+            f'<g class="steam-plume" style="animation-delay:{delay}">'
+            f'<ellipse cx="0" cy="0" rx="{fmt(rx)}" ry="{fmt(ry)}" fill="url(#steamPuffGrad)"/>'
+            f'<ellipse cx="8" cy="-4" rx="{fmt(rx * 0.72)}" ry="{fmt(ry * 0.76)}" fill="url(#steamPuffGrad)"/>'
+            f'<ellipse cx="-5" cy="3" rx="{fmt(rx * 0.62)}" ry="{fmt(ry * 0.65)}" fill="url(#steamPuffGrad)"/>'
+            f"</g></g>"
+        )
+    steam.append("  </g>")
+
+    # Downstream humidified airflow arrows
+    plenum_flow = ['  <g id="plenum-airflow" class="airflow-group" fill="none" stroke-linecap="round">']
+    for sy, sz, x_end, delay in [(-24.0, 22.0, 74.0, "0s"), (0.0, 2.0, 78.0, "-0.35s"), (22.0, -18.0, 82.0, "-0.7s")]:
+        plenum_flow.extend(
+            d.stream_arrow_svg((mx + 22.0, sy, sz), (x_end, sy, sz), out_color, delay, sw=2.6, head_size=6.5)
+        )
+    plenum_flow.append("  </g>")
+
+    # External top steam supply riser, brass modulating control valve, actuator & pressure gauge
+    ext = ['  <g id="external-steam-valve">']
+    px, py = mx, -54.0
+    # Top duct mounting flange collar
+    ct = c.iso(px, py, d.z1)
+    ext.append(
+        f'    <g transform="translate({fmt(ct[0])},{fmt(ct[1])}) {c.mat_xy()}">'
+        f'<circle cx="0" cy="0" r="9.5" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/></g>'
+    )
+    # Stainless steam supply riser pipe up to modulating valve & horizontal steam feed
+    top_z = d.z1 + 42.0
+    ext.extend(c.draw_cylinder_z(px, py, d.z1, top_z, 5.4, "url(#steamHeaderVert)", "#f8fafc", "#0f172a", 1.2))
+    # Brass union collars around control valve body
+    ext.extend(c.draw_cylinder_z(px, py, d.z1 + 14.0, d.z1 + 26.0, 6.8, "url(#brassValve)", "#fef08a", "#0f172a", 1.2))
+    # Horizontal steam inlet elbow pointing back-right (-Y)
+    p_elb, p_out = c.iso(px, py, top_z), c.iso(px, py - 28.0, top_z)
+    ext.append(
+        f'    <line x1="{fmt(p_elb[0])}" y1="{fmt(p_elb[1])}" x2="{fmt(p_out[0])}" y2="{fmt(p_out[1])}" '
+        f'stroke="#0f172a" stroke-width="12.0" stroke-linecap="round"/>'
+    )
+    ext.append(
+        f'    <line x1="{fmt(p_elb[0])}" y1="{fmt(p_elb[1])}" x2="{fmt(p_out[0])}" y2="{fmt(p_out[1])}" '
+        f'stroke="#cbd5e1" stroke-width="8.8" stroke-linecap="round"/>'
+    )
+    ext.append(
+        f'    <line x1="{fmt(p_elb[0])}" y1="{fmt(p_elb[1] - 2.0)}" x2="{fmt(p_out[0])}" y2="{fmt(p_out[1] - 2.0)}" '
+        f'stroke="#ffffff" stroke-width="2.0" stroke-linecap="round" opacity="0.8"/>'
+    )
+    # Modulating electric steam valve actuator mounted on +X side of brass valve
+    ext.append(
+        c.draw_cylinder_x(px + 5.0, px + 14.0, py, d.z1 + 20.0, 3.0, "#64748b", "#0f172a", 1.0)
+    )
+    ext.extend(
+        c.draw_box(
+            px + 13.0, px + 31.0, py - 10.0, py + 10.0, d.z1 + 10.0, d.z1 + 31.0,
+            "#34d399", "#059669", "#065f46", "#0f172a", 1.3
+        )
+    )
+    # Actuator status LED + dial on front face
+    led_pt = c.iso(px + 22.0, py + 10.2, d.z1 + 23.0)
+    ext.append(f'    <circle cx="{fmt(led_pt[0])}" cy="{fmt(led_pt[1])}" r="2.6" fill="#fef08a" stroke="#0f172a" stroke-width="0.9"/>')
+    # Compact steam pressure gauge tee'd on -X side of riser
+    g_stem0 = c.iso(px - 4.5, py, d.z1 + 33.0)
+    g_stem1 = c.iso(px - 15.0, py, d.z1 + 33.0)
+    ext.append(
+        f'    <line x1="{fmt(g_stem0[0])}" y1="{fmt(g_stem0[1])}" x2="{fmt(g_stem1[0])}" y2="{fmt(g_stem1[1])}" '
+        f'stroke="#0f172a" stroke-width="4.2" stroke-linecap="round"/>'
+    )
+    ext.append(
+        f'    <line x1="{fmt(g_stem0[0])}" y1="{fmt(g_stem0[1])}" x2="{fmt(g_stem1[0])}" y2="{fmt(g_stem1[1])}" '
+        f'stroke="#eab308" stroke-width="2.2" stroke-linecap="round"/>'
+    )
+    ext.append(f'    <circle cx="{fmt(g_stem1[0])}" cy="{fmt(g_stem1[1] - 4.0)}" r="7.5" fill="#475569" stroke="#0f172a" stroke-width="1.3"/>')
+    ext.append(f'    <circle cx="{fmt(g_stem1[0])}" cy="{fmt(g_stem1[1] - 4.0)}" r="5.5" fill="#f8fafc" stroke="#334155" stroke-width="0.8"/>')
+    ext.append(
+        f'    <line x1="{fmt(g_stem1[0])}" y1="{fmt(g_stem1[1] - 4.0)}" x2="{fmt(g_stem1[0] + 3.2)}" y2="{fmt(g_stem1[1] - 6.8)}" '
+        f'stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/>'
+    )
+    ext.append("  </g>")
+
+    # Condensate steam-trap drain pipe stub exiting lower front-left wall
+    dp0 = c.iso(mx + 2.0, d.y1, d.z0 + 7.5)
+    dp1 = c.iso(mx + 2.0, d.y1 + 14.0, d.z0 + 7.5)
+    dp2 = c.iso(mx + 2.0, d.y1 + 14.0, d.z0 - 11.0)
+    drain_stub = (
+        '  <g id="steam-trap-drain">\n'
+        f'    <circle cx="{fmt(dp0[0])}" cy="{fmt(dp0[1])}" r="4.8" fill="#64748b" stroke="#0f172a" stroke-width="1.1"/>\n'
+        f'    <path d="M {fmt_pt(dp0)} L {fmt_pt(dp1)} L {fmt_pt(dp2)}" fill="none" stroke="#0f172a" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>\n'
+        f'    <path d="M {fmt_pt(dp0)} L {fmt_pt(dp1)} L {fmt_pt(dp2)}" fill="none" stroke="#cbd5e1" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>\n'
+        f'    <circle cx="{fmt(dp1[0])}" cy="{fmt(dp1[1])}" r="4.6" fill="url(#brassValve)" stroke="#0f172a" stroke-width="1.2"/>\n'
+        "  </g>"
+    )
+
+    parts = [
+        d.ground_shadow(),
+        d.rear_airflow(in_color),
+        d.rear_duct_svg(),
+        "\n".join(interior),
+        "\n".join(hum),
+        "\n".join(steam),
+        "\n".join(plenum_flow),
+        d.cutaway_shell_svg(),
+        "\n".join(ext),
+        drain_stub,
+        d.front_duct_svg(),
+        d.front_airflow(out_color),
+    ]
+
+    return wrap_svg(
+        "Isometric AHU Cutaway with Animated Steam Humidifier",
+        "An isometric cutaway galvanized HVAC duct containing a multi-tube stainless-steel steam dispersion humidifier manifold with brass injection nozzles, billowing animated steam plumes, top modulating steam control valve and pressure gauge, condensate trap, and humidified airflow.",
+        style,
+        extra_defs,
+        "\n\n".join(parts),
+    )
+
+
 def main() -> None:
     generators = {
         "cold-coil.svg": lambda: build_coil_svg("cold"),
         "reheat-coil.svg": lambda: build_coil_svg("reheat"),
+        "steam-humidifier.svg": build_steam_humidifier_svg,
         "louvered-damper.svg": build_louvered_damper_svg,
         "vertical-louvered-damper.svg": build_vertical_louvered_damper_svg,
         "y-duct-splitter-vertical.svg": build_y_splitter_vertical_svg,
