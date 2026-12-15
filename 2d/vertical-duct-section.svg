@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">2D Elevation HVAC Blank Duct (Vertical)</title>
+  <desc id="desc">A 2D orthographic side-elevation enclosed vertical galvanized rectangular HVAC duct riser with bolted companion end flanges and cross-break sheet-metal creases.</desc>
+  <defs>
+    <linearGradient id="ductBodyV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="18%" stop-color="#cbd5e1"/>
+      <stop offset="52%" stop-color="#94a3b8"/>
+      <stop offset="86%" stop-color="#7c8ea3"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="ductBodyH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="20%" stop-color="#cbd5e1"/>
+      <stop offset="55%" stop-color="#94a3b8"/>
+      <stop offset="88%" stop-color="#7c8ea3"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="wallEdgeV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="wallEdgeH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="flangeMetalV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="flangeMetalH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="chamberBgV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="22%" stop-color="#152033"/>
+      <stop offset="78%" stop-color="#1a273d"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="chamberBgH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="22%" stop-color="#152033"/>
+      <stop offset="78%" stop-color="#1a273d"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="bulkheadBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5b89b8"/>
+      <stop offset="50%" stop-color="#35618a"/>
+      <stop offset="100%" stop-color="#1e3c59"/>
+    </linearGradient>
+    <linearGradient id="motorBlueV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6b9cc9"/>
+      <stop offset="32%" stop-color="#45739e"/>
+      <stop offset="72%" stop-color="#2c5175"/>
+      <stop offset="100%" stop-color="#1a344d"/>
+    </linearGradient>
+    <linearGradient id="steelV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="steelH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="chilledPipeH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="45%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="chilledPipeV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="45%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="copperPipeH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f6b282"/>
+      <stop offset="45%" stop-color="#d97736"/>
+      <stop offset="100%" stop-color="#8a3d14"/>
+    </linearGradient>
+    <linearGradient id="copperPipeV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f6b282"/>
+      <stop offset="45%" stop-color="#d97736"/>
+      <stop offset="100%" stop-color="#8a3d14"/>
+    </linearGradient>
+    <linearGradient id="actuatorOrange" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="55%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+  </defs>
+
+  <g id="vertical-blank-duct">
+    <rect x="144.00" y="14.00" width="224.00" height="120.00" fill="url(#ductBodyH)" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon points="146.00,16.00 146.00,132.00 256.00,74.00" fill="#ffffff" opacity="0.15"/>
+    <polygon points="366.00,16.00 366.00,132.00 256.00,74.00" fill="#0f172a" opacity="0.11"/>
+    <line x1="146.00" y1="16.00" x2="366.00" y2="132.00" stroke="#475569" stroke-width="1.0" opacity="0.48"/>
+    <line x1="366.00" y1="16.00" x2="146.00" y2="132.00" stroke="#f8fafc" stroke-width="1.0" opacity="0.55"/>
+    <rect x="144.00" y="144.00" width="224.00" height="112.00" fill="url(#ductBodyH)" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon points="146.00,146.00 146.00,254.00 256.00,200.00" fill="#ffffff" opacity="0.15"/>
+    <polygon points="366.00,146.00 366.00,254.00 256.00,200.00" fill="#0f172a" opacity="0.11"/>
+    <line x1="146.00" y1="146.00" x2="366.00" y2="254.00" stroke="#475569" stroke-width="1.0" opacity="0.48"/>
+    <line x1="366.00" y1="146.00" x2="146.00" y2="254.00" stroke="#f8fafc" stroke-width="1.0" opacity="0.55"/>
+    <rect x="144.00" y="256.00" width="224.00" height="112.00" fill="url(#ductBodyH)" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon points="146.00,258.00 146.00,366.00 256.00,312.00" fill="#ffffff" opacity="0.15"/>
+    <polygon points="366.00,258.00 366.00,366.00 256.00,312.00" fill="#0f172a" opacity="0.11"/>
+    <line x1="146.00" y1="258.00" x2="366.00" y2="366.00" stroke="#475569" stroke-width="1.0" opacity="0.48"/>
+    <line x1="366.00" y1="258.00" x2="146.00" y2="366.00" stroke="#f8fafc" stroke-width="1.0" opacity="0.55"/>
+    <rect x="144.00" y="378.00" width="224.00" height="120.00" fill="url(#ductBodyH)" stroke="#1e293b" stroke-width="1.8"/>
+    <polygon points="146.00,380.00 146.00,496.00 256.00,438.00" fill="#ffffff" opacity="0.15"/>
+    <polygon points="366.00,380.00 366.00,496.00 256.00,438.00" fill="#0f172a" opacity="0.11"/>
+    <line x1="146.00" y1="380.00" x2="366.00" y2="496.00" stroke="#475569" stroke-width="1.0" opacity="0.48"/>
+    <line x1="366.00" y1="380.00" x2="146.00" y2="496.00" stroke="#f8fafc" stroke-width="1.0" opacity="0.55"/>
+    <rect x="136.00" y="134.00" width="240.00" height="10.00" rx="1.5" fill="url(#flangeMetalH)" stroke="#1e293b" stroke-width="1.8"/>
+    <line x1="138.00" y1="136.20" x2="374.00" y2="136.20" stroke="#f8fafc" stroke-width="1.0" opacity="0.55"/>
+    <circle cx="145.00" cy="139.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="172.00" cy="139.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="256.00" cy="139.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="340.00" cy="139.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="367.00" cy="139.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <rect x="136.00" y="368.00" width="240.00" height="10.00" rx="1.5" fill="url(#flangeMetalH)" stroke="#1e293b" stroke-width="1.8"/>
+    <line x1="138.00" y1="370.20" x2="374.00" y2="370.20" stroke="#f8fafc" stroke-width="1.0" opacity="0.55"/>
+    <circle cx="145.00" cy="373.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="172.00" cy="373.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="256.00" cy="373.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="340.00" cy="373.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="367.00" cy="373.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <rect x="128.00" y="0.00" width="256.00" height="14.00" rx="1.5" fill="url(#flangeMetalH)" stroke="#1e293b" stroke-width="1.8"/>
+    <line x1="130.00" y1="2.20" x2="382.00" y2="2.20" stroke="#f8fafc" stroke-width="1.0" opacity="0.55"/>
+    <circle cx="137.00" cy="7.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="172.00" cy="7.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="256.00" cy="7.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="340.00" cy="7.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="375.00" cy="7.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <rect x="128.00" y="498.00" width="256.00" height="14.00" rx="1.5" fill="url(#flangeMetalH)" stroke="#1e293b" stroke-width="1.8"/>
+    <line x1="130.00" y1="500.20" x2="382.00" y2="500.20" stroke="#f8fafc" stroke-width="1.0" opacity="0.55"/>
+    <circle cx="137.00" cy="505.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="172.00" cy="505.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="256.00" cy="505.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="340.00" cy="505.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+    <circle cx="375.00" cy="505.00" r="2.6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.0"/>
+  </g>
+</svg>

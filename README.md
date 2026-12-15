@@ -1,14 +1,15 @@
-# Isometric HVAC AHU Cutaway Elements (Animated SVG)
+# HVAC AHU Cutaway Elements (Animated SVG — 3D Isometric & 2D Elevation)
 
-A collection of standalone, square (`512×512`) isometric vector illustrations of Air Handler Unit (AHU) cutaway ductwork components in a consistent 30° isometric galvanized sheet-metal style, with pure CSS animations and transparent backgrounds.
+A modular collection of **40 standalone, square (`512×512`) vector illustrations** of Air Handler Unit (AHU) and VAV cutaway ductwork components — available in both **30° 3D Isometric (20 elements)** and **2D Orthographic Side-Elevation (20 elements)** sets, with pure CSS animations, standardized edge-to-edge companion flanges, and transparent backgrounds.
 
 <p align="center">
-  <img src="./supply-fan.svg" alt="Isometric Supply Fan" width="220" height="220" />
-  <img src="./cold-coil.svg" alt="Isometric Cold Coil" width="220" height="220" />
-  <img src="./reheat-coil.svg" alt="Isometric Reheat/Preheat Coil" width="220" height="220" />
+  <img src="./supply-fan.svg" alt="3D Isometric Supply Fan" width="180" height="180" />
+  <img src="./cold-coil.svg" alt="3D Isometric Cold Coil" width="180" height="180" />
+  <img src="./2d/supply-fan.svg" alt="2D Elevation Supply Fan" width="180" height="180" />
+  <img src="./2d/cold-coil.svg" alt="2D Elevation Cold Coil" width="180" height="180" />
 </p>
 
-## Elements Catalog
+## 3D Isometric Catalog (Root)
 
 | Element | File | Animation | Description |
 | :--- | :--- | :---: | :--- |
@@ -33,18 +34,49 @@ A collection of standalone, square (`512×512`) isometric vector illustrations o
 | **Temp / Humidity Probe** | [`temp-humidity-probe.svg`](temp-humidity-probe.svg) | Static | Stainless-steel duct probe with slotted sintered tip descending directly from a NEMA 4X digital T/RH transmitter |
 | **Return Fan** | [`return-fan.svg`](return-fan.svg) | Animated | Reverse-flow backward-inclined centrifugal return plenum fan with open inlet venturi ring, pedestal motor, and warm-amber return airflow |
 
+## 2D Elevation Catalog (`2d/`)
+
+All 20 2D side-elevation cutaway tiles share a canonical `512×512` rectangular grid (horizontal ducts span `x = 0..512`, `y = 144..368`; vertical ducts span `y = 0..512`, `x = 144..368`) with flush `14 px` bolted companion end flanges so tiles butt together seamlessly edge-to-edge in any AHU/VAV schematic.
+
+| Element | File | Animation | Description |
+| :--- | :--- | :---: | :--- |
+| **Supply Fan** | [`2d/supply-fan.svg`](2d/supply-fan.svg) | Animated | Side-elevation centrifugal supply fan with backward-inclined spinning wheel, inlet bulkhead cone, coaxial TEFC motor, and airflow |
+| **Cold Coil** | [`2d/cold-coil.svg`](2d/cold-coil.svg) | Animated | Chilled-water finned cooling coil bank, blue chilled-water headers & valve, condensate drain pan with falling drips, and warm→cool airflow |
+| **Reheat / Preheat Coil** | [`2d/reheat-coil.svg`](2d/reheat-coil.svg) | Animated | Hot-water/steam finned heating coil, copper U-bends, top headers with red valve, rising heat shimmer, and cool→warm airflow |
+| **Louvered Damper** | [`2d/louvered-damper.svg`](2d/louvered-damper.svg) | Animated | Horizontal duct modulating 90° parallel-blade airfoil louvers, linked crank bar, top rotary actuator, and synchronized airflow |
+| **Vertical Louvered Damper** | [`2d/vertical-louvered-damper.svg`](2d/vertical-louvered-damper.svg) | Animated | Vertical duct modulating 90° parallel-blade louvers with external linkage, side rotary actuator, and downward airflow |
+| **Filters** | [`2d/filter-bank.svg`](2d/filter-bank.svg) | Static | Deep-pleated MERV filter bank rack with pull handles and top differential pressure gauge |
+| **Duct Splitter (Right + Down)** | [`2d/y-duct-splitter-vertical.svg`](2d/y-duct-splitter-vertical.svg) | Static | Horizontal `+X` duct with bolted bottom tee branch (`Z` arrow) |
+| **Return Duct Splitter (Left + Up)** | [`2d/return-duct-splitter.svg`](2d/return-duct-splitter.svg) | Static | Horizontal `-X` return duct with bolted top rise branch (`Z` arrow) |
+| **4-Way Duct Splitter** | [`2d/duct-tee-4way.svg`](2d/duct-tee-4way.svg) | Static | 4-way horizontal and vertical cross-tee junction with bolted companion flanges on all four edges |
+| **90° Duct Elbow (Left to Down)** | [`2d/duct-elbow-down.svg`](2d/duct-elbow-down.svg) | Static | Radiused 90° galvanized vertical turn connecting left horizontal duct to downward vertical duct |
+| **90° Duct Elbow (Bottom to Right)** | [`2d/duct-elbow-up.svg`](2d/duct-elbow-up.svg) | Static | Radiused 90° galvanized vertical turn connecting bottom vertical duct to right horizontal duct |
+| **Blank Duct (Horizontal)** | [`2d/duct-section.svg`](2d/duct-section.svg) | Static | Straight galvanized horizontal duct run with cross-break shading and flush bolted end flanges |
+| **Blank Duct (Vertical)** | [`2d/vertical-duct-section.svg`](2d/vertical-duct-section.svg) | Static | Straight galvanized vertical duct riser with cross-break shading and flush bolted top/bottom flanges |
+| **Fan Wall** | [`2d/fan-wall.svg`](2d/fan-wall.svg) | Animated | Modular 2-row direct-drive EC plenum fan array with synchronized spinning impellers, top VFD enclosure, and parallel airflow |
+| **Air Velocity Sensor** | [`2d/air-velocity-sensor.svg`](2d/air-velocity-sensor.svg) | Static | Dual-strut aerodynamic airflow measuring station with sensing nodes and digital FPM transmitter |
+| **High Static Pressure Probe** | [`2d/high-static-pressure-probe.svg`](2d/high-static-pressure-probe.svg) | Static | Straight vertical stainless static probe connected via red pneumatic tubing to a high-limit static pressure gauge (`HI`) |
+| **Low Static Pressure Probe** | [`2d/low-static-pressure-probe.svg`](2d/low-static-pressure-probe.svg) | Static | Straight vertical stainless static probe connected via blue pneumatic tubing to a low-limit static pressure gauge (`LO`) |
+| **Freezestat Probe** | [`2d/freezestat-probe.svg`](2d/freezestat-probe.svg) | Static | Serpentine copper capillary low-limit grid across a braced duct frame wired to a manual-reset freezestat control box |
+| **Temp / Humidity Probe** | [`2d/temp-humidity-probe.svg`](2d/temp-humidity-probe.svg) | Static | Straight stainless duct probe with slotted sintered tip descending from a NEMA 4X digital T/RH transmitter |
+| **Return Fan** | [`2d/return-fan.svg`](2d/return-fan.svg) | Animated | Reverse-flow backward-inclined centrifugal return fan with inlet venturi, pedestal motor, and warm-amber right→left airflow |
+
 ## Highlights
 
 - **Pure CSS-animated SVGs** — zero JavaScript required; works in browsers, `<img>` tags, Markdown/READMEs, and web apps.
-- **Consistent 30° isometric projection** — mathematically projected `512×512` square canvases with identical standardized duct cross-sections and flanges, transparent backgrounds, matching galvanized sheet-metal gradients, bolts, cross-break creases, and cutaway bevels.
-- **Interactive gallery** — open [`index.html`](index.html) locally (or via GitHub Pages) to preview all 20 elements side-by-side, pause/resume animations, adjust playback speed, toggle airflow indicators, copy SVG markup, or download individual files.
+- **Two complete matching perspectives** — 20 mathematically projected 30° isometric tiles at repo root plus 20 edge-to-edge 2D orthographic side-elevation tiles in [`2d/`](2d/), sharing identical styling, galvanized shading, bolted flanges, and CSS variables.
+- **Interactive gallery** — open [`index.html`](index.html) locally (or via GitHub Pages: `#3d` / `#2d`) to switch between **3D Isometric (20)** and **2D Elevation (20)**, pause/resume animations, adjust playback speed, toggle airflow indicators, copy SVG markup, or download individual files.
 
 ## Usage
 
 ### Embed directly in HTML
 
 ```html
+<!-- 3D Isometric -->
 <img src="supply-fan.svg" alt="Isometric supply fan in cutaway ductwork" width="256" height="256" />
+
+<!-- 2D Orthographic Elevation (tiles cleanly side-by-side with 0px gap) -->
+<img src="2d/filter-bank.svg" alt="2D Filters" width="256" height="256" /><img src="2d/cold-coil.svg" alt="2D Cold Coil" width="256" height="256" /><img src="2d/supply-fan.svg" alt="2D Supply Fan" width="256" height="256" />
 ```
 
 ### Customize animation speed (inline SVG)
@@ -60,14 +92,20 @@ svg {
 
 ## Regenerating the SVGs
 
-- [`supply-fan.svg`](supply-fan.svg) is generated by [`scripts/generate-svg.ps1`](scripts/generate-svg.ps1):
+- 3D [`supply-fan.svg`](supply-fan.svg) is generated by [`scripts/generate-svg.ps1`](scripts/generate-svg.ps1):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/generate-svg.ps1
 ```
 
-- All 19 additional AHU elements are generated by [`scripts/generate-elements.py`](scripts/generate-elements.py) (standard Python 3, no external dependencies):
+- All 19 additional 3D AHU elements are generated by [`scripts/generate-elements.py`](scripts/generate-elements.py) (standard Python 3, no external dependencies):
 
 ```bash
 python3 scripts/generate-elements.py
+```
+
+- All 20 2D elevation AHU elements in [`2d/`](2d/) are generated by [`scripts/generate-2d-elements.py`](scripts/generate-2d-elements.py) (standard Python 3, no external dependencies):
+
+```bash
+python3 scripts/generate-2d-elements.py
 ```
