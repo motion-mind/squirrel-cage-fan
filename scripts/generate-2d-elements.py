@@ -1120,6 +1120,81 @@ def build_duct_tee_4way_2d_svg() -> str:
     )
 
 
+def build_wye_splitter_xy_2d_svg() -> str:
+    """2D Symmetric Bullhead Wye Splitter: +X inlet (left) splitting into +Y (up) and -Y (down) branches."""
+    body = ['  <g id="wye-splitter-xy">']
+    # Left horizontal inlet collar (+X)
+    body.append(solid_panel_h(FL_W, 92.0))
+    # Top vertical outlet collar (+Y) and bottom vertical outlet collar (-Y)
+    body.append(solid_panel_v(FL_W, 90.0))
+    body.append(solid_panel_v(422.0, CANVAS - FL_W))
+
+    # Symmetric 45-deg beveled bullhead wye junction body
+    wye_poly = (
+        f"92,{fmt(D0)} {fmt(D0)},90 {fmt(D1)},90 {fmt(D1)},422 "
+        f"{fmt(D0)},422 92,{fmt(D1)}"
+    )
+    body.append(
+        f'    <polygon points="{wye_poly}" fill="url(#ductBodyV)" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>'
+    )
+    # Subtle galvanized panel shading & symmetric wye crease lines meeting at center split
+    body.append(
+        f'    <polygon points="94,{fmt(D0 + 1)} {fmt(D0 + 1)},92 {fmt(D1 - 2)},92 {fmt(D1 - 2)},{fmt(MID)} 94,{fmt(MID)}" '
+        f'fill="#ffffff" opacity="0.10"/>'
+    )
+    body.append(
+        f'    <polygon points="94,{fmt(MID)} {fmt(D1 - 2)},{fmt(MID)} {fmt(D1 - 2)},420 {fmt(D0 + 1)},420 94,{fmt(D1 - 1)}" '
+        f'fill="#0f172a" opacity="0.06"/>'
+    )
+    # Center horizontal wye seam + top/bottom transition seams
+    body.append(f'    <line x1="94" y1="{fmt(MID)}" x2="{fmt(D1 - 2)}" y2="{fmt(MID)}" stroke="#475569" stroke-width="1.4" opacity="0.65"/>')
+    body.append(f'    <line x1="94" y1="{fmt(MID + 1.4)}" x2="{fmt(D1 - 2)}" y2="{fmt(MID + 1.4)}" stroke="#f8fafc" stroke-width="1.0" opacity="0.55"/>')
+    body.append(f'    <line x1="{fmt(D0)}" y1="90" x2="{fmt(D1)}" y2="90" stroke="#475569" stroke-width="1.2" opacity="0.65"/>')
+    body.append(f'    <line x1="{fmt(D0)}" y1="422" x2="{fmt(D1)}" y2="422" stroke="#475569" stroke-width="1.2" opacity="0.65"/>')
+
+    # Symmetric curved dashed internal turning/splitter vanes guiding +X -> +Y (up) and +X -> -Y (down)
+    body.append(
+        f'    <path d="M 118,{fmt(MID - 18)} Q 256,{fmt(MID - 18)} {fmt(MID)},116" '
+        f'fill="none" stroke="#334155" stroke-width="1.9" stroke-dasharray="6 4" opacity="0.70"/>'
+    )
+    body.append(
+        f'    <path d="M 118,{fmt(MID + 18)} Q 256,{fmt(MID + 18)} {fmt(MID)},396" '
+        f'fill="none" stroke="#334155" stroke-width="1.9" stroke-dasharray="6 4" opacity="0.70"/>'
+    )
+    # Right-side internal splitter wedge nose seam at (368, 256)
+    body.append(
+        f'    <path d="M {fmt(D1 - 4)},120 Q 332,{fmt(MID)} {fmt(D1 - 4)},392" '
+        f'fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.48"/>'
+    )
+
+    # Center manual balancing splitter quadrant
+    body.extend(_manual_quadrant_2d(244.0, MID, -32.0))
+
+    # Intermediate bolted collar on left inlet + flush companion end flanges on left, top, and bottom
+    body.append(flange_v(0.0))
+    body.append(flange_v(84.0, 10.0, D0 - 8.0, D1 + 8.0))
+    body.append(flange_h(0.0))
+    body.append(flange_h(CANVAS - FL_W))
+    body.append("  </g>")
+
+    arrows = ['  <g id="airflow-indicators" class="airflow-group" fill="none" stroke-linecap="round">']
+    # Incoming +X arrow on left inlet
+    arrows.extend(arrow_2d((22.0, MID), (76.0, MID), "#38bdf8", animated=False, sw=3.2, head=8.5, indent="    "))
+    # Outgoing +Y (upward) arrow on top branch
+    arrows.extend(arrow_2d((MID, 84.0), (MID, 24.0), "#38bdf8", animated=False, sw=3.2, head=8.5, indent="    "))
+    # Outgoing -Y (downward) arrow on bottom branch
+    arrows.extend(arrow_2d((MID, 428.0), (MID, 488.0), "#38bdf8", animated=False, sw=3.2, head=8.5, indent="    "))
+    arrows.append("  </g>")
+
+    return wrap_svg(
+        "2D Elevation HVAC Wye Duct Splitter (+X to +Y / -Y)",
+        "A 2D orthographic side-elevation galvanized rectangular HVAC symmetric wye duct splitter taking +X airflow from the left flange and splitting into two branches: upward (+Y) to the top flange and downward (-Y) to the bottom flange, with bolted companion flanges and a center balancing quadrant.",
+        "",
+        "",
+        "\n\n".join(["\n".join(body), "\n".join(arrows)]),
+    )
+
+
 # ==============================================================================
 # 10 & 11. 90-Degree 2D Duct Elbows (Left -> Down & Bottom -> Right)
 # ==============================================================================
@@ -1731,6 +1806,7 @@ def main() -> None:
         "filter-bank.svg": build_filter_bank_2d_svg,
         "y-duct-splitter-vertical.svg": build_splitter_down_2d_svg,
         "return-duct-splitter.svg": build_return_splitter_2d_svg,
+        "wye-splitter-xy.svg": build_wye_splitter_xy_2d_svg,
         "duct-tee-4way.svg": build_duct_tee_4way_2d_svg,
         "duct-elbow-down.svg": lambda: build_duct_elbow_2d_svg("down"),
         "duct-elbow-up.svg": lambda: build_duct_elbow_2d_svg("up"),
